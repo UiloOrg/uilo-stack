@@ -1,0 +1,8 @@
+packages:
+  - 'packages/runtime/*'
+  - 'packages/platform/*'
+  - 'packages/hub/*'
+  - 'packages/ui'
+  - 'packages/cli'
+  - 'packages/ui/packages/*'
+  - 'packages/cli/packages/*'
