@@ -58,6 +58,7 @@
 4. UI 改动附关键元素截图（入口 → 过程 → 结果）。
 5. 临时脚本删除；测试现场按通过/失败分别处理。
 6. 未收到明确提交指令，不执行 `git commit` / `git push`。
+7. 提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；不重写已推送历史。
 
 ## 六、规则维护
 

@@ -25,9 +25,10 @@
 
 ## 提交身份
 
-- 使用 GitHub noreply：`<id>+<login>@users.noreply.github.com`。
-- `id` 与 `login` 从 GitHub API `/user` 获取。
-- 不把公司邮箱写入 UiloOrg 仓库历史。
+- 用户名固定：`UiloAgent DsV4.1`。
+- 邮箱固定：`35365908+Binote@users.noreply.github.com`（GitHub noreply）。
+- 主仓与 18 个子仓均已设置 local `user.name` / `user.email`。
+- 不把公司邮箱写入 UiloOrg 仓库历史；不重写已推送历史。
 
 ## PAT
 
