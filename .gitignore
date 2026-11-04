@@ -9,6 +9,8 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.test.example
+.env.test
 *.tsbuildinfo
 .vite/
 playwright-report/

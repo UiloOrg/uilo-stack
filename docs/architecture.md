@@ -1,7 +1,8 @@
 # Uilo Stack 架构方案
 
-> 状态：一期落地版（2026-11）
-> 依据：豆包对话最终方案（#73「图标 / 名称双源规则」）+ 本轮确认决策
+> 状态：一期落地版
+> 更新：2026-11-04
+> 依据：豆包对话最终方案 + 后续确认决策（isolated 一期、socket 通信、per-user 安装、NestJS 技术栈、多语言、国家/地区）
 > 一句话：Uilo Stack 是一套「Electron 运行时只装一份 + 子应用独立原生入口」的桌面应用平台。
 
 ## 1. 定位与一期范围
@@ -10,7 +11,7 @@ Uilo 由四部分组成：
 
 - **Launcher**：唯一携带 Electron 运行时的桌面基座，负责应用市场、安装/卸载/更新、本地注册表、子应用进程调度、全局会话、日志与遥测。
 - **Hub**：服务端与 Web 后台，负责应用元数据、resources 资源包分发、Launcher 安装包分发、账号会话、签名校验、遥测汇聚；订阅计费为远期能力。
-- **子应用**：独立的原生引导壳（Windows `.exe` / macOS `.app`）+ `resources/` 资源目录；壳只负责找到并唤起 Launcher。
+- **子应用**：独立原生引导壳（Windows `.exe` / macOS `.app`）+ `resources/` 资源目录；壳只负责找到并唤起 Launcher。
 - **配套包**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/ui`、`@uilo/cli`。
 
 一期范围：
@@ -18,13 +19,16 @@ Uilo 由四部分组成：
 | 能力 | 一期 | 说明 |
 |---|---|---|
 | isolated 独立进程启动 | ✅ | 唯一实现的进程模式 |
-| shared 共享主进程 | ⏸ 暂缓 | 字段与接口保留，运行时拒绝 shared |
-| 原生引导壳（stub） | ✅ | 检测/安装 Launcher、`--run-app` 唤起 |
-| 应用市场、安装/卸载/更新 | ✅ | resources 整包覆盖更新 |
-| 全局登录会话（host 侧托管） | ✅ | Launcher 登录弹窗，子应用只拿短期 token |
-| 错误/遥测上报 | ✅ | `@uilo/tracker` |
-| 订阅与支付 | ⏸ 远期 | 预留数据表与接口命名 |
-| 三级 git submodule | ⏸ 目录就位 | 本地先以 pnpm workspace 组织，远程仓库建好后接入 |
+| shared 共享主进程 | ❌ 暂缓 | schema 保留字段，运行时与 CLI 拒绝 |
+| 原生引导壳 | ✅ | 检测/安装 Launcher、`--run-app` 唤起 |
+| 应用市场、安装/卸载/更新 | ✅ | resources 整包覆盖更新，含回滚 |
+| 全局登录会话 | ✅ | Launcher 登录弹窗，子应用只拿短期 token |
+| 错误/遥测上报 | ✅ | `@uilo/tracker`，异步批量入库 |
+| 多语言 zh-CN / en-US | ✅ | Launcher、Hub Admin、UI、元数据、接口提示 |
+| 国家/地区配置 | ✅ | 应用级可见性 + 版本级可下载范围 |
+| 发布异步校验 | ✅ | Redis + BullMQ |
+| 订阅与支付 | ❌ 远期 | 预留数据表与接口命名 |
+| 三级 git submodule | ⏸ 部分 | 19 个仓库已 init 并建立基线提交，submodule 关联待远程地址 |
 
 ## 2. 术语
 
@@ -35,113 +39,153 @@ Uilo 由四部分组成：
 | HubMarketMeta | 平台展示元数据，Launcher 市场/列表使用，上传时提交、可后台修改 |
 | AppContext | Launcher 启动子应用时注入的只读上下文 |
 | registry.json | Launcher 本地注册表，仅存 `appPath` 与运行管控字段 |
+| 推荐语言 | 国家配置附带的默认语言建议，不限制用户切换 |
 
 ## 3. 仓库拓扑
 
-一级主仓 `uilo-stack`，二级为 `packages/@uilo/*`，`ui`、`cli` 为聚合二级仓并在内部挂三级子仓：
+一级主仓 `uilo-stack`，二级为 `packages/<领域>/*`；`ui`、`cli` 为聚合二级仓，内部再挂三级子仓。
 
 ```text
-uilo-stack/                      # 一级主仓
+uilo-stack/
+├── docs/
+│   ├── architecture.md
+│   ├── agents/                 # 项目规则专题
+│   └── reference/
+│       └── iphone-rush.md      # 架构规划参考，不属于规则
 ├── packages/
-│   ├── @uilo/launcher           # 叶子二级仓｜Electron 基座（private）
-│   ├── @uilo/hub-server         # 叶子二级仓｜后端服务（private）
-│   ├── @uilo/hub-admin          # 叶子二级仓｜Vue3 管理后台（private）
-│   ├── @uilo/sdk                # 叶子二级仓｜子应用 SDK（publish）
-│   ├── @uilo/bridge             # 叶子二级仓｜通信抽象（publish）
-│   ├── @uilo/tracker            # 叶子二级仓｜遥测上报（publish）
-│   ├── @uilo/shared             # 叶子二级仓｜常量、类型、工具（publish）
-│   ├── @uilo/ui/                # 聚合二级仓｜UI 顶层聚合
+│   ├── runtime/
+│   │   └── launcher/                # @uilo/launcher        private
+│   ├── platform/
+│   │   ├── sdk/                     # @uilo/sdk             publish
+│   │   ├── bridge/                  # @uilo/bridge          publish
+│   │   ├── tracker/                 # @uilo/tracker         publish
+│   │   └── shared/                  # @uilo/shared          publish
+│   ├── hub/
+│   │   ├── server/                  # @uilo/hub-server      private
+│   │   └── admin/                   # @uilo/hub-admin       private
+│   ├── ui/                          # 二级聚合仓
+│   │   ├── package.json             # @uilo/ui
+│   │   ├── pnpm-workspace.yaml
 │   │   └── packages/
-│   │       ├── @uilo/ui-core    # 三级｜基础组件、主题、CSS 变量
-│   │       ├── @uilo/ui-icons   # 三级｜图标库
-│   │       ├── @uilo/ui-business# 三级｜平台业务组件（依赖 sdk）
-│   │       └── @uilo/ui-utils   # 三级｜样式与工具函数
-│   └── @uilo/cli/               # 聚合二级仓｜CLI 顶层聚合
+│   │       ├── core/                # @uilo/ui-core
+│   │       ├── icons/               # @uilo/ui-icons
+│   │       ├── business/            # @uilo/ui-business
+│   │       └── utils/               # @uilo/ui-utils
+│   └── cli/                         # 二级聚合仓
+│       ├── package.json             # @uilo/cli
+│       ├── pnpm-workspace.yaml
 │       └── packages/
-│           ├── @uilo/cli-create    # 三级｜脚手架
-│           ├── @uilo/cli-dev       # 三级｜本地调试
-│           ├── @uilo/cli-build     # 三级｜asar/resources/壳/安装包
-│           ├── @uilo/cli-validate  # 三级｜校验
-│           └── @uilo/cli-publish   # 三级｜上传发布
+│           ├── create/              # @uilo/cli-create
+│           ├── dev/                 # @uilo/cli-dev
+│           ├── build/               # @uilo/cli-build
+│           ├── validate/            # @uilo/cli-validate
+│           └── publish/             # @uilo/cli-publish
+```
+
+workspace 配置：
+
+```yaml
+packages:
+  - 'packages/runtime/*'
+  - 'packages/platform/*'
+  - 'packages/hub/*'
+  - 'packages/ui'
+  - 'packages/cli'
+  - 'packages/ui/packages/*'
+  - 'packages/cli/packages/*'
 ```
 
 约定：
 
-- 包名统一 `@uilo/*`；`private: true` 的包永不发布。
-- 聚合仓只做 re-export、聚合文档、版本流水线，不写核心逻辑。
-- 三级子包可独立安装；聚合包与三级包二选一使用。
-- 落地阶段先用 pnpm workspace 模拟，待远程仓库建立后逐个替换为 `git submodule`。
+- 目录名不带 npm scope，包名写在各自 `package.json` 的 `name`。
+- 叶子二级仓：`runtime/launcher`、`platform/*`、`hub/*`，内部不再嵌套。
+- 聚合二级仓：`ui`、`cli`，只做 re-export、聚合文档、版本流水线；内部 `packages/*` 为三级子仓，独立源码、文档、发布。
+- 三级子仓可单独安装；聚合包与三级包二选一使用。
+- 所有仓库独立 Git，分支 `main`；截至本文档更新，19 个仓库已完成 `git init` 与基线提交，submodule 关联尚未建立。
 
-## 4. 角色边界
+## 4. 角色职责
 
 ### 4.1 @uilo/launcher（Electron，private）
 
 - 应用市场：拉取 Hub 清单、搜索、详情、截图展示。
-- 生命周期：下载 resources 包、验签、解压、安装、卸载、更新、版本回滚。
+- 生命周期：下载 resources 包、验签、解压、安装、卸载、更新、回滚。
 - 本地注册表：`registry.json`，只存 `appPath` 与运行管控字段。
 - 运行时：按 `processMode` 调度；一期只允许 `isolated`。
-- 全局能力：登录会话托管、access token 下发、`uilo://` 协议、`--run-app <appId>`。
+- 全局能力：登录会话托管、access token 签发、`uilo://` 协议、`--run-app <appId>`。
+- 多语言与地区：系统语言/区域 + 用户手动覆盖，请求 Hub 时带 `locale`、`country`。
 - 观测：本地日志、崩溃捕获、遥测转发。
-- 更新：Launcher 自身升级与子应用 resources 更新是两条独立链路。
+- 更新：Launcher 自身升级与子应用 resources 更新是两条独立链路；自身更新策略可配置（自动下载 / 手动检查），默认自动下载并提示重启安装。
 
 ### 4.2 @uilo/hub-server（private）
 
-- 元数据权威源：应用、版本、渠道、灰度、平台展示信息。
+- 元数据权威源：应用、版本、渠道、灰度、平台展示信息、国家配置。
 - resources 资源包存储与分发：签名 URL、完整性校验、存储抽象（本地磁盘 / S3 兼容）。
 - Launcher 安装包分发与最低版本策略。
 - 账号、会话、刷新、登出。
-- 遥测与错误汇聚。
+- 发布异步校验、遥测汇聚与批量入库。
 - 远期：订阅套餐、订单、支付回调、权限下发。
 
 ### 4.3 @uilo/hub-admin（Vue3，private）
 
 - 应用与版本管理、发布审核、渠道/灰度。
-- 平台名称、平台图标、简介、截图维护（不需要重新打包壳）。
-- 报错大盘、安装/启动统计。
+- 平台名称、平台图标、简介、截图按语言维护（不重新打包壳）。
+- 应用级支持国家、版本级可下载国家、国家推荐语言。
+- 发布任务状态、报错大盘、安装/启动统计。
 - 远期：订阅套餐与订单。
 
 ### 4.4 子应用 SDK
 
 - `@uilo/sdk`：统一入口，读取 `AppContext`、登录态、更新、订阅鉴权、遥测。
-- `@uilo/bridge`：通信抽象。isolated 走 Electron IPC RPC；shared 预留同进程 EventEmitter 实现。
-- `@uilo/tracker`：错误与性能上报客户端。
-- `@uilo/shared`：`BootstrapMeta`、`HubMarketMeta`、`AppContext`、路径规则、错误码等共享类型与常量。
+- `@uilo/bridge`：通信抽象。isolated 走 socket JSON-RPC；shared 预留同进程实现。
+- `@uilo/tracker`：错误与性能上报客户端，本地队列 + 重试。
+- `@uilo/shared`：`BootstrapMeta`、`HubMarketMeta`、`AppContext`、路径规则、locale/region 常量、错误码。
 
-## 5. 子应用模型
+## 5. 子应用模型与安装位置
 
 ### 5.1 产物结构
 
 ```text
-MySubApp.exe                       # Windows：原生壳 + resources/
+MySubApp.exe                       # Windows
 ├── MySubApp.exe
 └── resources/
     ├── app.asar
     ├── app.asar.unpacked/
     ├── assets/
     ├── native/
-    └── ...
+    └── resources.manifest.json
 
 MySubApp.app                       # macOS
 ├── Contents/
 │   ├── Info.plist                 # CFBundleDisplayName / CFBundleIconFile 固化
 │   ├── MacOS/MySubApp             # 原生壳
-│   └── Resources/                 # 统一 resources 根
+│   └── Resources/
 │       ├── app.asar
 │       ├── app.asar.unpacked/
 │       └── ...
 ```
 
-约定：所有静态、只读、随安装包分发的业务资源都收敛在 `resources/`。壳不解析、不加载 resources 内业务资源。
+约定：所有静态、只读、随安装包分发的业务资源都收敛在 `resources/`；壳不解析、不加载 resources 内业务资源。
 
-### 5.2 壳职责
+### 5.2 安装位置（per-user，完全按独立应用）
+
+| 平台 | 安装目录 | 系统注册 |
+|---|---|---|
+| Windows | `%LOCALAPPDATA%\Programs\<AppName>` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\<appId>`；开始菜单与桌面快捷方式 |
+| macOS | `~/Applications/<AppName>.app` | Launchpad/访达可见；卸载即删除 app |
+
+- 安装与更新都在当前用户权限内完成，不需要 UAC。
+- 子应用有独立图标、独立快捷方式、独立卸载项，与普通 Electron 应用一致。
+- `appPath` 记录安装根目录，`resources/` 位于其下。
+
+### 5.3 壳职责
 
 1. 读取内置 `appId`、`requireLauncherVersion`。
 2. 检测 Launcher 是否存在且版本达标。
 3. 存在：执行 `uilo-launcher --run-app <appId>`，收到受理信号后退出。
-4. 不存在/过低：向 Hub 获取对应平台 Launcher 安装包，验签、安装，再执行第 3 步。
+4. 不存在/过低：显示简易原生进度窗，向 Hub 获取对应平台 Launcher 安装包，验签、安装，再执行第 3 步。
 5. 壳不读取 Hub 平台名称/图标，不做进程调度，不接触业务代码。
 
-## 6. 四类元数据
+## 6. 元数据
 
 ### 6.1 BootstrapMeta（壳内固化，不可篡改）
 
@@ -152,27 +196,14 @@ interface BootstrapMeta {
 }
 ```
 
-### 6.2 HubMarketMeta（Hub 权威，上传时提交，可后台修改）
+### 6.2 HubMarketMeta（Hub 权威）
 
-```ts
-interface HubMarketMeta {
-  appId: string;
-  displayName: string;
-  description: string;
-  iconUrl: string;
-  screenshots: string[];
-  tags: string[];
-  category: string;
-  author: string;
-  homepage?: string;
-  trusted: boolean;
-  supportedModes: ('isolated' | 'shared')[];
-}
-```
+基础字段：`appId`、`category`、`author`、`homepage`、`trusted`、`supportedModes`。
+展示字段按 locale 存 `AppTranslation`；地区字段存 `AppCountry`；版本级国家范围存 `AppReleaseCountry`。
 
 平台名称/图标与壳的系统名称/图标是两套来源：前者改后台即时生效，后者改必须重新打包。
 
-### 6.3 AppContext（Launcher 注入，只读）
+### 6.3 AppContext（只读注入）
 
 ```ts
 interface AppContext {
@@ -188,6 +219,8 @@ interface AppContext {
   userPreferredMode: 'isolated' | 'shared';
   platformDisplayName: string;
   platformIconUrl: string;
+  locale: string;
+  region: string;
 }
 ```
 
@@ -210,14 +243,15 @@ interface AppContext {
     "supportedModes": ["isolated"],
     "requireHostVersion": ">=0.4.0",
     "installTime": 1762000000,
-    "appPath": "C:/Program Files/UiloApps/MySubApp",
+    "appPath": "C:/Users/xxx/AppData/Local/Programs/MySubApp",
     "userPreferredMode": "isolated",
+    "pendingVersion": "1.3.0",
     "portable": false
   }
 }
 ```
 
-只存 `appPath`。`resourcesPath`、`asarPath`、`asarUnpackedPath` 由 `appPath` + 平台规则推导；`userData`、`cache` 放 Launcher 全局目录，与安装目录解耦。平台名称/图标不入注册表，拉 Hub 接口并本地缓存。
+只存 `appPath`。`resourcesPath`、`asarPath`、`asarUnpackedPath` 由 `appPath` + 平台规则推导；`userData`、`cache` 放 Launcher 全局目录，与安装目录解耦。平台名称/图标/国家/语言不入注册表，拉 Hub 接口并本地缓存。
 
 ### 7.2 路径推导
 
@@ -282,132 +316,437 @@ sequenceDiagram
   alt 已安装
     L->>L: 直接 isolated 启动
   else 未安装
-    L->>H: 拉取最新 resources 清单
+    L->>H: 拉取最新 resources 清单（带 country）
     H-->>L: 签名 URL + 元数据
     L->>L: 下载、验签、解压、写注册表
     L->>L: 启动
   end
 ```
 
+### 8.3 直链/壳安装（地区不受支持）
+
+跳过市场可见性限制，允许安装并提示「当前地区不受支持」；若 release 明确排除当前地区，拒绝并返回 `RELEASE_NOT_AVAILABLE_IN_REGION`。
+
 ## 9. 进程模型
 
 ### 9.1 isolated（一期唯一实现）
 
-- Launcher `spawn` 自带 Electron 二进制，`--app-path` 指向子应用 `resources/app.asar`（或解压目录，取决于原生模块）。
+- Launcher `spawn` 自带 Electron 二进制，入口指向子应用 `resources/app.asar`（或解压目录，取决于原生模块）。
 - 子应用拥有独立主进程、独立渲染进程、独立 `userData`。
-- 与 Launcher 仅通过 IPC/stdio 通信，由 `@uilo/bridge` 封装。
+- 与 Launcher 仅通过 socket 通信，由 `@uilo/bridge` 封装。
 - 崩溃、死循环、原生模块故障均不影响 Launcher 与其他子应用。
 
 ### 9.2 shared（预留，不实现）
 
 - 子应用主进程代码作为模块加载进 Launcher 主进程，共享 Node 上下文。
 - 风险：异常/死循环/原生崩溃会拖垮 Launcher；版本强耦合。
-- 一期运行时直接拒绝 `shared`，manifest 字段保留，避免后续破坏兼容。
+- 一期运行时直接拒绝；`supportedModes` 含 `shared` 时忽略并告警，CLI 校验直接报错。
 
-## 10. 平台能力
+## 10. 多语言
 
-### 10.1 登录会话
+### 10.1 覆盖范围与方案
 
-- Launcher 是唯一权威源，`refreshToken` 只存 Launcher（Electron `safeStorage` 加密），不下发子应用。
-- 子应用通过 `sdk.auth.getState()` / `sdk.auth.login()`（唤起 Launcher 登录窗）/ `sdk.auth.onChange()` 使用。
-- 子应用只拿短期 `accessToken`，过期由 Launcher 刷新。
+| 端 | 方案 |
+|---|---|
+| Launcher | vue-i18n + 内置 JSON；系统语言检测 + 手动覆盖；持久化设置 |
+| Hub Admin | vue-i18n + 内置 JSON；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言 |
+| @uilo/ui | 组件不硬编码文案；`UiloConfigProvider` 接收 locale、文案字典、theme/brand/token 覆盖；内置 zh-CN/en-US 与 light/dark |
+| Hub 元数据 | `AppTranslation` 按 locale 独立字段，后台按语言 tab 维护 |
+| Hub 接口 | `Accept-Language` 返回本地化 `message`；稳定 `code` 供前端翻译 |
+| 子应用模板 | CLI 模板内置 vue-i18n + `locales/`；默认取 `AppContext.locale`；开发者自行翻译 |
 
-### 10.2 更新
+### 10.2 约定
 
-| 对象 | 触发 | 行为 |
-|---|---|---|
-| resources 业务资源 | 市场 / 子应用内检查 | Hub 下发完整 resources 包，整目录覆盖；壳与系统图标不变 |
-| 平台展示信息 | 后台修改 | 无需重打包，Launcher 刷新元数据 |
-| Launcher | 自身检查 | 全局升级，安装包校验签名 |
-| 引导壳 | 极少数 | 重新分发子应用原生安装包 |
+- 支持语言：`zh-CN`、`en-US`；BCP 47 标识。
+- 回退链：用户选择 → 系统语言 → 国家推荐语言 → `zh-CN`。
+- `@uilo/shared` 提供 `SUPPORTED_LOCALES`、`DEFAULT_LOCALE = 'zh-CN'`、`normalizeLocale()`；不提供翻译运行时。
+- key 规范：`domain.component.key`，如 `market.app.install`。
+- 日期、数字、货币、相对时间统一用 `Intl`，不进语言包。
+- 语言包随版本发布，不做远程增量；CI 校验两种语言 key 完全一致。
+- 各应用自行安装 vue-i18n，不新增 `@uilo/i18n` 包。
 
-### 10.3 卸载边界
-
-- 系统卸载入口：删除壳与 `appPath`（连带 resources），保留 Launcher 全局 `userData`/`cache` 与注册表记录。
-- Launcher 内卸载：移除注册表记录，默认保留用户数据，不卸载壳。
-- 可选：Launcher 内卸载时调用系统卸载接口同步移除壳。
-
-### 10.4 遥测
-
-- 子应用崩溃、未捕获异常、关键事件经 `@uilo/tracker` → Launcher → Hub。
-- 离线先落本地队列，网络恢复后重试；上报不阻塞业务。
-
-## 11. Hub API 草案（/v1）
+### 10.3 Hub 元数据
 
 ```text
-# 市场
-GET  /market/apps?query=&category=&page=
-GET  /market/apps/:appId
-GET  /market/apps/:appId/releases/latest?channel=stable
-
-# 分发
-GET  /apps/:appId/releases/:version/download   -> 302 签名 URL
-GET  /launcher/latest?platform=&arch=          -> 安装包 + 签名
-POST /apps/:appId/releases                     -> 开发者/后台发布
-
-# 账号
-POST /auth/login
-POST /auth/refresh
-POST /auth/logout
-GET  /auth/me
-
-# 遥测
-POST /telemetry/errors
-POST /telemetry/events
-
-# 远期
-GET  /subscriptions/:appId
-POST /subscriptions/:appId/orders
-POST /payments/callback
+App
+AppTranslation(appId, locale, displayName, description, screenshots, tags)
 ```
 
-统一约定：`Authorization: Bearer <accessToken>`；错误返回 `{ code, message, requestId }`；包与元数据均带 Ed25519 签名。
+- 未提供某语言时回退默认语言；`category` 由平台枚举 + 前端翻译，不入翻译表。
+- 后台应用编辑页按语言 tab 维护，缺少语言给提示。
 
-## 12. 安全
+### 10.4 Hub 接口
 
-- 信任根：Launcher 内置公钥；resources 包、Launcher 安装包、Hub 元数据分别签名校验。
-- 子应用只拿短期 access token；refresh token 不出 Launcher。
-- isolated 子应用按最小权限运行，禁止直接访问 Launcher 内部模块。
-- Hub 上传接口需要开发者身份与版本审核；下载走短期签名 URL。
-- 平台图标由 Hub/CDN 托管，不打入壳、不打入 resources。
+- 解析 `Accept-Language`，支持 `zh-CN` / `en-US`，兜底 `zh-CN`。
+- 错误统一 `{ code, message, requestId }`：`code` 稳定，`message` 按请求语言返回。
+- `GET /v1/market/apps` 返回当前 locale 的展示字段；详情支持 `?locale=` 覆盖。
 
-## 13. 技术栈（建议）
+### 10.5 Launcher 与子应用
 
-| 层 | 选型 | 理由 |
+- Launcher 用 `app.getLocale()` 检测系统语言，用户选择写入本地设置，`vue-i18n` 运行时切换。
+- `AppContext.locale` 注入 Launcher 当前语言；子应用模板据此初始化，匹配不到回退 `zh-CN`。
+- 子应用可自行提供语言切换，不影响 Launcher；平台不代为翻译子应用文案。
+
+## 11. 国家/地区
+
+### 11.1 两级配置
+
+| 层级 | 字段 | 作用 |
 |---|---|---|
-| 包管理/构建 | pnpm + Turborepo + Changesets | workspace 成熟，缓存与发布流水线清晰 |
-| 语言 | TypeScript 5.x，Node 22 LTS | 全栈统一类型，Node 22 为当前 LTS |
-| Launcher | Electron 33+、electron-vite、Vue3、Pinia | 与子应用技术栈一致，生态成熟 |
-| Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis + BullMQ | 多域模块化清晰；关系型数据适合应用/版本/订单；队列处理签名、解压、遥测聚合 |
-| Hub Admin | Vue3 + Vite + Pinia + Vue Router + @uilo/ui | 与组件库复用 |
-| UI | Vue3 + Vite + VitePress（文档）+ Histoire（组件预览） | 组件库与文档站一体 |
-| CLI | TypeScript + tsup + commander | 与仓库同语言，构建快 |
-| 原生壳 | Rust（clap、serde、reqwest、windows-rs、objc2） | 单二进制、体积小、跨平台、无运行时依赖 |
-| 测试 | Vitest（单元）、Playwright（E2E） | 与 Vue/Vite 生态一致 |
-| 包签名 | Ed25519（minisign 兼容格式） | 验签简单，公钥内置 Launcher |
+| 应用级 | `AppCountry(appId, countryCode, recommendedLocale?)` | 控制市场可见性；推荐语言仅作首次默认，不限制切换 |
+| 版本级 | `AppReleaseCountry(releaseId, countryCode)` | 控制该版本可下载国家；为空继承应用级 |
 
-数据库一期核心表：`User`、`Session`、`App`、`AppRelease`、`Asset`、`LauncherRelease`、`TelemetryError`、`AuditLog`；远期 `Plan`、`Subscription`、`Order`。
+- `countryCode` 使用 ISO 3166-1 alpha-2，`*` 表示全球，后台默认全球。
+- 后台保存校验：版本国家集合必须是应用级集合的子集。
 
-## 14. 一期里程碑
+### 11.2 地区判定
 
-1. **M1 骨架**：仓库结构、根配置、类型包、CI 校验。
-2. **M2 Hub 最小闭环**：应用/版本表、上传、签名 URL、Launcher 安装包分发。
-3. **M3 Launcher 最小闭环**：市场列表、下载安装、isolated 启动、`--run-app`。
-4. **M4 原生壳**：Rust 壳模板、检测/安装 Launcher、握手退出；CLI 打包出可双击的安装包。
-5. **M5 平台能力**：登录会话、resources 更新、错误上报。
-6. **M6 组件库**：`ui-core` 基础组件 + `ui-business` 平台组件 + 文档站。
+- Launcher 从 `app.getLocale()` 解析 region（如 `zh-CN` → `CN`、`en-US` → `US`），用户可在设置中手动覆盖并持久化。
+- 不使用 IP 定位；账号地区不作为判定依据。
+- 请求 Hub 时带 `country` 与 `locale`。
 
-## 15. 明确不做（一期）
+### 11.3 行为边界
 
-- shared 模式的实际运行与沙箱。
-- 订阅、支付、订单。
-- 第三方开发者自助注册与开放上传（先由后台管理员发布）。
-- 灰度/多渠道之外的高级发布策略。
-- Linux 原生壳（先 Windows/macOS）。
+| 场景 | 行为 |
+|---|---|
+| 市场列表/搜索 | 只返回当前地区可见的应用 |
+| 市场内安装 | 仅允许安装当前地区可用且 release 覆盖当前地区的版本 |
+| 壳唤起 / 直链安装 | 允许安装，界面提示「当前地区不受支持」 |
+| release 明确排除当前地区 | 拒绝安装，返回 `RELEASE_NOT_AVAILABLE_IN_REGION` |
+| 已安装应用 | 不因地区变化而禁用；启动时提示可选 |
 
-## 16. 待确认
+错误码：`APP_NOT_AVAILABLE_IN_REGION`、`RELEASE_NOT_AVAILABLE_IN_REGION`。
 
-1. Launcher 应用的正式名称与英文名（影响安装包名、协议名、目录名）。
-2. 子应用技术栈是否限定 Vue3；若允许任意 Web 技术，需要确定本地服务/自定义协议方案。
-3. 代码签名证书（Windows EV / Apple Developer ID）与公证流程归属。
-4. Hub 部署形态（单机 Docker Compose / 云托管）与对象存储供应商。
+### 11.4 后台
+
+- 应用编辑页：支持国家多选（默认全球）、每个国家的推荐语言。
+- 版本发布页：可下载国家多选（默认继承应用级）。
+- 列表展示「全球 / N 个国家」与推荐语言摘要。
+
+## 12. 通信链路
+
+### 12.1 通道
+
+- macOS/Linux：`<launcher-userData>/run/bridge-<appId>-<nonce>.sock`，权限 `0600`，启动前清理残留。
+- Windows：`\\.\pipe\uilo-<appId>-<nonce>`，默认当前用户 ACL。
+
+### 12.2 注入
+
+spawn 时写入环境变量：
+
+- `UILO_BRIDGE_ENDPOINT`
+- `UILO_BRIDGE_TOKEN`（32 字节随机）
+- `UILO_APP_CONTEXT`
+
+### 12.3 协议
+
+- JSON-RPC 2.0，NDJSON 帧，单帧上限 1 MiB。
+- 首帧 `bridge.hello` 携带 token/appId/pid，校验通过后才接受请求。
+
+### 12.4 方法白名单
+
+`auth.getState`、`auth.getAccessToken`、`auth.login`、`auth.logout`、`update.check`、`update.apply`、`telemetry.report`、`log.write`。
+
+事件（notification）：`auth.changed`、`update.progress`、`launcher.shutdown`。
+
+### 12.5 约束
+
+- 每 appId 一条连接；请求按 id 复用。
+- 默认超时 10s，下载/安装类 30min 并推送进度。
+- 子应用进程退出 → 连接断开 → Launcher 清理 socket。
+- Launcher 退出 → 子应用收到断开，按策略提示并退出。
+- 子应用渲染进程不直连 socket：主进程持有连接，preload 暴露 `window.uilo`，SDK 分 `main` / `renderer` 入口。
+
+## 13. 登录链路
+
+- 唯一权威源是 Launcher；`refreshToken` 用 Electron `safeStorage` 加密落盘，`accessToken` 仅在内存。
+- 一期只支持 `host-modal`：子应用 `auth.login()` → bridge → Launcher 打开登录窗 → 成功后 `auth.changed` 广播。
+- 子应用默认只拿到 `{ isLogin, userId, displayName }`；需要调用 Hub 业务接口时，用 `auth.getAccessToken()` 按需取短期 token（30 分钟，audience 绑定 appId），**不下发 refreshToken**。
+- `trusted: false` 或未声明 `requireAuth` 的应用，Launcher 拒绝签发 token。
+- `app-inline`（子应用自渲染登录）一期不做，接口保留。
+
+## 14. 更新链路
+
+per-user 安装目录可写，更新不需要提权。更新产物分四类：
+
+| 产物 | 内容 | 使用场景 |
+|---|---|---|
+| `resources-full` | 完整 `resources/` 目录 | 首次安装、大版本、回滚 |
+| `asar` | 仅 `resources/app.asar` | 日常迭代默认产物 |
+| `patch` | `fromSha → toSha` 的 asar 增量 | 更小的日常更新 |
+| `launcher-full` | Launcher 安装包 | Launcher 自身升级 |
+
+### 14.1 检查与下载
+
+1. `update.check()` 或市场定时检查 → Hub 按当前国家返回可用 release：`version / channel / size / sha256 / signature / downloadUrl / notes / minLauncherVersion / assets`。
+2. Launcher 上报本地 `asarSha`；服务端精确匹配 `fromSha` 时下发 `patch`，否则回落 `asar`。
+3. 下载到 `cache/downloads/<appId>/<version>/`，校验 sha256 + Ed25519；失败不留坏包。
+
+### 14.2 asar 增量补丁
+
+- 仅针对 `resources/app.asar`；resources 内其他文件走 `resources-full`。
+- 服务端按需生成：客户端 `asarSha` 与目标 `fromSha` 匹配才生成/下发；补丁体积 ≥ asar 90% 视为无收益，回落 asar。
+- 补丁头含 `fromSha / toSha / blockSize / entries`；客户端用本地旧 asar 合成新 asar，sha256 校验通过后整体替换。
+- 构建可复现：混淆 seed 固定、产物文件名不带内容 hash、加壳 IV 内容寻址。
+- 不支持反向补丁；回滚只用 `asar` 或 `resources-full`。
+
+### 14.3 应用与回滚
+
+1. 解压/合成到 `cache/staging/<appId>/<version>`，按 `resources.manifest.json` 逐文件校验。
+2. 子应用未运行：`appPath/resources` → `resources.prev`，新目录原子落位，更新注册表 `version`，删除 `resources.prev`。
+3. 子应用运行中：记录 `pendingVersion`，提示「退出后更新」；退出后执行第 2 步。
+4. 任一步失败：清理 staging，恢复 `resources.prev`，注册表不变，返回明确错误码。
+5. 回滚：保留最近一个 `resources.prev`；不支持反向增量补丁。
+
+### 14.4 下载可靠性
+
+- 超时：连接 15s、数据空闲 15s、总时长 30min；网络类失败自动重试 2 次，HTTP 错误码不重试。
+- 暂停/继续：`update.cancel` 立即结束在途下载；暂停只记日志，不进错误上报。
+- 断点续传：按 assetId 保留 `.part`，重新下载带 `Range`；206 续传、416 视为完成、200 丢弃半截重下。
+- sha256 校验失败删除 `.part` 从头下载；残留 `.part` 超 7 天清理。
+
+### 14.5 待应用与自愈
+
+- 替换失败写 `resources/.new` + `.pending`；退出时替换，启动时 `applyPendingOnStart()` 兜底。
+- 独立更新器：`ELECTRON_RUN_AS_NODE=1` 运行 Launcher 自身可执行文件，探活等父进程退出，复制重试 120 次，成功后唤起。
+- 自愈最多 2 次，超限停止自动重启并保留现场。
+- 成功写 `update-applied.json`，只记日志不上报。
+
+### 14.6 失败上报
+
+- 先同步落盘 `userData/pending-reports/report-*.json`，再异步补现场并上报。
+- 上报失败/退出中断：下次启动登录后补发；token 失效保留。
+- 队列上限 20，单条超 12MB 先丢截图再截断日志；成功事件不上报。
+
+### 14.7 Launcher 自身更新
+
+- 设置项 `updatePolicy: 'auto' | 'manual'`，默认 `auto`。
+- `auto`：定时检查、后台下载、校验签名，下载完成后提示重启安装。
+- `manual`：仅在用户点击「检查更新」时检查；发现新版本后由用户确认下载与安装。
+- 两种策略都不在运行时静默替换安装包，避免文件占用与回滚困难。
+
+## 15. 卸载边界
+
+- 系统卸载：删除壳与 `appPath`（含 resources），移除 HKCU 卸载项/快捷方式，保留 Launcher 全局 `userData`/`cache` 与注册表记录。
+- Launcher 内卸载：移除注册表，默认保留用户数据，不卸载壳；可选调用系统卸载接口。
+- 清理对应 socket、pending 更新与下载缓存。
+
+## 16. Hub 错误模型（洋葱圈）
+
+### 16.1 请求链路
+
+```text
+Middleware → Guard → Interceptor(before) → Pipe → Controller → Service
+          → Interceptor(after) → ExceptionFilter
+```
+
+### 16.2 统一响应
+
+```ts
+interface ApiErrorBody {
+  code: string;
+  message: string;
+  requestId: string;
+  details?: unknown;
+}
+```
+
+成功响应统一为 `{ data, requestId }`。
+
+### 16.3 分层职责
+
+- `DomainError` 基类：`code`、`httpStatus`、`details`、`i18nKey`；业务层只抛具体错误，如 `AppNotFoundError`、`ReleaseNotAvailableInRegionError`。
+- 全局 `AllExceptionsFilter`：`DomainError` → 对应状态码；`HttpException` → 标准化；未知异常 → 500 `INTERNAL_ERROR`，记录日志与堆栈，不返回堆栈。
+- `ZodValidationPipe`：用 Zod schema 校验 DTO，失败 → 400 `VALIDATION_ERROR`，`details` 为 `error.flatten()`；schema 同时用 `z.infer` 导出类型。
+- `RequestContextInterceptor`：生成 `requestId`，写入 `AsyncLocalStorage`，日志与响应共用。
+- `ResponseInterceptor`：成功响应统一包装。
+- `I18nErrorService`：按 `Accept-Language` 翻译 `message`，`code` 稳定不变。
+
+### 16.4 目录
+
+```text
+hub-server/src/common/
+├── errors/domain-error.ts
+├── errors/app-errors.ts
+├── filters/all-exceptions.filter.ts
+├── interceptors/request-context.interceptor.ts
+├── interceptors/response.interceptor.ts
+├── pipes/zod-validation.pipe.ts
+└── i18n/error-messages.ts
+```
+
+约束：错误码集中登记，禁止在 controller 临时拼 `code`；未知错误只记录不外泄；日志脱敏 token、密码、cookie。
+
+## 17. 异步任务（Redis + BullMQ）
+
+| 队列 | 触发 | 内容 |
+|---|---|---|
+| `release.validate` | `POST /apps/:appId/releases` | 验签、解压、逐文件 hash、写存储、`AppRelease.status` → `ready`/`failed` |
+| `telemetry.ingest` | `POST /telemetry/errors` / `/events` | 批量聚合后写 Postgres |
+| `maintenance.cleanup` | 定时 | 清理过期上传、失败残留、旧 `resources.prev`、过期遥测 |
+
+- 发布接口先返回 `202 + taskId`，后台任务 `jobId = release:<appId>:<version>` 保证幂等。
+- 任务失败重试 3 次并保留失败记录；后台可查看任务状态并重试。
+- Redis 只做队列与短期状态，业务状态以 Postgres 为准。
+- 遥测保留期可配置（默认 90 天），后台可调整；清理按配置执行，聚合数据可另行长期保留。
+
+## 18. 安全
+
+- 信任根：Launcher 内置 Ed25519 公钥；resources 包、Launcher 安装包、Hub 元数据分别验签。
+- socket 文件权限 + 一次性 token + appId 绑定 + 方法白名单。
+- refreshToken 不出 Launcher；accessToken 短期且 audience 绑定 appId。
+- 下载走短期签名 URL；上传需开发者身份与审核。
+- 平台图标由 Hub/CDN 托管，不打入壳与 resources。
+- 地区判定只依赖系统区域与用户选择，不采集 IP。
+- 一期 OS 代码签名采用自签（Windows 自签证书、macOS ad-hoc/自签），用户需手动信任；正式发布前替换为正式证书与公证。包内容签名（Ed25519）一期就启用，与 OS 代码签名是两套机制。
+
+## 19. Hub API 草案
+
+```text
+GET  /v1/market/apps?country=&locale=&query=&category=&page=
+GET  /v1/market/apps/:appId?country=&locale=
+GET  /v1/market/apps/:appId/releases/latest?channel=stable&country=
+GET  /v1/apps/:appId/releases/:version/download?country=      -> 302 签名 URL
+GET  /v1/launcher/latest?platform=&arch=
+POST /v1/apps/:appId/releases                                 -> 202 { taskId }
+GET  /v1/tasks/:taskId
+POST /v1/apps/:appId/translations/:locale
+POST /v1/apps/:appId/countries
+POST /v1/apps/:appId/releases/:version/countries
+POST /v1/auth/login | /refresh | /logout
+GET  /v1/auth/me
+POST /v1/telemetry/errors | /events                           -> 202
+GET  /v1/subscriptions/:appId                                 -> 远期
+POST /v1/subscriptions/:appId/orders                          -> 远期
+POST /v1/payments/callback                                    -> 远期
+```
+
+统一 `Authorization: Bearer <accessToken>`；`Accept-Language` 决定 `message` 语言；错误返回 `{ code, message, requestId }`。
+
+## 20. 数据模型（一期）
+
+`User`（含 `locale`、`region`）、`Session`、`App`、`AppTranslation`、`AppCountry`、`AppRelease`、`AppReleaseCountry`、`Asset`、`LauncherRelease`、`TelemetryError`、`AuditLog`；远期 `Plan`、`Subscription`、`Order`。
+
+约束：
+
+- `AppTranslation` 以 `(appId, locale)` 唯一。
+- `AppCountry` 以 `(appId, countryCode)` 唯一。
+- `AppReleaseCountry` 以 `(releaseId, countryCode)` 唯一；为空继承应用级。
+- `AppRelease.status`：`pending | validating | ready | failed`。
+
+## 21. 技术栈
+
+| 层 | 选型 |
+|---|---|
+| 包管理 | pnpm + Turborepo + Changesets |
+| 语言 | TypeScript 5.x，Node 22 LTS |
+| 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界） |
+| Launcher | Electron 33+、electron-vite、Vue3、Pinia、vue-i18n |
+| Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ |
+| Hub Admin | Vue3 + Vite + Pinia + Vue Router + vue-i18n + `@uilo/ui` |
+| UI | Vue3 + Vite + VitePress + Histoire |
+| CLI | TypeScript + tsup + commander |
+| 原生壳 | Rust（clap、serde、reqwest、windows-rs、objc2） |
+| 单元/集成 | Vitest（前端与包）、Jest + ts-jest + Supertest（hub-server）、Testcontainers（Postgres/Redis） |
+| E2E | Playwright（`_electron.launch` / `connectOverCDP`） |
+| 原生壳测试 | cargo test + assert_cmd |
+| 签名 | Ed25519（minisign 兼容） |
+| 部署 | Docker Compose 单机（Hub + PostgreSQL + Redis + Admin + Nginx） |
+
+## 22. 一期里程碑
+
+1. 骨架与类型包（locale/region/错误码、pnpm workspace、Turbo、Changesets）。
+2. Hub 最小闭环：Docker Compose 部署、应用/版本/多语言元数据/国家配置/错误过滤层/发布队列/签名 URL。
+3. Launcher 最小闭环：市场、安装、isolated 启动、`--run-app`、i18n、地区判定。
+4. Rust 壳 + CLI 打包：asar、resources、引导壳（含简易进度窗）、原生安装包、自签。
+5. 登录、更新、遥测。
+6. 组件库与文档站。
+
+## 23. 已定稿项
+
+- 语言：TypeScript 5.x；运行时校验统一 Zod。
+- 子应用技术栈：Vue3 优先，SDK 接口框架中立。
+- 登录模式：仅 host-modal，`app-inline` 延后。
+- 兜底语言：`zh-CN`。
+- 安装范围：per-user。
+- 仓库落法：先单仓 workspace，三级目录与 git 已就位，后续转 submodule。
+- Launcher 自身更新：可配置自动下载 / 手动检查，默认 `auto`。
+- Hub 部署：Docker Compose 单机。
+- 代码签名：一期自签，发布前替换正式证书与公证。
+- Rust 壳：带简易进度窗。
+- 后台语言偏好：账号优先 + 本地缓存。
+- 遥测保留：可配置，默认 90 天。
+- 版本发布：草稿/发布锁定、同版本覆盖重发、内容指纹、asar 增量补丁。
+- 更新可靠性：超时、暂停继续、Range 续传、待应用与自愈、失败上报队列。
+- 测试数据：不明文入库，统一环境变量与 fixture。
+- 规则体系：照搬 iphone-rush 的 AGENTS.md + docs/agents + rules-check 结构。
+- 测试框架：Vitest + Jest + Playwright + Testcontainers + cargo test。
+- 发布前必测：先搭框架，逐项补齐。
+
+## 24. 后续细化项（不阻塞一期）
+
+1. 补丁算法选型：复用 RPA2 还是自定义 UAP1 容器格式。
+2. 自签证书的生成与分发方式。
+3. 遥测保留配置的粒度：全局还是应用级。
+4. submodule 关联方式：先用本地路径过渡，还是等远程仓库建好。
+5. 发布前必测清单的逐项命令与证据路径补齐。
+
+## 25. 规则与测试落地
+
+### 25.1 规则文件
+
+```text
+AGENTS.md                       # 项目规则入口（≤16 KB）
+docs/agents/
+├── README.md                   # 必读 / 参考 / 转发登记
+├── 架构与仓库.md
+├── 发布与更新.md
+├── 测试环境与纪律.md
+├── 测试框架.md
+├── 前端样式规范.md
+├── 组件规范.md
+├── 发布前必测.md
+├── 安全与签名.md
+├── 规则体系.md
+├── 覆盖率.md
+└── github-仓库与MCP.md
+docs/reference/
+└── iphone-rush.md              # 架构规划参考，不属于规则
+scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校验
+```
+
+- 每个专题统一文件头：适用 / 必读级别 / 关键结论 / 验证 / 最后更新。
+- `npm run test:rules` 执行校验；未登记或死链视为失败。
+- 改动面 → 先读 → 必须跑矩阵写在根 `AGENTS.md`。
+
+### 25.2 测试分层
+
+| 层 | 工具 | 位置 | 说明 |
+|---|---|---|---|
+| 单元 | Vitest（前端与包） | 各包 `src/**/*.test.ts` | 纯函数、组件、SDK |
+| 后端单元/集成 | Jest + ts-jest + Supertest | `hub/server/src/**/*.spec.ts` | Nest 装饰器元数据无坑 |
+| 依赖集成 | Testcontainers | `hub/server/test/integration` | 真实 Postgres / Redis |
+| Electron E2E | Playwright | `tests/e2e` | dev 用 `_electron.launch`，安装包用 `connectOverCDP` |
+| 视觉 | Playwright screenshot | `tests/e2e/visual` | 关键页面固定视口 |
+| 原生壳 | cargo test + assert_cmd | `packages/cli/packages/build`（壳模板，待建） | 检测、安装、唤起 |
+| API 契约 | OpenAPI + Schemathesis（可选） | `hub/server` | 向后兼容属性测试 |
+
+### 25.3 测试数据
+
+- 测试账号、联系人、地址只来自环境变量或本地 `.env.test`（`.gitignore`）。
+- 仓库内只放合成 fixture，不写明文凭据与真实信息。
+- CI 使用 secrets；缺失凭据时用例跳过并明确标注。
+
+### 25.4 发布前必测
+
+`docs/agents/发布前必测.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `npm run test:release:gate`。
+
+### 25.5 前端样式与组件
+
+- 样式规范：`docs/agents/前端样式规范.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
+- 组件规范：`docs/agents/组件规范.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
+- tokens：`packages/ui/packages/core/src/styles/tokens.css`（primitive / semantic / dark 映射）。
+- skill：`.kilo/skills/uilo-ui-style/SKILL.md`，agent 写样式前自动加载。
+- 外部参考：`docs/reference/design-systems.md`（Material 3、Apple HIG、Fluent 2、Primer、Carbon、Polaris、Spectrum、Ant Design、WAI-ARIA APG、DTCG）。
+- 主题：light/dark/system + brand + 局部 token 覆盖；`UiloConfigProvider` 统一入口；切换不闪烁、不位移。
+- 保障：只用 token、复用 `@uilo/ui`、三态齐全、深色与窄屏验证、UI 改动必须截图。

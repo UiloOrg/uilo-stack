@@ -1,0 +1,68 @@
+# Uilo Stack — 项目规则
+
+> 通用规范以全局 `~/.config/kilo/AGENTS.md` 为准；本文只保留项目特有规则、差异与索引。
+> 修改 `runtime/launcher`、`hub/server`、发布/更新逻辑前，必须先读对应的 `docs/agents/` 专题。
+> 本文件目标 ≤16 KB；超出时把细节下沉到 `docs/agents/`，只留一句结论 + 路径。
+
+## 一、与全局的差异清单
+
+1. **语言**：全仓 TypeScript 5.x，不写 JS 源码；脚本可用 `.mjs`。
+2. **运行时校验**：统一 Zod；HTTP、IPC、环境变量、manifest 边界都必须显式校验。
+3. **更新**：asar 增量补丁 + resources 整包；发布后锁定；同版本覆盖重发用内容指纹判定。
+4. **测试**：前端与包用 Vitest，`hub/server` 用 Jest，E2E 用 Playwright；测试数据不明文入库。
+5. **安装**：per-user，Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`。
+6. **仓库**：三级子仓；父仓只做索引，子仓各自规则以子仓为准。
+7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
+
+## 二、架构原则（强制）
+
+- **运行时只装一份**：Launcher 是唯一携带 Electron 运行时的程序；子应用不打包运行时。
+- **子应用 = 原生壳 + resources**：壳只负责检测/安装 Launcher 并唤起，不解析、不加载业务资源。
+- **会话唯一源在 Launcher**：`refreshToken` 只存 Launcher（`safeStorage`），不下发子应用。
+- **平台能力走白名单**：子应用只能通过 socket JSON-RPC 白名单访问平台能力，不暴露 Launcher 内部模块。
+- **发布可回滚**：产物签名、内容指纹、发布锁定、回滚路径必须同时具备。
+- **地区与语言独立**：国家控制市场可见性与版本范围；推荐语言只作默认，不限制用户切换。
+
+## 三、改动面 → 先读 → 必须跑
+
+| 改动面 | 先读（必读） | 完成后必须跑 |
+|---|---|---|
+| `packages/runtime/launcher/**` | `docs/agents/架构与仓库.md`、`docs/agents/发布与更新.md` | `pnpm --filter @uilo/launcher typecheck`、`pnpm test:e2e`（相关场景） |
+| `packages/hub/server/**` | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md` | `pnpm --filter @uilo/hub-server test`、`typecheck` |
+| 发布/更新/补丁 | `docs/agents/发布与更新.md` | `pnpm test:release:gate`、`pnpm test:rules` |
+| `packages/platform/**` | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md` | `pnpm --filter @uilo/sdk test`、`typecheck` |
+| `packages/ui/**`、`hub/admin/**`、launcher 渲染端 | `docs/agents/前端样式规范.md`、`docs/agents/组件规范.md`、`docs/agents/测试环境与纪律.md` | `pnpm --filter @uilo/ui build`、`pnpm --filter @uilo/ui test`、关键页面截图 |
+| 测试/脚本 | `docs/agents/测试环境与纪律.md`、`docs/agents/测试框架.md` | 目标套件连续运行两次 |
+| 覆盖率 | `docs/agents/覆盖率.md` | `pnpm test:coverage` |
+| GitHub 仓库/MCP | `docs/agents/github-仓库与MCP.md` | GitHub API 仓库列表、Kilo `/mcps` |
+| 规则/文档 | `docs/agents/规则体系.md` | `pnpm test:rules` |
+
+## 四、红线（违反即未完成）
+
+- 测试/实例隔离：临时 `DATA_DIR`、独立 `userData`、独立 CDP/端口；不动用户数据与正式客户端。
+- 测试数据不明文入库：凭据与真实信息只放本地 `.env.test` 或环境变量。
+- 运行时不启动第二份 Electron：子应用不得自带或另装 Electron。
+- `refreshToken` 不得下发子应用、不得写日志、不得返回渲染端。
+- 一期不得启用 shared：`supportedModes` 可保留，运行时与 CLI 必须拒绝。
+- 发布后不得直接改产物：先下架再改，改完重新发布并重新生成补丁。
+- 未加 `--full` 的发布不得混入整包。
+- 更新判定必须含内容指纹；同版本覆盖重发只推 asar/patch。
+- 下载不得悬挂：超时、暂停/继续、断点续传必须可用。
+- 规则/专题未在 `docs/agents/README.md` 登记视为缺失。
+
+## 五、提交前门禁
+
+1. `pnpm typecheck` 通过。
+2. 改动包对应测试通过；发布/更新改动跑 `pnpm test:release:gate`。
+3. 规则/文档改动跑 `pnpm test:rules`。
+4. UI 改动附关键元素截图（入口 → 过程 → 结果）。
+5. 临时脚本删除；测试现场按通过/失败分别处理。
+6. 未收到明确提交指令，不执行 `git commit` / `git push`。
+
+## 六、规则维护
+
+- 新规则先判断归属：通用规则写全局，项目规则写本文件或 `docs/agents/`。
+- 每个专题必须有文件头：适用 / 必读级别 / 关键结论 / 验证 / 最后更新。
+- 新增专题必须在 `docs/agents/README.md` 登记类型（必读 / 参考 / 转发）。
+- 方案与决策沉淀：讨论中形成的架构、接口、发布、测试方案与取舍，当轮或下一步写入 `docs/architecture.md` 或 `docs/agents/`；对话中的表格/结论不得作为唯一来源，结束前声明写入位置。
+- 本文件超过 16 KB 时下沉细节，不保留长期双源。
