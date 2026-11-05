@@ -27,6 +27,17 @@ Uilo 由四部分组成：
 | 多语言 zh-CN / en-US     | ✅      | Launcher、Hub Admin、UI、元数据、接口提示                       |
 | 国家/地区配置            | ✅      | 应用级可见性 + 版本级可下载范围                                 |
 | 发布异步校验             | ✅      | Redis + BullMQ                                                  |
+| 第三方开发者发布         | ✅      | 审核 + 开发者协议 + 应用级协议 + 配额                           |
+| 权限/角色/审计           | ✅      | 角色=权限包，直授/直拒，管理操作全审计                          |
+| 管理员 2FA               | ✅      | 管理员/reviewer/operator 强制                                   |
+| 2FA 恢复                 | ✅      | 10 个一次性恢复码 + 超管重置                                    |
+| 用户协议/隐私政策        | ✅      | 注册/首次启动同意，版本化记录                                   |
+| 投诉/申诉                | ✅      | 应用/版权/封禁；SLA 与审计                                      |
+| 配额                     | ✅      | 免费默认 + 运营调整 + 订阅扩容远期                              |
+| 遥测同意与保留           | ✅      | 首次同意；内部 90 天、第三方 7 天可配置                         |
+| 性能上报                 | ✅      | 上报 Hub 分析，不设硬限制                                       |
+| 备份/可观测性            | ✅      | 本地 Compose、日志/指标/告警/备份恢复                           |
+| 桌面壳                   | ✅      | 单实例、深链、托盘、通知、开机自启                              |
 | 订阅与支付               | ❌ 远期 | 预留数据表与接口命名                                            |
 | 三级 git submodule       | ✅      | 20 个仓库已推送；根仓 10 个二级、ui/cli 共 9 个三级子模块已关联 |
 
@@ -122,6 +133,8 @@ packages:
 - resources 资源包存储与分发：签名 URL、完整性校验、存储抽象（本地磁盘 / S3 兼容）。
 - Launcher 安装包分发与最低版本策略。
 - 账号、会话、刷新、登出。
+- 身份与权限：角色=权限包、权限点直授/直拒、管理员 2FA、审计；开发者与应用审核、协议签署、配额与扩容。
+- 邮件：注册/找回密码验证码与审核通知（凭据由项目负责人提供）。
 - 发布异步校验、遥测汇聚与批量入库。
 - 远期：订阅套餐、订单、支付回调、权限下发。
 
@@ -131,6 +144,8 @@ packages:
 - 平台名称、平台图标、简介、截图按语言维护（不重新打包壳）。
 - 应用级支持国家、版本级可下载国家、国家推荐语言。
 - 发布任务状态、报错大盘、安装/启动统计。
+- 角色/权限管理、2FA、审计查看；应用审核、协议版本、配额调整。
+- 投诉/申诉处理（应用/版权/封禁），紧急下架可先执行后补审。
 - 远期：订阅套餐与订单。
 
 ### 4.4 子应用 SDK
@@ -333,6 +348,7 @@ sequenceDiagram
 
 - Launcher `spawn` 自带 Electron 二进制，入口指向子应用 `resources/app.asar`（或解压目录，取决于原生模块）。
 - 子应用拥有独立主进程、独立渲染进程、独立 `userData`。
+- 子应用是完整 Electron 应用，拥有自身 Node/系统能力，**不是安全沙箱**；Electron 能力经 Launcher 封装，Hub 与 bridge 按 `appId` + `scope` 白名单限制；信任边界是审核 + 签名 + 用户授权。
 - 与 Launcher 仅通过 socket 通信，由 `@uilo/bridge` 封装。
 - 崩溃、死循环、原生模块故障均不影响 Launcher 与其他子应用。
 
@@ -364,6 +380,7 @@ sequenceDiagram
 - 日期、数字、货币、相对时间统一用 `Intl`，不进语言包。
 - 语言包随版本发布，不做远程增量；CI 校验两种语言 key 完全一致。
 - 各应用自行安装 vue-i18n，不新增 `@uilo/i18n` 包。
+- 责任边界：第三方应用自行负责翻译与语言包；内置自研应用以 `zh-CN` 为源语言，增量生成目标语言并人工校对；平台只提供 key 规范与校验工具。
 
 ### 10.3 Hub 元数据
 
@@ -461,6 +478,9 @@ spawn 时写入环境变量：
 
 - 唯一权威源是 Launcher；`refreshToken` 用 Electron `safeStorage` 加密落盘，`accessToken` 仅在内存。
 - 一期只支持 `host-modal`：子应用 `auth.login()` → bridge → Launcher 打开登录窗 → 成功后 `auth.changed` 广播。
+- 注册：邮箱 + 密码 + 邮箱验证码；找回密码用一次性 token；密码 Argon2id。
+- 管理员/reviewer/operator 强制 TOTP 2FA；developer 上架前强制；user 可选。
+- refresh token 轮换 + 重用检测；设备列表与单设备撤销；注销 30 天软删除。
 - 子应用默认只拿到 `{ isLogin, userId, displayName }`；需要调用 Hub 业务接口时，用 `auth.getAccessToken()` 按需取短期 token（30 分钟，audience 绑定 appId），**不下发 refreshToken**。
 - `trusted: false` 或未声明 `requireAuth` 的应用，Launcher 拒绝签发 token。
 - `app-inline`（子应用自渲染登录）一期不做，接口保留。
@@ -476,20 +496,22 @@ per-user 安装目录可写，更新不需要提权。更新产物分四类：
 | `patch`          | `fromSha → toSha` 的 asar 增量 | 更小的日常更新         |
 | `launcher-full`  | Launcher 安装包                | Launcher 自身升级      |
 
-主流对齐记录见 §26：manifest 签名与 trust list 形态对齐 electron-builder v27（#9877，2026-09 合并）；差分主选 blockmap/Range，备选 bsdiff。
+主流对齐记录见 §26：manifest 签名与 trust list 形态对齐 electron-builder v27（#9877，2026-09 合并）；日常 asar 差分主选 RPAT2（文件级 + 文件内 CDC），blockmap 仅用于 `launcher-full` 或兜底。
 
 ### 14.1 检查与下载
 
-1. `update.check()` 或市场定时检查 → Hub 按当前国家返回可用 release：`version / channel / size / sha256 / signature / downloadUrl / notes / minLauncherVersion / assets`。
+1. `update.check()` 或市场定时检查 → Hub 按当前国家返回可用 release：`version / channel / size / sha256 / signature / sources[] / notes / minLauncherVersion / assets`。
 2. Launcher 上报本地 `asarSha`；服务端精确匹配 `fromSha` 时下发 `patch`，否则回落 `asar`。
-3. 下载到 `cache/downloads/<appId>/<version>/`，校验 sha256 + Ed25519；失败不留坏包。
+3. 下载按 `sources[]`（`internal` / `github` / `gitee` / `custom`，含优先级与地区）依次尝试，外部源不代理；校验 sha256 + Ed25519；失败不留坏包。
 
 ### 14.2 asar 增量补丁
 
 - 仅针对 `resources/app.asar`；resources 内其他文件走 `resources-full`。
-- 主选形态：**块级差分（blockmap）**——对 asar 生成固定块（如 4 KiB）SHA-256 清单，客户端按块比对本地文件，差异块用 `Range` 下载后重组（与 electron-updater 的差分下载同构）；无专用补丁格式、对 CDN 友好。
-- 备选形态：bsdiff（二进制差异，体积更小但需专用补丁器/应用器）；不做 Courgette/Zucchini 类反汇编预处理（收益集中在原生二进制，对 JS 资源有限且维护成本高）。
+- 主选形态：**RPAT2 定向补丁**——服务端按 `fromSha → toSha` 生成，按 asar 文件表对齐、文件内内容定义分块（CDC）；客户端只合成、不解包；对文件大小变化与偏移位移鲁棒。
+- 备选形态：blockmap 固定块（electron-updater 内建，用于 `launcher-full` 或兜底）；bsdiff 仅实验，不做 Courgette/Zucchini 反汇编预处理。
+- 服务端保留最近 N 个活跃旧 asar，按需生成补丁 + LRU；无基准或补丁 ≥ asar 90% 时回落 asar/full。
 - 服务端按需生成：客户端 `asarSha` 与目标 `fromSha` 匹配才生成/下发；差分体积 ≥ asar 90% 视为无收益，回落 asar。
+- 跨版本：RPAT2 机制支持任意 `from → to`，用 `fromSha` 精确匹配，不以版本号作为唯一条件；跨度越大差异越大，超阈值回落全量。
 - 补丁/块清单头含 `fromSha / toSha / blockSize / entries`；客户端用本地旧 asar 合成新 asar，sha256 校验通过后整体替换。
 - 构建可复现：混淆 seed 固定、产物文件名不带内容 hash、加壳 IV 内容寻址。
 - 不支持反向补丁；回滚只用 `asar` 或 `resources-full`。
@@ -590,6 +612,9 @@ hub-server/src/common/
 | `release.validate`    | `POST /apps/:appId/releases`         | 验签、解压、逐文件 hash、写存储、`AppRelease.status` → `ready`/`failed` |
 | `telemetry.ingest`    | `POST /telemetry/errors` / `/events` | 批量聚合后写 Postgres                                                   |
 | `maintenance.cleanup` | 定时                                 | 清理过期上传、失败残留、旧 `resources.prev`、过期遥测                   |
+| `email.send`          | 注册/找回密码/审核通知               | 发送验证码与通知，失败重试                                              |
+| `quota.rollup`        | 定时/发布后                          | 统计应用数、版本数、存储、下载流量                                      |
+| `telemetry.aggregate` | 定时                                 | 性能/错误聚合，供 Dashboard 与配额分析                                  |
 
 - 发布接口先返回 `202 + taskId`，后台任务 `jobId = release:<appId>:<version>` 保证幂等。
 - 任务失败重试 3 次并保留失败记录；后台可查看任务状态并重试。
@@ -598,13 +623,16 @@ hub-server/src/common/
 
 ## 18. 安全
 
-- 信任根：Launcher 内置 Ed25519 公钥；resources 包、Launcher 安装包、Hub 元数据分别验签。
-- socket 文件权限 + 一次性 token + appId 绑定 + 方法白名单。
-- refreshToken 不出 Launcher；accessToken 短期且 audience 绑定 appId。
-- 下载走短期签名 URL；上传需开发者身份与审核。
+- Electron 基线：`contextIsolation: true`、`sandbox: true`、`nodeIntegration: false`、CSP、导航与新窗口拦截、权限请求默认拒绝；preload 只暴露最小 API。
+- 子应用能力：isolated 子应用拥有完整 Node/系统能力，不是安全沙箱；Electron 能力经 Launcher 封装，Hub 与 bridge 按 `appId` + `scope` 白名单限制；高风险能力安装/首次使用时授权。
+- 信任根：Launcher 内置 Ed25519 公钥列表；resources 包、Launcher 安装包、Hub 元数据/清单分别验签；私钥本地加密保存、不入库、不进明文 CI。
+- 会话：socket 文件权限 + 一次性 token + `appId` 绑定 + 方法白名单；refreshToken 不出 Launcher；accessToken 短期且 audience 绑定 `appId`。
+- Hub Web：CORS 白名单；登录/验证码/发布/遥测/下载分别限流；请求体与上传大小限制、zip 解压上限、路径穿越与符号链接校验；签名 URL 短 TTL + 一次性 nonce。
+- 下载走短期签名 URL；上传需开发者身份、协议签署与审核。
 - 平台图标由 Hub/CDN 托管，不打入壳与 resources。
 - 地区判定只依赖系统区域与用户选择，不采集 IP。
 - 一期 OS 代码签名采用自签（Windows 自签证书、macOS ad-hoc/自签），用户需手动信任；正式发布前替换为正式证书与公证。包内容签名（Ed25519）一期就启用，与 OS 代码签名是两套机制。
+- 详细清单见 `docs/agents/安全基线.md`、`docs/agents/身份与权限.md`。
 
 ## 19. Hub API 草案
 
@@ -612,7 +640,7 @@ hub-server/src/common/
 GET  /v1/market/apps?country=&locale=&query=&category=&page=
 GET  /v1/market/apps/:appId?country=&locale=
 GET  /v1/market/apps/:appId/releases/latest?channel=stable&country=
-GET  /v1/apps/:appId/releases/:version/download?country=      -> 302 签名 URL
+GET  /v1/apps/:appId/releases/:version/download?country=      -> 200 { sources[], sha256, size, signature }
 GET  /v1/launcher/latest?platform=&arch=
 POST /v1/apps/:appId/releases                                 -> 202 { taskId }
 GET  /v1/tasks/:taskId
@@ -621,7 +649,20 @@ POST /v1/apps/:appId/countries
 POST /v1/apps/:appId/releases/:version/countries
 POST /v1/auth/login | /refresh | /logout
 GET  /v1/auth/me
-POST /v1/telemetry/errors | /events                           -> 202
+POST /v1/auth/register | /verify-email | /password/forgot | /password/reset
+POST /v1/auth/2fa/setup | /2fa/verify
+GET  /v1/auth/sessions
+DELETE /v1/auth/sessions/:id
+GET  /v1/admin/roles | /permissions
+POST /v1/admin/users/:id/roles | /permissions
+POST /v1/developer/applications
+POST /v1/apps/:appId/submit | /approve | /reject | /suspend | /delist
+POST /v1/apps/:appId/agreements
+GET  /v1/apps/:appId/quota
+POST /v1/agreements/user | /apps/:appId
+POST /v1/complaints | /appeals
+GET  /v1/admin/complaints
+POST /v1/telemetry/errors | /events | /performance           -> 202
 GET  /v1/subscriptions/:appId                                 -> 远期
 POST /v1/subscriptions/:appId/orders                          -> 远期
 POST /v1/payments/callback                                    -> 远期
@@ -631,24 +672,33 @@ POST /v1/payments/callback                                    -> 远期
 
 ## 20. 数据模型（一期）
 
-`User`（含 `locale`、`region`）、`Session`、`App`、`AppTranslation`、`AppCountry`、`AppRelease`、`AppReleaseCountry`、`Asset`、`LauncherRelease`、`TelemetryError`、`AuditLog`；远期 `Plan`、`Subscription`、`Order`。
+`User`（含 `locale`、`region`）、`Session`、`Role`、`Permission`、`RolePermission`、`UserRole`、`UserPermission`、`DeveloperProfile`、`EmailVerification`、`PasswordReset`、`TwoFactorSecret`、`UserAgreement`、`App`、`AppTranslation`、`AppCountry`、`AppReview`、`AppAgreement`、`AppQuota`、`UsageRecord`、`AppComplaint`、`AppAppeal`、`AppRelease`、`AppReleaseCountry`、`ReleaseSource`、`Asset`、`LauncherRelease`、`TelemetryError`、`PerformanceReport`、`AuditLog`；远期 `Plan`、`Subscription`、`Order`。
 
 约束：
 
+- `User.email` 唯一；`Session` 存 refresh 哈希与轮换记录。
+- `RolePermission` / `UserRole` / `UserPermission` 以联合键唯一；`UserPermission.effect` 为 `allow | deny`，可带 `expiresAt`。
 - `AppTranslation` 以 `(appId, locale)` 唯一。
 - `AppCountry` 以 `(appId, countryCode)` 唯一。
 - `AppReleaseCountry` 以 `(releaseId, countryCode)` 唯一；为空继承应用级。
-- `AppRelease.status`：`pending | validating | ready | failed`。
+- `AppRelease.status`：`pending | validating | ready | failed | revoked`；`AppRelease` 记录 `hostingType`、`assetSha256`、`assetSize`、`sourceStatus`。
+- `ReleaseSource` 以 `(releaseId, type, url)` 唯一；含 `priority`、`region`、`status`（`ok | degraded | unreachable`）、`lastCheckedAt`；外部源不代理下载。
+- `AppReview` 记录审核人、结论、原因、关联版本；`AppAgreement` 以 `(appId, agreementType, version)` 唯一。
+- `UserAgreement` 以 `(userId, agreementType, version)` 唯一。
+- `AppComplaint` / `AppAppeal` 状态：`open | reviewing | resolved | rejected | appealed | closed`。
+- `AppQuota` 以 `appId` 唯一；`UsageRecord` 按周期聚合应用数、版本数、存储、下载流量。
 
 ## 21. 技术栈
 
 | 层         | 选型                                                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------ |
 | 包管理     | pnpm + Turborepo + Changesets（2026 monorepo 主流组合）                                                      |
-| 语言       | TypeScript 5.x，Node 22 LTS                                                                                  |
+| 语言       | TypeScript 5.x，Node 24 LTS（开发与 CI 统一）                                                                |
 | 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界）                                                                 |
 | Launcher   | Electron 45.x（2026-11 stable，跟随最新 stable；runtime 内置 Node 24）、electron-vite、Vue3、Pinia、vue-i18n |
-| Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ                                                 |
+| Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ、`@fastify/rate-limit`、TOTP、Argon2id          |
+| 邮件       | SMTP / 邮件服务 API（凭据由项目负责人提供）                                                                  |
+| 可观测性   | Pino 结构化日志、指标与告警（OpenTelemetry 后接）                                                            |
 | Hub Admin  | Vue3 + Vite + Pinia + Vue Router + vue-i18n + `@uilo/ui`                                                     |
 | UI         | Vue3 + Vite + VitePress + Histoire                                                                           |
 | CLI        | TypeScript + tsup + commander                                                                                |
@@ -663,10 +713,10 @@ POST /v1/payments/callback                                    -> 远期
 ## 22. 一期里程碑
 
 1. 骨架与类型包（locale/region/错误码、pnpm workspace、Turbo、Changesets）。
-2. Hub 最小闭环：Docker Compose 部署、应用/版本/多语言元数据/国家配置/错误过滤层/发布队列/签名 URL。
-3. Launcher 最小闭环：市场、安装、isolated 启动、`--run-app`、i18n、地区判定。
+2. Hub 最小闭环：身份权限/审计、应用审核/协议/配额、邮箱验证、隐私同意与保留、Docker Compose 部署、应用/版本/多语言元数据/国家配置/错误过滤层/发布队列/签名 URL。
+3. Launcher 最小闭环：市场、安装、isolated 启动、`--run-app`、i18n、地区判定、单实例/深链/托盘/通知。
 4. Rust 壳 + CLI 打包：asar、resources、引导壳（含简易进度窗）、原生安装包、自签。
-5. 登录、更新、遥测。
+5. 登录、更新、遥测、性能上报、可观测性与备份恢复。
 6. 组件库与文档站。
 
 ## 23. 已定稿项
@@ -684,19 +734,35 @@ POST /v1/payments/callback                                    -> 远期
 - 后台语言偏好：账号优先 + 本地缓存。
 - 遥测保留：可配置，默认 90 天。
 - 版本发布：草稿/发布锁定、同版本覆盖重发、内容指纹、asar 增量补丁。
+- 产物托管：站内 `internal` 可配置，GitHub/Gitee Release 默认推荐，支持发布者自有 CDN/OSS 链接；外部源按不可信校验，Hub 不代理下载，站内流量只统计 `internal`。
 - 更新可靠性：超时、暂停继续、Range 续传、待应用与自愈、失败上报队列。
 - 测试数据：不明文入库，统一环境变量与 fixture。
 - 规则体系：照搬 iphone-rush 的 AGENTS.md + docs/agents + rules-check 结构。
 - 测试框架：Vitest + Jest + Playwright + Testcontainers + cargo test。
 - 发布前必测：先搭框架，逐项补齐。
+- 身份与权限：角色=权限包，权限拆到 `resource:action`，支持直授/直拒；Admin 复用 `User` + `role`，管理员/reviewer/operator 强制 2FA。
+- 2FA 恢复：10 个一次性恢复码；超管重置需 `user:reset-2fa` 权限并审计。
+- 用户协议：服务条款 + 隐私政策版本化；注册/首次启动同意，重大变更重新同意。
+- 第三方配额默认：3 应用、50 版本/应用、2 GB 存储、50 GB 月下载、7 天遥测；内部应用单独配置；订阅扩容远期。
+- 投诉/申诉：安全/违法 24 小时、普通投诉 3 个工作日、申诉 5 个工作日；紧急下架可先执行后补审。
+- 账号：邮箱 + 密码 + 邮箱验证码；注册、找回密码、设备管理、注销软删除。
+- 第三方发布：允许；必须先签署开发者协议与应用级协议并通过审核；免费配额 + 订阅扩容（支付远期）。
+- 子应用能力：拥有完整 Node/系统能力；Electron 能力经 Launcher 封装；Hub 与 bridge 按 scope 白名单限制。
+- 遥测：首次启动征得同意；内部默认 90 天、第三方默认 7 天，可配置；不采集 IP/文件内容。
+- 部署：一期本地 Docker Compose；CI 先本地脚本，GitHub Actions 后接；Node 24 统一。
+- 桌面壳：Launcher 全局单实例；子应用按 `appId` 单实例；深链/托盘/通知/开机自启一期全做。
+- 存储：一期本地磁盘，S3 兼容后接；性能只上报不设硬限制。
+- 版本：Hub API `/v1` 只增不改，弃用 ≥ 6 个月；Launcher/子应用/Hub 用兼容矩阵判定偏斜。
 
 ## 24. 后续细化项（不阻塞一期）
 
-1. 补丁算法已定稿于 §14.2/§26：主选 blockmap 块差分，备选 bsdiff。
+1. 补丁算法已定稿于 §14.2/§26：主选 RPAT2（文件级 + CDC），blockmap 用于 launcher-full/兜底。
 2. 自签证书的生成与分发方式。
-3. 遥测保留配置的粒度：全局还是应用级。
+3. 邮件服务凭据（SMTP/API key）由项目负责人提供。
 4. 子仓日常升级策略：是否允许 `git submodule update --remote`（当前默认不自动更新）。
 5. 发布前必测清单的逐项命令与证据路径补齐。
+6. 订阅/支付与自动扩容自动化（远期）。
+7. RTL 与多语言增量生成工具链（远期）。
 
 ## 25. 规则与测试落地
 
@@ -717,6 +783,14 @@ docs/agents/
 ├── 函数拆分规范.md
 ├── 发布前必测.md
 ├── 安全与签名.md
+├── 身份与权限.md
+├── 应用与账号生命周期.md
+├── 安全基线.md
+├── 数据与隐私.md
+├── 运维与发布.md
+├── 版本与兼容.md
+├── 桌面壳.md
+├── 国际化.md
 ├── 规则体系.md
 ├── 覆盖率.md
 └── github-仓库与MCP.md
@@ -743,13 +817,13 @@ scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校�
 
 ### 25.3 测试数据
 
-- 测试账号、联系人、地址只来自环境变量或本地 `.env.test`（`.gitignore`）。
+- 测试账号、联系人、地址只来自环境变量或本地 `.env.test.local`（已忽略）。
 - 仓库内只放合成 fixture，不写明文凭据与真实信息。
 - CI 使用 secrets；缺失凭据时用例跳过并明确标注。
 
 ### 25.4 发布前必测
 
-`docs/agents/发布前必测.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `npm run test:release:gate`。
+`docs/agents/发布前必测.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `pnpm test:release:gate`。
 
 ### 25.5 前端样式与组件
 
@@ -774,19 +848,19 @@ scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校�
 
 对照 2026 年主流生态复核后的校准结论，均有可查依据；后续重大选型改动时在此追加复核行。
 
-| 主题          | 本方案                                                                                        | 主流参照与结论                                                                                                                                                                                                                 |
-| ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 更新器        | 子应用 resources 自研更新器；Launcher 自身更新复用 electron-builder + electron-updater（v27） | electron-updater 是 Electron 生态事实标准（generic provider 静态托管）；v27 起 `latest*.yml` 默认要求 Ed25519 manifest 签名（#9877，2026-09 合并，trust list + keyId + 多签名轮换，`EBUM1` 规范化序列化），无 key 构建直接失败 |
-| 差分更新      | 主选 blockmap 块级 diff + `Range`；备选 bsdiff；不做 Courgette/Zucchini                       | electron-updater blockmap 是生态默认差分形态；Chrome Courgette/Zucchini 收益集中在原生二进制反汇编，对 JS 资源有限；Hydraulic Conveyor（商业闭源）参考不做                                                                     |
-| 内容签名      | Ed25519 + minisign 兼容；manifest 签名 + trusted-comment 绑定 release 身份                    | 与 Tauri updater（minisign/Ed25519）一致；Tauri 生态研究（F4/F27）证明"只签 artifact 不签 manifest"可被工具型回放攻击，trusted-comment 双签名可绑定 release 身份；electron-builder v27 同向                                    |
-| 密钥轮换      | 信任公钥列表 + 多签名                                                                         | 与 electron-builder v27（`updateManifestPublicKey` 列表 + `signatures[]`）与 Tauri 双签名一致；轮换无需 flag day                                                                                                               |
-| 灰度          | channel 配置 + 版本级国家策略上报 allowlist                                                   | 主流无内置灰度（electron-updater 有 stagingPercentage 或需自建渠道）；语义一致                                                                                                                                                 |
-| 版本语义      | semver 三段                                                                                   | electron-updater 严格 semver；四段版本会破坏比较                                                                                                                                                                               |
-| 回滚          | 本地 `resources.prev` + Hub 保留旧 release                                                    | 主流服务器端"保留最近 ≥2 个 release + 重发旧 `latest.yml`"即回滚；两者同时具备                                                                                                                                                 |
-| consent-first | `auto`/`manual` 双策略，均不静默替换                                                          | SoarStarter/主流推荐 `autoDownload=false` 或显式策略；无后engagement 更新应是用户同意导向                                                                                                                                      |
-| 通信          | Unix socket / named pipe + NDJSON JSON-RPC 2.0 + 方法白名单                                   | MCP 传输规范同构：newline-delimited JSON-RPC over 双向字节流，规范明示可平移到 Unix socket 等通道；Windows named pipe 带内核级 ACL 优势                                                                                        |
-| 共享运行时    | 运行时只装一份，子应用绑定 `requireLauncherVersion`                                           | Shared Pair（36 个 apt 应用共享 Electron 42/44 runtime，paired-not-floating）与 multi-tenant host 先例证明模式成立；"每个应用声明其测试过的 runtime major + 可多版本并存"是共同结论                                            |
-| monorepo      | pnpm + Turborepo + Changesets                                                                 | 2026 共识：pnpm workspace 默认；Turborepo 是低侵入默认任务运行器；Nx 仅多语言/治理需求时                                                                                                                                       |
-| Electron 版本 | 45.x（跟随 stable，2026-11）                                                                  | 当前 stable 45.2.x（Chromium 156 / Node 24.22）；文档原"33+"已过时，更新至跟随 stable                                                                                                                                          |
+| 主题          | 本方案                                                                                           | 主流参照与结论                                                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 更新器        | 子应用 resources 自研更新器；Launcher 自身更新复用 electron-builder + electron-updater（v27）    | electron-updater 是 Electron 生态事实标准（generic provider 静态托管）；v27 起 `latest*.yml` 默认要求 Ed25519 manifest 签名（#9877，2026-09 合并，trust list + keyId + 多签名轮换，`EBUM1` 规范化序列化），无 key 构建直接失败 |
+| 差分更新      | 主选 RPAT2（文件级 + 文件内 CDC）；blockmap 仅用于 `launcher-full`/兜底；不做 Courgette/Zucchini | 固定块遇到 asar 内文件大小变化会整体位移，命中率可能降到接近 0；RPAT2 文件级对齐对位移鲁棒，实测单文件改动 0.43% vs 固定块 89%；blockmap 生态成熟，保留给 electron-updater                                                     |
+| 内容签名      | Ed25519 + minisign 兼容；manifest 签名 + trusted-comment 绑定 release 身份                       | 与 Tauri updater（minisign/Ed25519）一致；Tauri 生态研究（F4/F27）证明"只签 artifact 不签 manifest"可被工具型回放攻击，trusted-comment 双签名可绑定 release 身份；electron-builder v27 同向                                    |
+| 密钥轮换      | 信任公钥列表 + 多签名                                                                            | 与 electron-builder v27（`updateManifestPublicKey` 列表 + `signatures[]`）与 Tauri 双签名一致；轮换无需 flag day                                                                                                               |
+| 灰度          | channel 配置 + 版本级国家策略上报 allowlist                                                      | 主流无内置灰度（electron-updater 有 stagingPercentage 或需自建渠道）；语义一致                                                                                                                                                 |
+| 版本语义      | semver 三段                                                                                      | electron-updater 严格 semver；四段版本会破坏比较                                                                                                                                                                               |
+| 回滚          | 本地 `resources.prev` + Hub 保留旧 release                                                       | 主流服务器端"保留最近 ≥2 个 release + 重发旧 `latest.yml`"即回滚；两者同时具备                                                                                                                                                 |
+| consent-first | `auto`/`manual` 双策略，均不静默替换                                                             | SoarStarter/主流推荐 `autoDownload=false` 或显式策略；无后engagement 更新应是用户同意导向                                                                                                                                      |
+| 通信          | Unix socket / named pipe + NDJSON JSON-RPC 2.0 + 方法白名单                                      | MCP 传输规范同构：newline-delimited JSON-RPC over 双向字节流，规范明示可平移到 Unix socket 等通道；Windows named pipe 带内核级 ACL 优势                                                                                        |
+| 共享运行时    | 运行时只装一份，子应用绑定 `requireLauncherVersion`                                              | Shared Pair（36 个 apt 应用共享 Electron 42/44 runtime，paired-not-floating）与 multi-tenant host 先例证明模式成立；"每个应用声明其测试过的 runtime major + 可多版本并存"是共同结论                                            |
+| monorepo      | pnpm + Turborepo + Changesets                                                                    | 2026 共识：pnpm workspace 默认；Turborepo 是低侵入默认任务运行器；Nx 仅多语言/治理需求时                                                                                                                                       |
+| Electron 版本 | 45.x（跟随 stable，2026-11）                                                                     | 当前 stable 45.2.x（Chromium 156 / Node 24.22）；文档原"33+"已过时，更新至跟随 stable                                                                                                                                          |
 
 依据链接：electron-builder signed manifests `website/docs/features/signed-update-manifests.md`、PR #9877；Tauri updater v2 文档与 tauri-updater-delta-core 研究（F4/F27）；MCP transports 规范（2026-07-28 stdio）；Shared Pair 仓库说明；releases.electronjs.org。

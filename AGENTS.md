@@ -13,13 +13,14 @@
 5. **安装**：per-user，Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`。
 6. **仓库**：三级子仓；父仓只做索引，子仓各自规则以子仓为准。
 7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
+8. **环境变量与凭据**：环境文件就近放在所属服务（后端 `packages/hub/server/`），命名 `.env`（生产）/`.env.dev`/`.env.test`；不带 `.local` 的提交且只放非敏感默认值。敏感值优先存 macOS Keychain（`uilo-*`，经启动包装脚本注入），`.env*.local` 只在非 macOS/CI 兜底；线上不用 Keychain，由编排层或密钥管理服务注入。启动脚本用 `--env-file-if-exists` 依次加载环境默认值与 `.local` 覆盖，根目录只放 E2E 测试变量；细则见 `docs/agents/凭据与密钥.md`。
 
 ## 二、架构原则（强制）
 
 - **运行时只装一份**：Launcher 是唯一携带 Electron 运行时的程序；子应用不打包运行时。
 - **子应用 = 原生壳 + resources**：壳只负责检测/安装 Launcher 并唤起，不解析、不加载业务资源。
 - **会话唯一源在 Launcher**：`refreshToken` 只存 Launcher（`safeStorage`），不下发子应用。
-- **平台能力走白名单**：子应用只能通过 socket JSON-RPC 白名单访问平台能力，不暴露 Launcher 内部模块。
+- **平台能力走白名单**：子应用拥有自身 Node/系统能力；Electron 能力经 Launcher 封装，Hub 与 bridge 能力按 `appId` + `scope` 白名单限制，不暴露 Launcher 内部模块。
 - **发布可回滚**：产物签名、内容指纹、发布锁定、回滚路径必须同时具备。
 - **地区与语言独立**：国家控制市场可见性与版本范围；推荐语言只作默认，不限制用户切换。
 
@@ -31,9 +32,16 @@
 | `packages/hub/server/**`                          | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/hub-server test`、`typecheck`                          |
 | Hub API / OpenAPI 客户端                          | `docs/agents/hub-api.md`                                                                                                 | 生成器测试、openapi 快照一致、关键调用验证                                  |
 | 发布/更新/补丁                                    | `docs/agents/发布与更新.md`                                                                                              | `pnpm test:release:gate`、`pnpm test:rules`                                 |
+| 权限/账号/审核/协议/投诉                          | `docs/agents/身份与权限.md`、`docs/agents/应用与账号生命周期.md`                                                         | 权限矩阵、越权 403、状态机测试、投诉 SLA                                    |
+| 安全/密钥/子应用能力                              | `docs/agents/安全基线.md`、`docs/agents/凭据与密钥.md`                                                                   | Electron 检查、限流/越权、私钥扫描、Keychain 读取验证                       |
+| 遥测/隐私/保留/删除                               | `docs/agents/数据与隐私.md`                                                                                              | 同意/删除/脱敏测试                                                          |
+| 部署/CI/监控/备份                                 | `docs/agents/运维与发布.md`                                                                                              | 本地 compose、备份恢复演练、告警验证                                        |
+| 版本/兼容/弃用                                    | `docs/agents/版本与兼容.md`                                                                                              | 契约测试、旧客户端回归                                                      |
+| 桌面壳/单实例/深链/托盘                           | `docs/agents/桌面壳.md`                                                                                                  | 单实例/深链/通知 E2E                                                        |
+| 国际化/翻译                                       | `docs/agents/国际化.md`                                                                                                  | key 一致性、缺失回退                                                        |
 | `packages/platform/**`                            | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/sdk test`、`typecheck`                                 |
 | `packages/ui/**`、`hub/admin/**`、launcher 渲染端 | `docs/agents/前端样式规范.md`、`docs/agents/组件规范.md`、`docs/agents/页面拆分规范.md`、`docs/agents/测试环境与纪律.md` | `pnpm --filter @uilo/ui build`、`pnpm --filter @uilo/ui test`、关键页面截图 |
-| 测试/脚本                                         | `docs/agents/测试环境与纪律.md`、`docs/agents/测试框架.md`                                                               | 目标套件连续运行两次                                                        |
+| 测试/脚本                                         | `docs/agents/测试环境与纪律.md`、`docs/agents/测试框架.md`                                                               | 目标套件连续运行两次、`@uilo/test-utils` 测试、E2E 截图与 HTML 报告校验     |
 | 代码风格/Lint                                     | `docs/agents/代码规范.md`、`docs/agents/函数拆分规范.md`                                                                 | `pnpm lint`、`pnpm typecheck`、`pnpm format:check`                          |
 | 覆盖率                                            | `docs/agents/覆盖率.md`                                                                                                  | `pnpm test:coverage`                                                        |
 | GitHub 仓库/MCP                                   | `docs/agents/github-仓库与MCP.md`                                                                                        | GitHub API 仓库列表、Kilo `/mcps`                                           |
@@ -42,7 +50,7 @@
 ## 四、红线（违反即未完成）
 
 - 测试/实例隔离：临时 `DATA_DIR`、独立 `userData`、独立 CDP/端口；不动用户数据与正式客户端。
-- 测试数据不明文入库：凭据与真实信息只放本地 `.env.test` 或环境变量。
+- 测试数据不明文入库：凭据与真实信息只放 Keychain、`.env*.local` 或环境变量。
 - 每个子仓必须可完整运行并通过规范测试；骨架期至少有可运行入口与冒烟测试（见 `docs/agents/测试框架.md`）。
 - 运行时不启动第二份 Electron：子应用不得自带或另装 Electron。
 - `refreshToken` 不得下发子应用、不得写日志、不得返回渲染端。
@@ -50,8 +58,21 @@
 - 发布后不得直接改产物：先下架再改，改完重新发布并重新生成补丁。
 - 未加 `--full` 的发布不得混入整包。
 - 更新判定必须含内容指纹；同版本覆盖重发只推 asar/patch。
+- 产物默认发布到 GitHub/Gitee Release，站内为兜底；Hub 不代理外部下载，站内流量只统计 `internal` 源。
+- 外部源必须 HTTPS + 域名校验 + sha256/签名校验，禁止私网/回环/任意跳转。
 - 下载不得悬挂：超时、暂停/继续、断点续传必须可用。
 - 项目说明与版本只以各 `package.json` 为准；代码、文档、UI 不得硬编码。
+- 角色=权限包，默认拒绝；管理/发布/配额/协议操作必须写审计。
+- 管理员、reviewer、operator 强制 2FA；第三方应用发布前必须签署开发者协议与应用级协议。
+- 注册/首次启动必须同意当前版本服务条款与隐私政策；重大变更要求重新同意。
+- 投诉/申诉必须留审计；安全/违法投诉 24 小时内响应。
+- 遥测首次启动征得同意；内部默认 90 天、第三方默认 7 天，可配置；不得采集 IP/文件内容。
+- 私钥/密钥不入库、不进明文 CI；制品与清单都验签。
+- Launcher 全局单实例；子应用按 `appId` 单实例、默认单窗口。
+- GUI E2E 必须产出入口/过程/结果关键截图，统一高亮（焦点 `#4F7CFF`、before `#F43F5E`、after `#22C55E`），缺失视为未完成。
+- 每次 E2E 结束必须自动生成含结论与截图的 HTML 报告；报告缺失或结论未通过视为未完成。
+- 测试基础设施只维护在 `@uilo/test-utils`；子仓不得复制隔离、等待/重试、截图高亮与报告逻辑。
+- 第三方应用受配额限制（应用/版本/存储/下载/遥测保留），超限必须阻止发布。
 - 规则/专题未在 `docs/agents/README.md` 登记视为缺失。
 
 ## 五、提交前门禁
@@ -59,7 +80,7 @@
 1. `pnpm lint` 与 `pnpm typecheck` 通过。
 2. 改动包对应测试通过；发布/更新改动跑 `pnpm test:release:gate`。
 3. 规则/文档改动跑 `pnpm test:rules`。
-4. UI 改动附关键元素截图（入口 → 过程 → 结果）。
+4. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/测试环境与纪律.md`。
 5. 临时脚本删除；测试现场按通过/失败分别处理。
 6. 未收到明确提交指令，不执行 `git commit` / `git push`。
 7. 提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；不重写已推送历史。

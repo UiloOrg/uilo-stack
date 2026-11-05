@@ -6,12 +6,12 @@
 > 验证：GitHub API 仓库列表；Kilo `/mcps` 显示 github 已连接。
 > 最后更新：2026-11-05
 
-## 仓库清单（20）
+## 仓库清单（20 已建 + 1 待建）
 
 | 层级     | 仓库名                                                                                                                |
 | -------- | --------------------------------------------------------------------------------------------------------------------- |
 | 主仓     | `uilo-stack`                                                                                                          |
-| 二级叶子 | `launcher`、`sdk`、`bridge`、`tracker`、`shared`、`hub-server`、`hub-admin`、`lint-config`                            |
+| 二级叶子 | `launcher`、`sdk`、`bridge`、`tracker`、`shared`、`hub-server`、`hub-admin`、`lint-config`、`test-utils`（待建）      |
 | 二级聚合 | `ui`、`cli`                                                                                                           |
 | 三级     | `ui-core`、`ui-icons`、`ui-business`、`ui-utils`、`cli-create`、`cli-dev`、`cli-build`、`cli-validate`、`cli-publish` |
 

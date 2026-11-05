@@ -54,34 +54,59 @@ graph LR
 
 目标：把"骨架"变"基线"，后续代码全部在某条受控流水线上。
 
-- [ ] 网络恢复后推送 pending 文档提交（根仓 `ahead=1`）。
-- [ ] 根仓 GitHub Actions：`lint`、`typecheck`、`test`、`test:rules`、`format:check`（子仓按 paths 过滤跑对应任务）。
-- [ ] ui/cli 三级子仓同样接入 Actions（独立触发）。
+- [ ] 配置与提交基线：确认根仓与全部子仓 `ahead=0`，无未推送提交。
+- [ ] 本地 CI 脚本：`lint`、`typecheck`、`test`、`test:rules`、`format:check`；pre-commit 已接入；GitHub Actions 配置预留，暂不依赖远程 CI。
+- [ ] Node 24 统一：根与各子仓 `engines.node`、CI 脚本、文档统一到 Node 24 LTS。
+- [ ] 子仓按 paths 过滤的 CI 任务预留（GitHub Actions 后接）。
 - [ ] `@uilo/shared` 补齐：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`normalizeLocale()`、country code 校验、错误码常量表（§10.2、§11.3）。
 - [ ] 双语言 key 一致性校验脚本（`scripts/i18n-keys-check.mjs`），接入 `test:rules` 同级 CI。
 - [ ] Changesets 首次 version/publish 流水线验证（私有包全部跳过发布，只验证流程）。
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
 - [ ] 消除测试双轨：子仓配置自身 `vitest.config.ts` / Jest 配置，保证 `pnpm --filter <pkg> test` 能真实执行该仓测试（当前根 `test:unit` 与子仓执行存在双轨，`cli-*` 等仓 0 断言被 `--passWithNoTests` 掩盖）；根 `test:unit` 改为聚合转发或删除。
 - [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
+- [ ] `@uilo/test-utils` 接入：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告统一复用；子仓禁止复制测试基础设施。
 - [ ] `scripts/repo-check.mjs`：校验每仓 `dev|build`/`typecheck`/`lint`/`test` 命令齐全、README 存在；只做编排与静态校验，不复制子仓测试逻辑；接入 CI。
 - 验收：CI 绿；`pnpm lint/typecheck/test/test:rules` 全通过；`pnpm changeset version` 干演练成功；`repo-check` 全仓通过，无 0 断言子仓。
 - 先读：`架构与仓库.md`、`代码规范.md`、`测试框架.md`。
+
+## 横向方案（P0/P1，先于 M2 完成）
+
+目标：把上线必需的权限、安全、隐私、运维、账号、版本、桌面壳与国际化方案先定稿，M2 按专题实施。
+
+- [ ] 落地 8 份专题并通过 `pnpm test:rules`：身份与权限、应用与账号生命周期、安全基线、数据与隐私、运维与发布、版本与兼容、桌面壳、国际化。
+- [ ] 权限模型：角色=权限包、权限点 `resource:action`、直授/直拒、管理员 2FA、审计。
+- [ ] 账号补充：2FA 恢复码、用户协议/隐私政策版本化同意、投诉/申诉状态机。
+- [ ] 配额默认与超限策略（3 应用/50 版本/2 GB/50 GB 月流量/7 天遥测）、订阅扩容预留。
+- [ ] 安全基线：Electron 隔离/CSP/导航拦截、Hub 限流/CSRF/上传限制、子应用能力模型、密钥管理。
+- [ ] 隐私：首次遥测同意、内部 90 天/第三方 7 天、删除/导出、日志脱敏。
+- [ ] 账号：邮箱+密码+验证码、找回密码、会话轮换/设备管理、注销软删除；邮件凭据由项目负责人提供。
+- [ ] 审核与协议：应用状态机、开发者协议 + 应用级协议、第三方发布与配额。
+- [ ] 运维：本地 Compose、日志/指标/告警/SLO、备份恢复、性能上报。
+- [ ] 版本与兼容：`/v1` 只增不改、弃用 ≥ 6 个月、三方版本偏斜矩阵。
+- [ ] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链/托盘/通知/自启。
+- [ ] 国际化：第三方自负责、内置应用 zh-CN 源增量生成、key 一致性校验。
+- 验收：专题登记齐全；权限矩阵/越权 403、协议未签 403、配额超限、遥测同意/删除、单实例/深链用例可执行。
 
 ## M2 Hub 后端最小闭环
 
 目标：Hub 能承载元数据、发布、下载分发三件事，可被 Admin/Launcher 调用。
 
-- [ ] Prisma schema：`User`、`Session`、`App`、`AppTranslation`、`AppCountry`、`AppRelease`、`AppReleaseCountry`、`Asset`、`LauncherRelease`、`TelemetryError`、`AuditLog`（§20 约束唯一键齐全）。
+- [ ] Prisma schema：`User`、`Session`、`Role`、`Permission`、`RolePermission`、`UserRole`、`UserPermission`、`DeveloperProfile`、`EmailVerification`、`PasswordReset`、`TwoFactorSecret`、`UserAgreement`、`App`、`AppTranslation`、`AppCountry`、`AppReview`、`AppAgreement`、`AppQuota`、`UsageRecord`、`AppComplaint`、`AppAppeal`、`AppRelease`、`AppReleaseCountry`、`Asset`、`LauncherRelease`、`TelemetryError`、`PerformanceReport`、`AuditLog`（§20 约束唯一键齐全）。
+- [ ] 权限与审计：角色/权限点、直授/直拒、guard、管理员 2FA、2FA 恢复码、审计只追加（§身份与权限）。
+- [ ] 账号：邮箱+密码+验证码、找回密码、refresh 轮换/重用检测、设备列表/撤销、注销软删除。
+- [ ] 应用治理：开发者申请、审核状态机、开发者协议 + 应用级协议、用户协议版本化、投诉/申诉状态机、第三方配额与超限拒绝。
+- [ ] 安全：CORS 白名单、限流、请求体/上传大小、zip 解压上限、路径穿越/符号链接、签名 URL 短 TTL + nonce（§安全基线）。
+- [ ] 隐私：遥测同意状态、内部 90 天/第三方 7 天保留、删除/导出、日志脱敏（§数据与隐私）。
 - [ ] 洋葱圈收尾：`RequestContextInterceptor`、`ResponseInterceptor`、错误 schema 集中登记、`I18nErrorService`（§16）。
 - [ ] Market API：`GET /v1/market/apps`（country/locale/query/category/page）、详情、`releases/latest`、`GET /v1/apps/:appId/releases/:version/download`（302 签名 URL）、地区可见性与 release 覆盖判定（§11.3）。
 - [ ] 发布链路：`POST /v1/apps/:appId/releases` → `202 { taskId }` → `release.validate` BullMQ 校验（签名、解压、逐文件 hash、写存储、状态 ready/failed）；`GET /v1/tasks/:taskId`。
-- [ ] Auth API：`login/refresh/logout/me`；accessToken 短期且 audience 绑 appId；refreshToken 服务端仅在 Session 表（§13 原则）。
-- [ ] 遥测 API：`POST /v1/telemetry/errors|events` → `202` → `telemetry.ingest` 批量入库（§17）。
-- [ ] 存储抽象：本地磁盘 + S3 兼容接口（§4.2）。
-- [ ] Testcontainers 集成测试：market 可见性、发布状态机、签名 URL、auth。
+- [ ] Auth API：`register/verify-email/password/forgot/password/reset/2fa/login/refresh/logout/me/sessions`；accessToken 短期且 audience 绑 appId；refreshToken 服务端仅在 Session 表（§13）。
+- [ ] 遥测 API：`POST /v1/telemetry/errors|events|performance` → `202` → 异步批量入库（§17）。
+- [ ] 存储抽象：本地磁盘（一期默认）+ S3 兼容接口（§4.2）。
+- [ ] Testcontainers 集成测试：权限矩阵/越权 403、审核状态机、协议未签 403、配额超限、market 可见性、签名 URL、auth、遥测同意/删除。
 - [ ] `docs/agents/hub-api.md` 的 `/docs`、`/openapi.json` 真实部署验证（Swagger UI、Zod DTO 全量映射）。
-- 验收：`pnpm --filter @uilo/hub-server test` 全绿；Testcontainers 场景覆盖以上 API；OpenAPI 快照生成一致。
-- 先读：`架构与仓库.md`、`安全与签名.md`、`测试框架.md`。
+- 验收：`pnpm --filter @uilo/hub-server test` 全绿；Testcontainers 覆盖以上场景；OpenAPI 快照一致。
+- 先读：`架构与仓库.md`、`身份与权限.md`、`应用与账号生命周期.md`、`安全基线.md`、`数据与隐私.md`、`测试框架.md`。
 
 ## M3 Rust 壳与 CLI 打包
 
@@ -117,7 +142,7 @@ graph LR
 - [ ] 版本发布页：上传 release（直连 M2 发布 API）、可下载国家多选（默认继承应用级）、任务状态/重试。
 - [ ] 报错大盘基础表（依赖 M8 ingest 就绪数据时可延后）。
 - [ ] `@uilo/ui` 组件交付并接入（Core/基础组件优先）。i18n、账号语言偏好（`User.locale` 优先 + 本地缓存）。
-- [ ] 管理接口鉴权（BFF/角色权限随 M2 补齐）。
+- [ ] Admin 权限/2FA/审计、审核队列、协议版本、配额调整、投诉/申诉处理、用户协议版本管理（依赖 M2）。
 - 验收：`pnpm --filter @uilo/hub-admin test`、关键页面截图（入口 → 过程 → 结果）；前后端联调跑通一次完整发布流程。
 - 先读：`组件规范.md`、`页面拆分规范.md`、`前端样式规范.md`。
 
@@ -131,6 +156,7 @@ graph LR
 - [ ] isolated 启动 + socket bridge（M2 就绪前先用内存桩实现最小方法集）：`auth.getState`、`update.check`、`telemetry.report`、`log.write` 白名单即上（§12.4）。
 - [ ] `UILO_BRIDGE_ENDPOINT/TOKEN/APP_CONTEXT` 环境变量注入 + `bridge.hello` 校验。
 - [ ] 卸载：Launcher 内卸载 + 系统卸载联动（`HKCU/快捷方式/卸载项`）。
+- [ ] 桌面壳：Launcher 全局单实例、子应用按 `appId` 单实例且默认单窗口、深链、托盘、通知、开机自启（§桌面壳）。
 - [ ] i18n + 地区判定与用户覆盖（§10.5、§11.2）。
 - [ ] Playwright E2E：isolated-start、market-visibility、install-uninstall 三个场景（`tests/e2e`）。
 - 验收：`pnpm test:e2e` 上述三场景通过；真机安装包一条龙（出包 → 安装 → 唤起 → 更新检查占位）。
@@ -140,8 +166,8 @@ graph LR
 
 目标：是真"用起来不坏"：升级、回滚、断点续传、自愈全靠自动化。
 
-- [ ] 补丁算法已定稿（§26 主流对齐）：主选 blockmap 块差分（Range + 4 KiB SHA-256 清单），备选 bsdiff；实现前补决策记录到 `docs/agents/发布与更新.md`。
-- [ ] `update.check` 返回结构、`asarSha` 上报、blockmap/asar 回落策略（§14.1–14.2）。
+- [ ] 补丁算法已定稿（§26 主流对齐）：主选 RPAT2（文件级 + 文件内 CDC），blockmap 用于 `launcher-full`/兜底；实现前补决策记录到 `docs/agents/发布与更新.md`。
+- [ ] `update.check` 返回结构、`asarSha` 上报、RPAT2/asar 回落策略与旧 asar 保留（§14.1–14.2）。
 - [ ] release/manifest 签名对齐 electron-builder v27 形态：`signatures[]` + `keyId` + 信任列表 + trusted-comment release 绑定（`安全与签名.md`）。
 - [ ] 合成 → staging 校验 → 原子落位 → `resources.prev` 回滚（§14.3）。
 - [ ] 下载超时/暂停/Range 续传/`.part` 清理（§14.4）。
@@ -160,6 +186,8 @@ graph LR
 - [ ] safeStorage 落盘 refreshToken；bridge `auth.getState/getAccessToken/logout` 完整实现（audience 绑 appId）。
 - [ ] `@uilo/tracker`：本地队列、重试、Connection 失败识别、`pending-reports` 兜底。
 - [ ] Hub `telemetry.ingest` 批量入库 + Admin 报错大盘。
+- [ ] 遥测同意（首次启动）、内部 90 天/第三方 7 天保留、删除/导出（§数据与隐私）。
+- [ ] 性能上报：启动/内存/下载耗时 → Hub 聚合 Dashboard（§运维与发布）。
 - [ ] Playwright E2E `auth` 场景。
 - 验收：E2E auth 通过；Admin 报错大盘见真实错误。
 - 先读：`安全与签名.md`、`组件规范.md`。
@@ -182,7 +210,12 @@ graph LR
 目标：一切可发布，可回滚。
 
 - [ ] `scripts/release-gate.mjs` 从占位_refs 变强制：Launcher 安装、resources 更新、补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布全量通过。
-- [ ] Docker Compose 上最新 Hub → Admin → Postgres → Redis → Nginx，真机部署验收。
+- [ ] Docker Compose 上最新 Hub → Admin → Postgres → Redis → Nginx，本地部署验收。
+- [ ] 本地可观测性：结构化日志、指标、告警（5xx/队列/磁盘/证书）、SLO Dashboard。
+- [ ] 备份恢复演练：Postgres 日备 + 恢复记录；密钥离线备份。
+- [ ] 密钥：本地生成 Ed25519、加密保存、构建签名；CI Secret 注入接口预留。
+- [ ] 产物托管源：`internal` / `github` / `gitee` / `custom`，默认推荐 GitHub/Gitee Release；发布时校验 HEAD/sha256/签名，客户端按优先级回退；Hub 不代理外部下载。
+- [ ] 站内发布保留为兜底；月下载流量只统计 `internal` 源，外部源定期探测与告警。
 - [ ] 首个 `v0.1.0` tag 发布：Launcher 安装包 + 端到端子应用资源包；"构建可复现"双跑 md5 一致。
 - [ ] 回滚演练一次：从 produced 产物回退。
 - 验收：`pnpm test:release:gate` 全绿；tag 与产物一一对应；演示可复现。
@@ -192,12 +225,18 @@ graph LR
 
 ## 悬而未决（进入对应阶段前先决策）
 
-| 决策                                                | 所属阶段 | 产出                                 |
-| --------------------------------------------------- | -------- | ------------------------------------ |
-| 自签证书生成与分发                                  | M3       | `docs/agents/发布与更新.md` 扩展章节 |
-| macOS 正式证书与公证的采购与流程                    | M10      | `docs/agents/安全与签名.md` 更新     |
-| 遥测保留粒度（全局 vs 应用级）                      | M8       | `架构与仓库.md` 补充                 |
-| 子仓升级策略（submodule --remote）                  | M1       | `架构与仓库.md` 补充                 |
-| electron-updater 是否直接承载 launcher-full（评估） | M7       | `docs/agents/发布与更新.md`          |
+| 决策                                                | 所属阶段 | 产出                                                          |
+| --------------------------------------------------- | -------- | ------------------------------------------------------------- |
+| 自签证书生成与分发                                  | M3       | `docs/agents/发布与更新.md` 扩展章节                          |
+| macOS 正式证书与公证的采购与流程                    | M10      | `docs/agents/安全与签名.md` 更新                              |
+| 邮件服务凭据（SMTP/API key）                        | M2       | 由项目负责人提供，配置到本地 `packages/hub/server/.env.local` |
+| 本地 CI 与服务器就绪时间                            | M1/M10   | 本地脚本先行；Actions/部署后接                                |
+| 子仓升级策略（submodule --remote）                  | M1       | `架构与仓库.md` 补充                                          |
+| electron-updater 是否直接承载 launcher-full（评估） | M7       | `docs/agents/发布与更新.md`                                   |
+| RPAT2 旧 asar 保留与按需生成策略                    | M7       | 最近 N 个活跃构建 + LRU；无基准回落 asar/full                 |
+| GitHub/Gitee Release 凭据与应用仓库绑定             | M10      | 发布者授权后存服务端密钥，不入库                              |
+| custom 源域名白名单与所有权验证流程                 | M10      | `发布与更新.md` 补充                                          |
+| 订阅/支付与自动扩容                                 | 远期     | `应用与账号生命周期.md` 扩展                                  |
+| RTL 与多语言增量生成工具链                          | 远期     | `国际化.md` 扩展                                              |
 
-已定稿（2026-11 主流对齐复核，见 `architecture.md` §26）：补丁算法 blockmap 主选 + bsdiff 备选；release/manifest Ed25519 签名 + 信任列表 + trusted-comment release 绑定；monorepo pnpm + Turborepo。
+已定稿（2026-11 主流对齐复核，见 `architecture.md` §26）：补丁算法 RPAT2 主选 + blockmap 兜底；release/manifest Ed25519 签名 + 信任列表 + trusted-comment release 绑定；monorepo pnpm + Turborepo。权限模型、安全基线、隐私保留、账号/审核/协议/配额、版本兼容、桌面壳、国际化见对应专题。

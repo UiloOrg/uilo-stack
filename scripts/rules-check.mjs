@@ -21,11 +21,23 @@ function checkHeader(file) {
 
 function checkLegacyRefs(file, label) {
   const lines = read(file).split('\n');
-  lines.forEach((line, index) => {
+  for (const [index, line] of lines.entries()) {
     if (/见第\s*\d+\s*节|见上文第\s*\d+\s*条/.test(line)) {
       fail(`${label}:${index + 1} 存在旧式章节引用`);
     }
-  });
+  }
+}
+
+function checkForwardPage(file, name) {
+  const lines = read(file)
+    .split('\n')
+    .filter((line) => line.trim()).length;
+  if (lines > 5) fail(`转发页 ${name} 超过 5 行（${lines} 行）`);
+}
+
+function checkSize(file, label, maxBytes) {
+  const size = fs.statSync(file).size;
+  if (size > maxBytes) warn(`${label} 超过 ${maxBytes} 字节（当前 ${size} 字节）`);
 }
 
 function checkLinks(file, label) {
@@ -46,6 +58,7 @@ if (!fs.existsSync(agents)) fail('AGENTS.md 不存在');
 else {
   checkLinks(agents, 'AGENTS.md');
   checkLegacyRefs(agents, 'AGENTS.md');
+  checkSize(agents, 'AGENTS.md', 16 * 1024);
 }
 
 if (!fs.existsSync(readme)) fail('docs/agents/README.md 不存在');
@@ -68,10 +81,10 @@ else {
       checkHeader(file);
       checkLegacyRefs(file, row.file);
       checkLinks(file, row.file);
+      checkSize(file, row.file, 25 * 1024);
     }
     if (row.type === '转发') {
-      const lines = read(file).split('\n').filter((line) => line.trim()).length;
-      if (lines > 5) fail(`转发页 ${row.file} 超过 5 行（${lines} 行）`);
+      checkForwardPage(file, row.file);
     }
   }
 
@@ -84,5 +97,7 @@ else {
 for (const message of warnings) console.log(`警告：${message}`);
 for (const message of failures) console.log(`失败：${message}`);
 
-console.log(`\n结果：${failures.length === 0 ? '通过' : '失败'}；失败 ${failures.length} 项，警告 ${warnings.length} 项。`);
+console.log(
+  `\n结果：${failures.length === 0 ? '通过' : '失败'}；失败 ${failures.length} 项，警告 ${warnings.length} 项。`,
+);
 if (failures.length > 0) process.exit(1);
