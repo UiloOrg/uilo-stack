@@ -22,6 +22,7 @@
 - **会话唯一源在 Launcher**：`refreshToken` 只存 Launcher（`safeStorage`），不下发子应用。
 - **平台能力走白名单**：子应用拥有自身 Node/系统能力；Electron 能力经 Launcher 封装，Hub 与 bridge 能力按 `appId` + `scope` 白名单限制，不暴露 Launcher 内部模块。
 - **发布可回滚**：产物签名、内容指纹、发布锁定、回滚路径必须同时具备。
+- **内部包可独立安装**：发布依赖用 semver，禁止只靠 `workspace:*`；子仓需自带 lockfile、CI 与规则 submodule。
 - **地区与语言独立**：国家控制市场可见性与版本范围；推荐语言只作默认，不限制用户切换。
 
 ## 三、改动面 → 先读 → 必须跑
