@@ -27,26 +27,26 @@
 
 ## 三、改动面 → 先读 → 必须跑
 
-| 改动面                                            | 先读（必读）                                                                                                             | 完成后必须跑                                                                |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `packages/runtime/launcher/**`                    | `docs/agents/架构与仓库.md`、`docs/agents/发布与更新.md`                                                                 | `pnpm --filter @uilo/launcher typecheck`、`pnpm test:e2e`（相关场景）       |
-| `packages/hub/server/**`                          | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/hub-server test`、`typecheck`                          |
-| Hub API / OpenAPI 客户端                          | `docs/agents/hub-api.md`                                                                                                 | 生成器测试、openapi 快照一致、关键调用验证                                  |
-| 发布/更新/补丁                                    | `docs/agents/发布与更新.md`                                                                                              | `pnpm test:release:gate`、`pnpm test:rules`                                 |
-| 权限/账号/审核/协议/投诉                          | `docs/agents/身份与权限.md`、`docs/agents/应用与账号生命周期.md`                                                         | 权限矩阵、越权 403、状态机测试、投诉 SLA                                    |
-| 安全/密钥/子应用能力                              | `docs/agents/安全基线.md`、`docs/agents/凭据与密钥.md`                                                                   | Electron 检查、限流/越权、私钥扫描、Keychain 读取验证                       |
-| 遥测/隐私/保留/删除                               | `docs/agents/数据与隐私.md`                                                                                              | 同意/删除/脱敏测试                                                          |
-| 部署/CI/监控/备份                                 | `docs/agents/运维与发布.md`                                                                                              | 本地 compose、备份恢复演练、告警验证                                        |
-| 版本/兼容/弃用                                    | `docs/agents/版本与兼容.md`                                                                                              | 契约测试、旧客户端回归                                                      |
-| 桌面壳/单实例/深链/托盘                           | `docs/agents/桌面壳.md`                                                                                                  | 单实例/深链/通知 E2E                                                        |
-| 国际化/翻译                                       | `docs/agents/国际化.md`                                                                                                  | key 一致性、缺失回退                                                        |
-| `packages/platform/**`                            | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/sdk test`、`typecheck`                                 |
-| `packages/ui/**`、`hub/admin/**`、launcher 渲染端 | `docs/agents/前端样式规范.md`、`docs/agents/组件规范.md`、`docs/agents/页面拆分规范.md`、`docs/agents/测试环境与纪律.md` | `pnpm --filter @uilo/ui build`、`pnpm --filter @uilo/ui test`、关键页面截图 |
-| 测试/脚本                                         | `docs/agents/测试环境与纪律.md`、`docs/agents/测试框架.md`                                                               | 目标套件连续运行两次、`@uilo/test-utils` 测试、E2E 截图与 HTML 报告校验     |
-| 代码风格/Lint                                     | `docs/agents/代码规范.md`、`docs/agents/函数拆分规范.md`                                                                 | `pnpm lint`、`pnpm typecheck`、`pnpm format:check`                          |
-| 覆盖率                                            | `docs/agents/覆盖率.md`                                                                                                  | `pnpm test:coverage`                                                        |
-| GitHub 仓库/MCP                                   | `docs/agents/github-仓库与MCP.md`                                                                                        | GitHub API 仓库列表、Kilo `/mcps`                                           |
-| 规则/文档                                         | `docs/agents/规则体系.md`                                                                                                | `pnpm test:rules`                                                           |
+| 改动面                                            | 先读（必读）                                                                                                             | 完成后必须跑                                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `packages/runtime/launcher/**`                    | `docs/agents/架构与仓库.md`、`docs/agents/发布与更新.md`                                                                 | `pnpm --filter @uilo/launcher typecheck`、`pnpm test:e2e`（相关场景）                    |
+| `packages/hub/server/**`                          | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/hub-server test`、`typecheck`                                       |
+| Hub API / OpenAPI 客户端                          | `docs/agents/hub-api.md`                                                                                                 | 生成器测试、openapi 快照一致、关键调用验证                                               |
+| 发布/更新/补丁                                    | `docs/agents/发布与更新.md`                                                                                              | `pnpm test:release:gate`、`pnpm test:rules`                                              |
+| 权限/账号/审核/协议/投诉                          | `docs/agents/身份与权限.md`、`docs/agents/应用与账号生命周期.md`                                                         | 权限矩阵、越权 403、状态机测试、投诉 SLA                                                 |
+| 安全/密钥/子应用能力                              | `docs/agents/安全基线.md`、`docs/agents/凭据与密钥.md`                                                                   | Electron 检查、限流/越权、私钥扫描、Keychain 读取验证                                    |
+| 遥测/隐私/保留/删除                               | `docs/agents/数据与隐私.md`                                                                                              | 同意/删除/脱敏测试                                                                       |
+| 部署/CI/监控/备份                                 | `docs/agents/运维与发布.md`                                                                                              | 本地 compose、备份恢复演练、告警验证                                                     |
+| 版本/兼容/弃用                                    | `docs/agents/版本与兼容.md`                                                                                              | 契约测试、旧客户端回归                                                                   |
+| 桌面壳/单实例/深链/托盘                           | `docs/agents/桌面壳.md`                                                                                                  | 单实例/深链/通知 E2E                                                                     |
+| 国际化/翻译                                       | `docs/agents/国际化.md`                                                                                                  | key 一致性、缺失回退                                                                     |
+| `packages/platform/**`                            | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/sdk test`、`typecheck`                                              |
+| `packages/ui/**`、`hub/admin/**`、launcher 渲染端 | `docs/agents/前端样式规范.md`、`docs/agents/组件规范.md`、`docs/agents/页面拆分规范.md`、`docs/agents/测试环境与纪律.md` | `pnpm --filter @uilo/ui build`、`pnpm --filter @uilo/ui test`、关键页面截图              |
+| 测试/脚本                                         | `docs/agents/测试环境与纪律.md`、`docs/agents/测试框架.md`                                                               | `pnpm ci:local`、目标套件连续运行两次、`@uilo/test-utils` 测试、E2E 截图与 HTML 报告校验 |
+| 代码风格/Lint                                     | `docs/agents/代码规范.md`、`docs/agents/函数拆分规范.md`                                                                 | `pnpm lint`、`pnpm typecheck`、`pnpm format:check`                                       |
+| 覆盖率                                            | `docs/agents/覆盖率.md`                                                                                                  | `pnpm test:coverage`                                                                     |
+| GitHub 仓库/MCP                                   | `docs/agents/github-仓库与MCP.md`                                                                                        | GitHub API 仓库列表、Kilo `/mcps`                                                        |
+| 规则/文档                                         | `docs/agents/规则体系.md`                                                                                                | `pnpm test:rules`                                                                        |
 
 ## 四、红线（违反即未完成）
 
@@ -79,7 +79,7 @@
 
 ## 五、提交前门禁
 
-1. `pnpm lint` 与 `pnpm typecheck` 通过。
+1. 首选 `pnpm ci:local`（串行 format:check → lint → lint:root → typecheck → test → test:deploy → test:rules）；至少 `pnpm lint` 与 `pnpm typecheck` 通过。
 2. 改动包对应测试通过；发布/更新改动跑 `pnpm test:release:gate`。
 3. 规则/文档改动跑 `pnpm test:rules`。
 4. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/测试环境与纪律.md`。

@@ -55,7 +55,7 @@ graph LR
 目标：把"骨架"变"基线"，后续代码全部在某条受控流水线上。
 
 - [x] 配置与提交基线：根仓与全部子仓 `ahead=0`，无未推送提交。
-- [ ] 本地 CI 脚本：`lint`、`typecheck`、`test`、`test:rules`、`format:check`；pre-commit 已接入；GitHub Actions 配置预留，暂不依赖远程 CI。
+- [x] 本地 CI 脚本：`pnpm ci:local` 串行 `format:check → lint → lint:root → typecheck → test → test:deploy → test:rules`；7/7 通过（49.4s，日志 `tests/artifacts/ci/<runId>/ci.log`）；pre-commit 已接入，GitHub Actions 后接。
 - [ ] Node 24 统一：根与各子仓 `engines.node`、CI 脚本、文档统一到 Node 24 LTS。
 - [ ] 子仓按 paths 过滤的 CI 任务预留（GitHub Actions 后接）。
 - [ ] `@uilo/shared` 补齐：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`normalizeLocale()`、country code 校验、错误码常量表（§10.2、§11.3）。

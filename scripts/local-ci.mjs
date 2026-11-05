@@ -1,0 +1,102 @@
+import { spawn } from 'node:child_process';
+import { createWriteStream, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+const runId =
+  process.env.UILO_TEST_RUN_ID ??
+  new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-');
+const logDir = join('tests', 'artifacts', 'ci', runId);
+mkdirSync(logDir, { recursive: true });
+const logPath = join(logDir, 'ci.log');
+const log = createWriteStream(logPath);
+const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+const STEP_TIMEOUT_MS = 10 * 60 * 1000;
+const TOTAL_TIMEOUT_MS = 45 * 60 * 1000;
+
+const steps = [
+  { name: 'format', command: pnpm, args: ['format:check'] },
+  { name: 'lint', command: pnpm, args: ['lint'] },
+  { name: 'lint:root', command: pnpm, args: ['lint:root'] },
+  { name: 'typecheck', command: pnpm, args: ['typecheck'] },
+  { name: 'test', command: pnpm, args: ['exec', 'turbo', 'run', 'test', '--concurrency=1'] },
+  { name: 'test:deploy', command: pnpm, args: ['test:deploy'] },
+  { name: 'test:rules', command: pnpm, args: ['test:rules'] },
+];
+
+function write(chunk) {
+  log.write(chunk);
+  process.stdout.write(chunk);
+}
+
+function runStep(step) {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    let settled = false;
+    let timedOut = false;
+    write(`\n=== [${step.name}] ${step.command} ${step.args.join(' ')}\n`);
+    const child = spawn(step.command, step.args, {
+      env: { ...process.env, CI: '1', PAGER: 'cat', GIT_TERMINAL_PROMPT: '0' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+      shell: process.platform === 'win32',
+    });
+    const finish = (ok, code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const duration = Date.now() - started;
+      write(
+        `--- [${step.name}] ${ok ? '通过' : '失败'} (${(duration / 1000).toFixed(1)}s)${
+          timedOut ? ' 超时' : ''
+        }\n`,
+      );
+      resolve({ name: step.name, ok, code, duration, timedOut });
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill('SIGTERM');
+      setTimeout(() => child.kill('SIGKILL'), 5000).unref();
+    }, STEP_TIMEOUT_MS);
+    child.stdout.on('data', (data) => write(data.toString()));
+    child.stderr.on('data', (data) => write(data.toString()));
+    child.on('error', (error) => {
+      write(`--- [${step.name}] 启动失败：${error.message}\n`);
+      finish(false, 1);
+    });
+    child.on('close', (code) => finish(code === 0 && !timedOut, code ?? 1));
+  });
+}
+
+const started = Date.now();
+const totalTimer = setTimeout(() => {
+  write(`\n总时长超过 ${TOTAL_TIMEOUT_MS / 60000} 分钟，终止。\n`);
+  log.end();
+  process.exit(1);
+}, TOTAL_TIMEOUT_MS);
+totalTimer.unref();
+
+const results = [];
+for (const step of steps) {
+  const result = await runStep(step);
+  results.push(result);
+  if (!result.ok) break;
+}
+
+clearTimeout(totalTimer);
+const passed = results.filter((item) => item.ok).length;
+const failed = results.length - passed;
+const ok = failed === 0 && results.length === steps.length;
+const duration = ((Date.now() - started) / 1000).toFixed(1);
+const last = results[results.length - 1];
+
+write('\n================ 本地 CI 结果 ================\n');
+write(`结论：${ok ? '通过' : '失败'}\n`);
+write(`阶段：通过 ${passed}/${steps.length}，失败 ${failed}\n`);
+if (!ok && last) {
+  write(`首个失败：${last.name}（退出码 ${last.code}${last.timedOut ? '，超时' : ''}）\n`);
+}
+write(`耗时：${duration}s\n`);
+write(`日志：${logPath}\n`);
+write(`退出码：${ok ? 0 : 1}\n`);
+write('==============================================\n');
+log.end();
+process.exit(ok ? 0 : 1);
