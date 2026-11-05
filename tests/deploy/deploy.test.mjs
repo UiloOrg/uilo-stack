@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { buildManifest } from './manifest.mjs';
-import { formatPlan, planSync } from './plan.mjs';
+import { buildManifest } from '../../scripts/deploy/lib/manifest.mjs';
+import { formatPlan, planSync } from '../../scripts/deploy/lib/plan.mjs';
 
 async function withTemp(fn) {
   const dir = await mkdtemp(join(tmpdir(), 'uilo-deploy-'));

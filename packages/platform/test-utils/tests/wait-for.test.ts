@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { waitFor } from './wait-for';
+import { waitFor } from '../src/wait-for';
 
 describe('waitFor', () => {
   it('条件命中即返回，不做固定等待', async () => {

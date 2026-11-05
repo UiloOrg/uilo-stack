@@ -428,7 +428,7 @@ export default class HtmlReporter implements Reporter {
 
   onEnd(result: FullResult): void {
     const runId = this.options.runId ?? this.startedAt.toISOString().replaceAll(':', '-');
-    const dir = resolve(this.projectRoot(), this.options.outputDir ?? 'tests/e2e/artifacts/report');
+    const dir = resolve(this.projectRoot(), this.options.outputDir ?? 'tests/artifacts/report');
     const summary: Summary = {
       runId,
       startedAt: this.startedAt.toISOString(),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { shotCss } from './playwright';
+import { shotCss } from '../src/playwright';
 
 describe('shotCss', () => {
   it('包含统一焦点/前后对比色与高亮样式', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { maskEmail, redact } from './redact';
+import { maskEmail, redact } from '../src/redact';
 
 describe('maskEmail', () => {
   it('保留前两位与域名', () => {

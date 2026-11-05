@@ -1,11 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
-const runId = process.env.UILO_E2E_RUN_ID ?? 'manual';
-const artifacts = `tests/e2e/artifacts/${runId}`;
+const runId = process.env.UILO_TEST_RUN_ID ?? process.env.UILO_E2E_RUN_ID ?? 'manual';
+const artifacts = `tests/artifacts/${runId}`;
 
 export default defineConfig({
   testDir: './tests/e2e',
-  outputDir: `${artifacts}/raw`,
+  outputDir: `${artifacts}/e2e`,
   timeout: 120_000,
   expect: { timeout: 10_000 },
   retries: 0,

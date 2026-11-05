@@ -16,7 +16,7 @@
     "test:unit": "vitest run",
     "test:e2e": "pnpm --filter @uilo/test-utils build && node scripts/run-e2e.mjs",
     "test:rules": "node scripts/rules-check.mjs",
-    "test:deploy": "node --test scripts/deploy/lib/deploy.test.mjs",
+    "test:deploy": "node --test tests/deploy/deploy.test.mjs",
     "test:release:gate": "node scripts/release-gate.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",

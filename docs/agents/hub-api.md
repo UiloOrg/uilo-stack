@@ -145,7 +145,7 @@ get(options?: ApiRequestOptions): Promise<unknown>
 2. 新增 `scripts/generate-api-client.mjs`：读取 JSON，生成嵌套对象源码。
 3. 新增 `scripts/templates/api-client-runtime.ts`：fetch 运行时模板。
 4. 生成 `packages/platform/shared/src/generated/api-client.ts` 并从 `src/index.ts` 导出。
-5. 新增 `packages/platform/shared/src/generated/api-client.test.ts`：mock fetch 验证 URL、query、token、错误。
+5. 新增 `packages/platform/shared/tests/api-client.test.ts`：mock fetch 验证 URL、query、token、错误。
 6. 根 `package.json` 增加 `generate:api`。
 7. CI 增加生成物漂移校验。
 

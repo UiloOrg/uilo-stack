@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { withTempDir } from './temp';
+import { withTempDir } from '../src/temp';
 
 describe('withTempDir', () => {
   it('创建独立目录并在结束后清理', async () => {

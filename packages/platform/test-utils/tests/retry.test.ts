@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { retry } from './retry';
+import { retry } from '../src/retry';
 
 describe('retry', () => {
   it('失败后按次数重试并返回成功结果', async () => {
