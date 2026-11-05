@@ -5,7 +5,7 @@
   "description": "Uilo Stack：Electron 运行时共享 + 子应用独立原生入口的桌面应用平台",
   "packageManager": "pnpm@9.15.0",
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "turbo run dev",
@@ -14,8 +14,9 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:unit": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm --filter @uilo/test-utils build && node scripts/run-e2e.mjs",
     "test:rules": "node scripts/rules-check.mjs",
+    "test:deploy": "node --test scripts/deploy/lib/deploy.test.mjs",
     "test:release:gate": "node scripts/release-gate.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -40,6 +41,7 @@
     "typescript": "^5.7.2",
     "vitest": "^2.1.8",
     "@uilo/lint-config": "workspace:*",
+    "@uilo/test-utils": "workspace:*",
     "eslint": "^9.17.0",
     "lint-staged": "^15.2.11",
     "prettier": "^3.4.2",
