@@ -64,6 +64,7 @@ graph LR
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
 - [ ] 消除测试双轨：已有测试的包已统一 `tests/**` 并配置自身 `vitest.config.ts` / Jest；剩余 `cli-*` 等无测试包补配置与冒烟测试（禁止 `--passWithNoTests` 掩盖），根 `test:unit` 改为聚合转发或删除。
 - [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
+- [ ] 规则仓化：新建 `UiloOrg/agent-rules`，迁移 `AGENTS.md`/`docs/agents`/`profiles`；根仓与全部子仓加 `docs/uilo-rules` submodule；批量更新指针脚本；`test:rules` 校验。
 - [ ] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库。
 - [ ] 根 `test:coverage` 聚合，各包 Vitest/Jest 输出 JUnit/lcov 到 `tests/artifacts/<runId>/`。
 - [x] `@uilo/test-utils` 建立并接入根 E2E：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告；子仓新测试统一复用，禁止复制测试基础设施。
