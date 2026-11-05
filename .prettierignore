@@ -4,3 +4,4 @@ out
 coverage
 pnpm-lock.yaml
 packages
+**/.gitmodules

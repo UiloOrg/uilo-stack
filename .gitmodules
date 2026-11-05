@@ -1,30 +1,40 @@
 [submodule "packages/runtime/launcher"]
 	path = packages/runtime/launcher
 	url = git@github.com:UiloOrg/launcher.git
+	branch = main
 [submodule "packages/platform/bridge"]
 	path = packages/platform/bridge
 	url = git@github.com:UiloOrg/bridge.git
-[submodule "packages/platform/sdk"]
-	path = packages/platform/sdk
-	url = git@github.com:UiloOrg/sdk.git
-[submodule "packages/platform/shared"]
-	path = packages/platform/shared
-	url = git@github.com:UiloOrg/shared.git
-[submodule "packages/platform/tracker"]
-	path = packages/platform/tracker
-	url = git@github.com:UiloOrg/tracker.git
-[submodule "packages/hub/server"]
-	path = packages/hub/server
-	url = git@github.com:UiloOrg/hub-server.git
-[submodule "packages/hub/admin"]
-	path = packages/hub/admin
-	url = git@github.com:UiloOrg/hub-admin.git
-[submodule "packages/ui"]
-	path = packages/ui
-	url = git@github.com:UiloOrg/ui.git
+	branch = main
 [submodule "packages/platform/lint-config"]
 	path = packages/platform/lint-config
 	url = git@github.com:UiloOrg/lint-config.git
+	branch = main
+[submodule "packages/platform/sdk"]
+	path = packages/platform/sdk
+	url = git@github.com:UiloOrg/sdk.git
+	branch = main
+[submodule "packages/platform/shared"]
+	path = packages/platform/shared
+	url = git@github.com:UiloOrg/shared.git
+	branch = main
+[submodule "packages/platform/tracker"]
+	path = packages/platform/tracker
+	url = git@github.com:UiloOrg/tracker.git
+	branch = main
+[submodule "packages/hub/server"]
+	path = packages/hub/server
+	url = git@github.com:UiloOrg/server.git
+	branch = main
+[submodule "packages/hub/admin"]
+	path = packages/hub/admin
+	url = git@github.com:UiloOrg/admin.git
+	branch = main
+[submodule "packages/ui"]
+	path = packages/ui
+	url = git@github.com:UiloOrg/ui.git
+	branch = main
 [submodule "packages/cli"]
 	path = packages/cli
 	url = git@github.com:UiloOrg/cli.git
+	branch = main
