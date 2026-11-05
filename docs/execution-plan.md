@@ -54,7 +54,7 @@ graph LR
 
 目标：把"骨架"变"基线"，后续代码全部在某条受控流水线上。
 
-- [ ] 配置与提交基线：确认根仓与全部子仓 `ahead=0`，无未推送提交。
+- [x] 配置与提交基线：根仓与全部子仓 `ahead=0`，无未推送提交。
 - [ ] 本地 CI 脚本：`lint`、`typecheck`、`test`、`test:rules`、`format:check`；pre-commit 已接入；GitHub Actions 配置预留，暂不依赖远程 CI。
 - [ ] Node 24 统一：根与各子仓 `engines.node`、CI 脚本、文档统一到 Node 24 LTS。
 - [ ] 子仓按 paths 过滤的 CI 任务预留（GitHub Actions 后接）。
@@ -64,7 +64,9 @@ graph LR
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
 - [ ] 消除测试双轨：已有测试的包已统一 `tests/**` 并配置自身 `vitest.config.ts` / Jest；剩余 `cli-*` 等无测试包补配置与冒烟测试（禁止 `--passWithNoTests` 掩盖），根 `test:unit` 改为聚合转发或删除。
 - [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
-- [ ] `@uilo/test-utils` 接入：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告统一复用；子仓禁止复制测试基础设施。
+- [ ] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库。
+- [ ] 根 `test:coverage` 聚合，各包 Vitest/Jest 输出 JUnit/lcov 到 `tests/artifacts/<runId>/`。
+- [x] `@uilo/test-utils` 建立并接入根 E2E：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告；子仓新测试统一复用，禁止复制测试基础设施。
 - [ ] `scripts/repo-check.mjs`：校验每仓 `dev|build`/`typecheck`/`lint`/`test` 命令齐全、README 存在；只做编排与静态校验，不复制子仓测试逻辑；接入 CI。
 - 验收：CI 绿；`pnpm lint/typecheck/test/test:rules` 全通过；`pnpm changeset version` 干演练成功；`repo-check` 全仓通过，无 0 断言子仓。
 - 先读：`架构与仓库.md`、`代码规范.md`、`测试框架.md`。
@@ -236,6 +238,7 @@ graph LR
 | RPAT2 旧 asar 保留与按需生成策略                    | M7       | 最近 N 个活跃构建 + LRU；无基准回落 asar/full                 |
 | GitHub/Gitee Release 凭据与应用仓库绑定             | M10      | 发布者授权后存服务端密钥，不入库                              |
 | custom 源域名白名单与所有权验证流程                 | M10      | `发布与更新.md` 补充                                          |
+| test-utils 对外发布方式（npm / 公开仓库）           | 待确认   | 确认后调整仓库可见性与发布流水线                              |
 | 订阅/支付与自动扩容                                 | 远期     | `应用与账号生命周期.md` 扩展                                  |
 | RTL 与多语言增量生成工具链                          | 远期     | `国际化.md` 扩展                                              |
 

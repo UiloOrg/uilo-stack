@@ -5,7 +5,7 @@
 > 关键结论：后端已提供 `/openapi.json`；客户端在工具库构建期生成并随包发布；调用 `api.market.apps.get()`；不在 `postinstall` 拉取。
 > 当前状态：方案已定，生成器与客户端工具库尚未实施。
 > 验证：`pnpm generate:api`；`pnpm --filter @uilo/shared test`；生成物 `git diff --exit-code`。
-> 最后更新：2026-11-04
+> 最后更新：2026-11-05
 
 ## 结论
 

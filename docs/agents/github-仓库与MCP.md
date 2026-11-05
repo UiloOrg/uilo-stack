@@ -68,6 +68,8 @@ security add-generic-password -U -s uilo-github-mcp -a "$USER" -w
 
 ## 注意
 
+- `test-utils` 暂不对外发布，仓库保持 private；确认分发方式后再调整可见性与发布流程。
+
 - 不在聊天、日志、配置文件里出现 PAT 明文。
 - 创建仓库前先确认组织角色有建仓权限。
 - 删除仓库、转移仓库、改可见性属于高影响操作，必须单独确认。

@@ -3,7 +3,7 @@
 > 用途：移植 iphone-rush 的发布、测试、规则做法时的来源与取舍记录。
 > 性质：架构规划参考，不是规则文件，不参与 `docs/agents/README.md` 登记与 `test:rules` 校验。
 > 结论：借鉴工程机制，不照搬 Apple 业务规则与「无远端明文」口径。
-> 最后更新：2026-11-04
+> 最后更新：2026-11-05
 
 来源项目：`/Users/chujunyang/Code/personal/iphone-rush`（应用名「Uilo IPhone助手」）。
 另有 `/Users/chujunyang/Code/personal/UiloProjects` 作为 superproject + submodule 参考。
