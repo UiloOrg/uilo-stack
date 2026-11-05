@@ -38,3 +38,7 @@
 	path = packages/cli
 	url = git@github.com:UiloOrg/cli.git
 	branch = main
+[submodule "packages/platform/test-utils"]
+	path = packages/platform/test-utils
+	url = git@github.com:UiloOrg/test-utils.git
+	branch = main

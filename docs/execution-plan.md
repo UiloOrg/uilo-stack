@@ -42,7 +42,7 @@ graph LR
 
 ## M0 基线（已完成）
 
-- [x] 20 个 UiloOrg 仓库创建、推送，根仓 10 个二级 + ui/cli 9 个三级 submodule 关联。
+- [x] 21 个 UiloOrg 仓库创建、推送，根仓 11 个二级 + ui/cli 9 个三级 submodule 关联。
 - [x] 规则体系：`AGENTS.md` + `docs/agents/*` + `rules-check.mjs`，`pnpm test:rules` 通过。
 - [x] 统一 lint：`@uilo/lint-config` + 各子仓 ESLint/lint-staged，样式按需 Stylelint。
 - [x] 各仓库 lint 18/18、typecheck 31/31、test 36/36。
