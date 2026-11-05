@@ -140,16 +140,17 @@ graph LR
 
 目标：是真"用起来不坏"：升级、回滚、断点续传、自愈全靠自动化。
 
-- [ ] 补丁算法选型（RPA2 vs UAP1）：先出决策文档（`docs/agents/发布与更新.md` 扩展），再实现。
-- [ ] `update.check` 返回结构、`asarSha` 上报、patch/asar 回落策略（§14.1–14.2）。
+- [ ] 补丁算法已定稿（§26 主流对齐）：主选 blockmap 块差分（Range + 4 KiB SHA-256 清单），备选 bsdiff；实现前补决策记录到 `docs/agents/发布与更新.md`。
+- [ ] `update.check` 返回结构、`asarSha` 上报、blockmap/asar 回落策略（§14.1–14.2）。
+- [ ] release/manifest 签名对齐 electron-builder v27 形态：`signatures[]` + `keyId` + 信任列表 + trusted-comment release 绑定（`安全与签名.md`）。
 - [ ] 合成 → staging 校验 → 原子落位 → `resources.prev` 回滚（§14.3）。
 - [ ] 下载超时/暂停/Range 续传/`.part` 清理（§14.4）。
 - [ ] 待应用与自愈：`.new`/`.pending`、独立更新器、自愈 2 次上限（§14.5）。
 - [ ] 失败上报：落盘 → 异步补现场 → 队列补发（§14.6，依赖 tracker）。
-- [ ] Launcher 自身更新（auto/manual 策略，§14.7）。
+- [ ] Launcher 自身更新：优先评估 electron-builder + electron-updater（v27 signed manifest + generic provider）能否直接承载 launcher-full；自研仅当冲突时实施（§14.7）。
 - [ ] `发布前必测.md` 场景逐项接入 `test:release:gate`：update-full、update-patch、update-rollback、isolated-start。
 - 验收：`pnpm test:release:gate` 上述四项变强制且通过；断网/断点/篡改包三类故障注入的 E2E 通过。
-- 先读：`发布与更新.md`、`测试环境与纪律.md`。
+- 先读：`发布与更新.md`、`安全与签名.md`、`测试环境与纪律.md`。
 
 ## M8 登录与遥测
 
@@ -189,10 +190,12 @@ graph LR
 
 ## 悬而未决（进入对应阶段前先决策）
 
-| 决策                                | 所属阶段 | 产出                                 |
-| ----------------------------------- | -------- | ------------------------------------ |
-| 补丁算法：RPA2 复用还是 UAP1 自定义 | M7       | `docs/agents/发布与更新.md` 扩展章节 |
-| 自签证书生成与分发                  | M3       | 同上                                 |
-| 遥测保留粒度（全局 vs 应用级）      | M8       | `架构与仓库.md` 补充                 |
-| 子仓升级策略（submodule --remote）  | M1       | `架构与仓库.md` 补充                 |
-| OS 代码签名升级为正式证书           | M10      | `安全与签名.md` 更新                 |
+| 决策                                                | 所属阶段 | 产出                                 |
+| --------------------------------------------------- | -------- | ------------------------------------ |
+| 自签证书生成与分发                                  | M3       | `docs/agents/发布与更新.md` 扩展章节 |
+| macOS 正式证书与公证的采购与流程                    | M10      | `docs/agents/安全与签名.md` 更新     |
+| 遥测保留粒度（全局 vs 应用级）                      | M8       | `架构与仓库.md` 补充                 |
+| 子仓升级策略（submodule --remote）                  | M1       | `架构与仓库.md` 补充                 |
+| electron-updater 是否直接承载 launcher-full（评估） | M7       | `docs/agents/发布与更新.md`          |
+
+已定稿（2026-11 主流对齐复核，见 `architecture.md` §26）：补丁算法 blockmap 主选 + bsdiff 备选；release/manifest Ed25519 签名 + 信任列表 + trusted-comment release 绑定；monorepo pnpm + Turborepo。

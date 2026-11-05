@@ -476,6 +476,8 @@ per-user 安装目录可写，更新不需要提权。更新产物分四类：
 | `patch`          | `fromSha → toSha` 的 asar 增量 | 更小的日常更新         |
 | `launcher-full`  | Launcher 安装包                | Launcher 自身升级      |
 
+主流对齐记录见 §26：manifest 签名与 trust list 形态对齐 electron-builder v27（#9877，2026-09 合并）；差分主选 blockmap/Range，备选 bsdiff。
+
 ### 14.1 检查与下载
 
 1. `update.check()` 或市场定时检查 → Hub 按当前国家返回可用 release：`version / channel / size / sha256 / signature / downloadUrl / notes / minLauncherVersion / assets`。
@@ -485,10 +487,13 @@ per-user 安装目录可写，更新不需要提权。更新产物分四类：
 ### 14.2 asar 增量补丁
 
 - 仅针对 `resources/app.asar`；resources 内其他文件走 `resources-full`。
-- 服务端按需生成：客户端 `asarSha` 与目标 `fromSha` 匹配才生成/下发；补丁体积 ≥ asar 90% 视为无收益，回落 asar。
-- 补丁头含 `fromSha / toSha / blockSize / entries`；客户端用本地旧 asar 合成新 asar，sha256 校验通过后整体替换。
+- 主选形态：**块级差分（blockmap）**——对 asar 生成固定块（如 4 KiB）SHA-256 清单，客户端按块比对本地文件，差异块用 `Range` 下载后重组（与 electron-updater 的差分下载同构）；无专用补丁格式、对 CDN 友好。
+- 备选形态：bsdiff（二进制差异，体积更小但需专用补丁器/应用器）；不做 Courgette/Zucchini 类反汇编预处理（收益集中在原生二进制，对 JS 资源有限且维护成本高）。
+- 服务端按需生成：客户端 `asarSha` 与目标 `fromSha` 匹配才生成/下发；差分体积 ≥ asar 90% 视为无收益，回落 asar。
+- 补丁/块清单头含 `fromSha / toSha / blockSize / entries`；客户端用本地旧 asar 合成新 asar，sha256 校验通过后整体替换。
 - 构建可复现：混淆 seed 固定、产物文件名不带内容 hash、加壳 IV 内容寻址。
 - 不支持反向补丁；回滚只用 `asar` 或 `resources-full`。
+- manifest 签名防回放：Ed25519 manifest 签名 + trusted-comment 绑定 release 身份（见 §26）。
 
 ### 14.3 应用与回滚
 
@@ -520,10 +525,11 @@ per-user 安装目录可写，更新不需要提权。更新产物分四类：
 
 ### 14.7 Launcher 自身更新
 
-- 设置项 `updatePolicy: 'auto' | 'manual'`，默认 `auto`。
+- `updatePolicy: 'auto' | 'manual'`，默认 `auto`。
 - `auto`：定时检查、后台下载、校验签名，下载完成后提示重启安装。
 - `manual`：仅在用户点击「检查更新」时检查；发现新版本后由用户确认下载与安装。
 - 两种策略都不在运行时静默替换安装包，避免文件占用与回滚困难。
+- **工具链对齐主流**：`launcher-full` 优先复用 electron-builder + electron-updater（v27 起 manifest 默认 Ed25519 签名、generic provider 静态托管、blockmap 差分内建），Hub 只把它作为普通 asset 托管与策略下发；自研仅当与 per-user 安装、隔离要求或地区策略冲突时才覆盖。
 
 ## 15. 卸载边界
 
@@ -638,10 +644,10 @@ POST /v1/payments/callback                                    -> 远期
 
 | 层         | 选型                                                                                                         |
 | ---------- | ------------------------------------------------------------------------------------------------------------ |
-| 包管理     | pnpm + Turborepo + Changesets                                                                                |
+| 包管理     | pnpm + Turborepo + Changesets（2026 monorepo 主流组合）                                                      |
 | 语言       | TypeScript 5.x，Node 22 LTS                                                                                  |
 | 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界）                                                                 |
-| Launcher   | Electron 33+、electron-vite、Vue3、Pinia、vue-i18n                                                           |
+| Launcher   | Electron 45.x（2026-11 stable，跟随最新 stable；runtime 内置 Node 24）、electron-vite、Vue3、Pinia、vue-i18n |
 | Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ                                                 |
 | Hub Admin  | Vue3 + Vite + Pinia + Vue Router + vue-i18n + `@uilo/ui`                                                     |
 | UI         | Vue3 + Vite + VitePress + Histoire                                                                           |
@@ -686,7 +692,7 @@ POST /v1/payments/callback                                    -> 远期
 
 ## 24. 后续细化项（不阻塞一期）
 
-1. 补丁算法选型：复用 RPA2 还是自定义 UAP1 容器格式。
+1. 补丁算法已定稿于 §14.2/§26：主选 blockmap 块差分，备选 bsdiff。
 2. 自签证书的生成与分发方式。
 3. 遥测保留配置的粒度：全局还是应用级。
 4. 子仓日常升级策略：是否允许 `git submodule update --remote`（当前默认不自动更新）。
@@ -762,3 +768,24 @@ scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校�
 - 提交前：`pre-commit` 只对 staged 文件执行 `eslint --fix`、`prettier --write`；有样式文件时执行 `stylelint --fix`。
 - CI：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:rules`、`pnpm format:check`。
 - 体系来源与取舍：`docs/reference/frontend-standards.md`。
+
+## 26. 主流方案对齐记录（2026-11 复核）
+
+对照 2026 年主流生态复核后的校准结论，均有可查依据；后续重大选型改动时在此追加复核行。
+
+| 主题          | 本方案                                                                                        | 主流参照与结论                                                                                                                                                                                                                 |
+| ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 更新器        | 子应用 resources 自研更新器；Launcher 自身更新复用 electron-builder + electron-updater（v27） | electron-updater 是 Electron 生态事实标准（generic provider 静态托管）；v27 起 `latest*.yml` 默认要求 Ed25519 manifest 签名（#9877，2026-09 合并，trust list + keyId + 多签名轮换，`EBUM1` 规范化序列化），无 key 构建直接失败 |
+| 差分更新      | 主选 blockmap 块级 diff + `Range`；备选 bsdiff；不做 Courgette/Zucchini                       | electron-updater blockmap 是生态默认差分形态；Chrome Courgette/Zucchini 收益集中在原生二进制反汇编，对 JS 资源有限；Hydraulic Conveyor（商业闭源）参考不做                                                                     |
+| 内容签名      | Ed25519 + minisign 兼容；manifest 签名 + trusted-comment 绑定 release 身份                    | 与 Tauri updater（minisign/Ed25519）一致；Tauri 生态研究（F4/F27）证明"只签 artifact 不签 manifest"可被工具型回放攻击，trusted-comment 双签名可绑定 release 身份；electron-builder v27 同向                                    |
+| 密钥轮换      | 信任公钥列表 + 多签名                                                                         | 与 electron-builder v27（`updateManifestPublicKey` 列表 + `signatures[]`）与 Tauri 双签名一致；轮换无需 flag day                                                                                                               |
+| 灰度          | channel 配置 + 版本级国家策略上报 allowlist                                                   | 主流无内置灰度（electron-updater 有 stagingPercentage 或需自建渠道）；语义一致                                                                                                                                                 |
+| 版本语义      | semver 三段                                                                                   | electron-updater 严格 semver；四段版本会破坏比较                                                                                                                                                                               |
+| 回滚          | 本地 `resources.prev` + Hub 保留旧 release                                                    | 主流服务器端"保留最近 ≥2 个 release + 重发旧 `latest.yml`"即回滚；两者同时具备                                                                                                                                                 |
+| consent-first | `auto`/`manual` 双策略，均不静默替换                                                          | SoarStarter/主流推荐 `autoDownload=false` 或显式策略；无后engagement 更新应是用户同意导向                                                                                                                                      |
+| 通信          | Unix socket / named pipe + NDJSON JSON-RPC 2.0 + 方法白名单                                   | MCP 传输规范同构：newline-delimited JSON-RPC over 双向字节流，规范明示可平移到 Unix socket 等通道；Windows named pipe 带内核级 ACL 优势                                                                                        |
+| 共享运行时    | 运行时只装一份，子应用绑定 `requireLauncherVersion`                                           | Shared Pair（36 个 apt 应用共享 Electron 42/44 runtime，paired-not-floating）与 multi-tenant host 先例证明模式成立；"每个应用声明其测试过的 runtime major + 可多版本并存"是共同结论                                            |
+| monorepo      | pnpm + Turborepo + Changesets                                                                 | 2026 共识：pnpm workspace 默认；Turborepo 是低侵入默认任务运行器；Nx 仅多语言/治理需求时                                                                                                                                       |
+| Electron 版本 | 45.x（跟随 stable，2026-11）                                                                  | 当前 stable 45.2.x（Chromium 156 / Node 24.22）；文档原"33+"已过时，更新至跟随 stable                                                                                                                                          |
+
+依据链接：electron-builder signed manifests `website/docs/features/signed-update-manifests.md`、PR #9877；Tauri updater v2 文档与 tauri-updater-delta-core 研究（F4/F27）；MCP transports 规范（2026-07-28 stdio）；Shared Pair 仓库说明；releases.electronjs.org。
