@@ -807,9 +807,9 @@ scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校�
 
 | 层            | 工具                           | 位置                                          | 说明                                                 |
 | ------------- | ------------------------------ | --------------------------------------------- | ---------------------------------------------------- |
-| 单元          | Vitest（前端与包）             | 各包 `src/**/*.test.ts`                       | 纯函数、组件、SDK                                    |
-| 后端单元/集成 | Jest + ts-jest + Supertest     | `hub/server/src/**/*.spec.ts`                 | Nest 装饰器元数据无坑                                |
-| 依赖集成      | Testcontainers                 | `hub/server/test/integration`                 | 真实 Postgres / Redis                                |
+| 单元          | Vitest（前端与包）             | 各包 `tests/**/*.test.ts`                     | 纯函数、组件、SDK                                    |
+| 后端单元/集成 | Jest + ts-jest + Supertest     | `hub/server/tests/**/*.spec.ts`               | Nest 装饰器元数据无坑                                |
+| 依赖集成      | Testcontainers                 | `hub/server/tests/integration`                | 真实 Postgres / Redis                                |
 | Electron E2E  | Playwright                     | `tests/e2e`                                   | dev 用 `_electron.launch`，安装包用 `connectOverCDP` |
 | 视觉          | Playwright screenshot          | `tests/e2e/visual`                            | 关键页面固定视口                                     |
 | 原生壳        | cargo test + assert_cmd        | `packages/cli/packages/build`（壳模板，待建） | 检测、安装、唤起                                     |

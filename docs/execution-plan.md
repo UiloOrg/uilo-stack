@@ -62,7 +62,7 @@ graph LR
 - [ ] 双语言 key 一致性校验脚本（`scripts/i18n-keys-check.mjs`），接入 `test:rules` 同级 CI。
 - [ ] Changesets 首次 version/publish 流水线验证（私有包全部跳过发布，只验证流程）。
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
-- [ ] 消除测试双轨：子仓配置自身 `vitest.config.ts` / Jest 配置，保证 `pnpm --filter <pkg> test` 能真实执行该仓测试（当前根 `test:unit` 与子仓执行存在双轨，`cli-*` 等仓 0 断言被 `--passWithNoTests` 掩盖）；根 `test:unit` 改为聚合转发或删除。
+- [ ] 消除测试双轨：已有测试的包已统一 `tests/**` 并配置自身 `vitest.config.ts` / Jest；剩余 `cli-*` 等无测试包补配置与冒烟测试（禁止 `--passWithNoTests` 掩盖），根 `test:unit` 改为聚合转发或删除。
 - [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
 - [ ] `@uilo/test-utils` 接入：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告统一复用；子仓禁止复制测试基础设施。
 - [ ] `scripts/repo-check.mjs`：校验每仓 `dev|build`/`typecheck`/`lint`/`test` 命令齐全、README 存在；只做编排与静态校验，不复制子仓测试逻辑；接入 CI。
