@@ -2,7 +2,7 @@
 
 > 适用：创建/关联 UiloOrg 仓库、配置 GitHub MCP、处理 PAT 时先读。
 > 必读级别：参考。
-> 关键结论：21 个仓库，仅主仓 `uilo-stack` 带前缀；全部 private 空仓；GitHub noreply 提交身份；PAT 只存 Keychain。
+> 关键结论：21 个仓库，仅主仓 `uilo-stack` 带前缀；全部 private，创建时为空仓；GitHub noreply 提交身份；PAT 只存 Keychain。
 > 验证：GitHub API 仓库列表；Kilo `/mcps` 显示 github 已连接。
 > 最后更新：2026-11-05
 
@@ -11,7 +11,7 @@
 | 层级     | 仓库名                                                                                                                |
 | -------- | --------------------------------------------------------------------------------------------------------------------- |
 | 主仓     | `uilo-stack`                                                                                                          |
-| 二级叶子 | `launcher`、`sdk`、`bridge`、`tracker`、`shared`、`hub-server`、`hub-admin`、`lint-config`、`test-utils`      |
+| 二级叶子 | `launcher`、`sdk`、`bridge`、`tracker`、`shared`、`hub-server`、`hub-admin`、`lint-config`、`test-utils`              |
 | 二级聚合 | `ui`、`cli`                                                                                                           |
 | 三级     | `ui-core`、`ui-icons`、`ui-business`、`ui-utils`、`cli-create`、`cli-dev`、`cli-build`、`cli-validate`、`cli-publish` |
 
