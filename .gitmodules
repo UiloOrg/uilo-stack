@@ -24,11 +24,11 @@
 	branch = main
 [submodule "packages/hub/server"]
 	path = packages/hub/server
-	url = git@github.com:UiloOrg/server.git
+	url = git@github.com:UiloOrg/hub-server.git
 	branch = main
 [submodule "packages/hub/admin"]
 	path = packages/hub/admin
-	url = git@github.com:UiloOrg/admin.git
+	url = git@github.com:UiloOrg/hub-admin.git
 	branch = main
 [submodule "packages/ui"]
 	path = packages/ui

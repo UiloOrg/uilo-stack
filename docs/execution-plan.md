@@ -172,7 +172,9 @@ graph LR
 - [ ] `ui-business` 提炼第二复用场景组件（安装卡片、发布状态卡、错误卡片等）。
 - [ ] Histoire + VitePress 文档站（组件状态矩阵 a11y）。
 - [ ] Dark/system/brand token 覆盖样例页。
-- 验收：组件文档 + 截图入库；Launcher/Admin 全部使用 `@uilo/ui`，无重复实现（`grep` 审计为 0）。
+- [ ] 响应式能力：布局组件容器查询、断点白名单（Stylelint）、窄屏行为矩阵；Histoire 覆盖 320/480/640/768 容器与 320–1440 视口，断言无横向溢出。
+- [ ] 设计语言落地：OKLCH token、语义补全（`state-*-bg/fg`、`border-input`、`bg-accent`）、`UButton` 样板、密度（控件 28/32/36、行 36/40）、禁止渐变/玻璃/多强调色。
+- 验收：组件文档 + 截图入库；Launcher/Admin 全部使用 `@uilo/ui`，无重复实现（`grep` 审计为 0）；响应式视口/容器用例通过；风格 token 与禁止项通过 `pnpm lint:style`。
 - 先读：`组件规范.md`、`前端样式规范.md`、`页面拆分规范.md`。
 
 ## M10 发布门禁与首次真包

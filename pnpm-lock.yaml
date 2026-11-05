@@ -243,6 +243,9 @@ importers:
       '@uilo/ui':
         specifier: workspace:*
         version: link:../../ui
+      '@uilo/ui-core':
+        specifier: workspace:*
+        version: link:../../ui/packages/core
       pinia:
         specifier: ^2.3.0
         version: 2.3.1(typescript@5.9.3)(vue@3.5.44(typescript@5.9.3))
@@ -569,6 +572,9 @@ importers:
       '@uilo/shared':
         specifier: workspace:*
         version: link:../../platform/shared
+      '@uilo/ui-core':
+        specifier: workspace:*
+        version: link:../../ui/packages/core
       pinia:
         specifier: ^2.3.0
         version: 2.3.1(typescript@5.9.3)(vue@3.5.44(typescript@5.9.3))

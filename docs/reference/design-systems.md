@@ -3,7 +3,7 @@
 > 用途：制定 Uilo 前端样式与组件规范时的外部来源、对照与取舍。
 > 性质：架构规划参考，不是规则文件，不参与 `docs/agents/README.md` 登记与 `test:rules` 校验。
 > 结论：Uilo 采用「三层 token + 语义色 + 统一状态 + WAI-ARIA APG 可访问性」；参考其架构，不照搬视觉。
-> 最后更新：2026-11-04
+> 最后更新：2026-11-05
 
 ## 主流系统对照
 
@@ -20,6 +20,10 @@
 | GOV.UK Design System            | 公共服务           | 简单 token                                      | 研究驱动、可用性优先、社区贡献门槛                      | 视觉极简，不适合品牌产品                 |
 | Ant Design                      | 中后台             | Seed / Map / Alias tokens                       | 4/8 网格、表单与表格规范、中文场景成熟                  | 视觉同质化，定制成本                     |
 | shadcn/ui                       | 可复制组件         | CSS variables + Tailwind                        | 「拥有代码」的模型、原语可改                            | 不是完整设计系统，需自建规范             |
+| shadcn/ui Luma（2026-03）       | 风格层             | 语义 token + 几何/间距变体                      | 同一 token 架构下切换视觉风格（圆角、柔和、宽松）       | 大圆角/宽松不适合高密度桌面默认          |
+| Linear                          | 产品系统           | 近黑表面 + 单一强调色 + 13px/4px                | 紧凑密度、键盘优先、低阴影、层级靠亮度差                | 审美强绑定，不适合直接作为通用规范       |
+| Vercel                          | 产品系统           | 近单色                                          | 极简 token 纪律、少量强调色                             | 品牌表达弱                               |
+| Reka UI / Park UI               | Vue 无头原语       | Ark UI + design tokens                          | Vue 生态的可访问性原语与 token 接入方式                 | 不直接引入，参考交互与 a11y 契约         |
 | Vercel Web Interface Guidelines | 交互细则           | 无                                              | 焦点、表单、加载、i18n、移动端细节                      | 只是清单，不是视觉系统                   |
 
 ## 共识结论
@@ -32,15 +36,19 @@
 6. **可访问性是 API 的一部分**：语义 HTML 优先，复合组件按 WAI-ARIA APG 模式实现，焦点管理与键盘行为由组件负责。
 7. **组件文档要回答「何时用 / 何时不用」**：anatomy、props/events/slots、状态、a11y、do/don't、代码示例。
 8. **token 变更走代码评审**：高风险 token（品牌色、间距基准）走 PR + 预览，不自动发布。
+9. **2026 颜色基线是 OKLCH + 语义映射**：Tailwind v4、shadcn/ui、Radix Colors 都已转向 OKLCH；深色是并行系统，用更亮表面表达层级，不靠反转或重阴影。
+10. **视觉趋同点是中性表面 + 单一强调色**：2026 对 150 个 shadcn 项目的抽样显示，75% 的 primary 是中性近黑/灰，蓝色约 13%；差异主要来自字体与强调色选择。
+11. **密度是产品决策**：Linear 的 13px 正文 + 4px 网格 + 32–36px 控件适合长时间使用的工具；营销页/首次使用场景应更宽松。
 
 ## Uilo 的取舍
 
-- 视觉：不照搬 Material / Fluent / Ant，采用中性、克制的桌面工具风格；品牌色只做强调。
-- Token：Primitive + Semantic 两层为主；只有按钮、输入、卡片等重复覆盖时再加 Component token。
-- 组件：Vue3 + `@uilo/ui` 自研；交互与可访问性参考 React Aria / WAI-ARIA APG，不直接引入其运行时。
-- 表格与后台：参考 Carbon / Ant Design 的数据密度与表单规范。
+- 视觉：**Quiet Desktop** —— 中性表面、紧凑密度、清晰边界、单一品牌蓝；不照搬 Material / Fluent / Ant，也不采用 Luma 的宽松大圆角作为默认。
+- Token：Primitive 用 OKLCH + neutral 灰阶；Semantic 两层为主；只有重复覆盖时再加 Component token。
+- 组件：Vue3 + `@uilo/ui` 自研；交互与可访问性参考 React Aria / WAI-ARIA APG / Reka UI 契约，不直接引入其运行时。
+- 表格与后台：参考 Carbon / Ant Design 的数据密度与表单规范；默认 36/40 行高。
 - 文档：参考 Polaris 的「何时用 / 何时不用」与 Primer 的变更日志。
 - 交互细节：参考 Vercel Web Interface Guidelines 的焦点、表单、加载、i18n 清单。
+- 明确不用：玻璃拟态、渐变主视觉、拟物/新拟态、重阴影、纯黑/纯白大面积、多强调色。
 
 ## 来源
 
@@ -56,6 +64,13 @@
 - GOV.UK Design System：https://design-system.service.gov.uk/
 - Ant Design：https://ant.design/
 - shadcn/ui：https://ui.shadcn.com/
+- shadcn/ui Luma（2026-03）：https://ui.shadcn.com/docs/changelog/2026-03-luma
+- shadcn/ui Theming：https://ui.shadcn.com/docs/theming
+- Reka UI：https://reka-ui.com/
+- Park UI：https://park-ui.com/
+- Tailwind CSS v4（OKLCH）：https://tailwindcss.com/blog/tailwindcss-v4
+- Radix Colors：https://www.radix-ui.com/colors
+- Linear 设计系统拆解（2026）：https://www.buildmvpfast.com/blog/linear-aesthetic-tokens-density-keyboard-first-ux-2026
 - WAI-ARIA Authoring Practices：https://www.w3.org/WAI/ARIA/apg/patterns/
 - WCAG 2.2：https://www.w3.org/TR/WCAG22/
 - DTCG Format：https://tr.designtokens.org/format/

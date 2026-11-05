@@ -760,6 +760,7 @@ scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校�
 - 外部参考：`docs/reference/design-systems.md`（Material 3、Apple HIG、Fluent 2、Primer、Carbon、Polaris、Spectrum、Ant Design、WAI-ARIA APG、DTCG）。
 - 主题：light/dark/system + brand + 局部 token 覆盖；`UiloConfigProvider` 统一入口；切换不闪烁、不位移。
 - 保障：只用 token、复用 `@uilo/ui`、三态齐全、深色与窄屏验证、UI 改动必须截图。
+- 响应式：组件优先容器查询，页面用统一断点 640/768/1024/1280/1536（Stylelint 强制）；320–1440 视口与 320–768 容器宽度测试，无横向溢出。
 
 ### 25.6 代码规范与提交前校验
 
