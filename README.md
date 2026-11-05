@@ -2,39 +2,50 @@
 
 Electron 运行时只装一份，子应用拥有独立原生入口的桌面应用平台。
 
-- **Launcher**：唯一携带 Electron 运行时的基座，负责应用市场、安装/卸载/更新、本地注册表与 isolated 进程调度。
+- **Launcher**：唯一携带 Electron 运行时的基座，负责应用中心、安装/卸载/更新、本地注册表与 isolated 进程调度。
 - **Hub**：应用元数据、resources 资源包分发、Launcher 安装包分发、账号会话、遥测汇聚。
 - **子应用**：独立原生引导壳（`.exe` / `.app`）+ `resources/` 资源目录，壳只负责唤起 Launcher。
-- **配套**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/ui`、`@uilo/cli`。
+- **配套**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/ui`、`@uilo/cli`、`@uilo/lint-config`。
 
-完整设计见 [docs/architecture.md](docs/architecture.md)。
+完整设计见 [docs/architecture.md](docs/architecture.md)，规则入口见 [AGENTS.md](AGENTS.md)。
 
 ## 仓库结构
 
 ```text
-packages/@uilo/
-├── launcher/        # Electron 基座（private）
-├── hub-server/      # NestJS 后端（private）
-├── hub-admin/       # Vue3 管理后台（private）
-├── sdk/             # 子应用 SDK
-├── bridge/          # 子应用 ↔ Launcher 通信
-├── tracker/         # 错误与遥测
-├── shared/          # 类型、常量、路径规则
-├── ui/              # UI 聚合仓 → ui-core / ui-icons / ui-business / ui-utils
-└── cli/             # CLI 聚合仓 → create / dev / build / validate / publish
+packages/
+├── runtime/launcher/          # @uilo/launcher（private）
+├── platform/
+│   ├── sdk/                   # @uilo/sdk
+│   ├── bridge/                # @uilo/bridge
+│   ├── tracker/               # @uilo/tracker
+│   ├── shared/                # @uilo/shared
+│   └── lint-config/           # @uilo/lint-config
+├── hub/
+│   ├── server/                # @uilo/hub-server（private）
+│   └── admin/                 # @uilo/hub-admin（private）
+├── ui/                        # @uilo/ui 聚合 → ui-core / ui-icons / ui-business / ui-utils
+└── cli/                       # @uilo/cli 聚合 → create / dev / build / validate / publish
 ```
 
 ## 技术栈
 
-pnpm + Turborepo + Changesets；TypeScript 5；Electron + Vue3；NestJS + Fastify + PostgreSQL + Prisma；Vite；Vitest + Playwright。
+pnpm + Turborepo + Changesets；TypeScript 5；Electron + Vue3；NestJS + Fastify + PostgreSQL + Prisma + Redis/BullMQ；Vite；Vitest + Jest + Playwright；Zod；ESLint + Stylelint + Prettier。
 
 ## 快速开始
 
 ```bash
+git clone --recurse-submodules git@github.com:UiloOrg/uilo-stack.git
+cd uilo-stack
 corepack enable
 pnpm install
 pnpm build
 pnpm typecheck
+```
+
+已有仓库补齐子模块：
+
+```bash
+git submodule update --init --recursive
 ```
 
 ## 一期范围
@@ -46,5 +57,6 @@ pnpm typecheck
 ## 文档
 
 - [架构方案](docs/architecture.md)
-- [仓库约定](docs/repository.md)
-- [Hub API 草案](docs/hub-api.md)
+- [规则入口](AGENTS.md)
+- [专题索引](docs/agents/README.md)
+- [Hub API 客户端方案](docs/agents/hub-api.md)

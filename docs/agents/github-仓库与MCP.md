@@ -4,7 +4,7 @@
 > 必读级别：参考。
 > 关键结论：20 个仓库，仅主仓 `uilo-stack` 带前缀；全部 private 空仓；GitHub noreply 提交身份；PAT 只存 Keychain。
 > 验证：GitHub API 仓库列表；Kilo `/mcps` 显示 github 已连接。
-> 最后更新：2026-11-04
+> 最后更新：2026-11-05
 
 ## 仓库清单（20）
 
@@ -27,7 +27,7 @@
 
 - 用户名固定：`UiloAgent DsV4.1`。
 - 邮箱固定：`35365908+Binote@users.noreply.github.com`（GitHub noreply）。
-- 主仓与 18 个子仓均已设置 local `user.name` / `user.email`。
+- 主仓与 19 个子仓均已设置 local `user.name` / `user.email`。
 - 不把公司邮箱写入 UiloOrg 仓库历史；不重写已推送历史。
 
 ## PAT
@@ -53,7 +53,9 @@ security add-generic-password -U -s uilo-github-mcp -a "$USER" -w
 3. 创建：`POST /orgs/UiloOrg/repos`，body `{ "name": "<repo>", "private": true, "auto_init": false }`。
 4. 配置 remote：`git@github.com:UiloOrg/<repo>.git`（SSH 已认证）。
 5. 推送：`git push -u origin main`。
-6. 子仓有提交后，主仓再 `git submodule add git@github.com:UiloOrg/<repo>.git <path>`。
+6. 当前根仓与 `ui`/`cli` 的 submodule 已完成；新增子仓时，先推送子仓，再在父仓执行 `git submodule add git@github.com:UiloOrg/<repo>.git <path>` 并提交指针。
+
+初始化与更新命令见 `docs/agents/架构与仓库.md` 的 submodule 章节。
 
 ## GitHub MCP
 

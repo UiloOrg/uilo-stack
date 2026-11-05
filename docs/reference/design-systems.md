@@ -7,20 +7,20 @@
 
 ## 主流系统对照
 
-| 系统 | 类型 | Token 模型 | 值得借鉴 | 不适合直接照搬 |
-|---|---|---|---|---|
-| Material Design 3 | 完整规范 + 组件 | Reference / System / Component 三层；HCT 动态色 | 三层 token、语义色角色、motion 与 adaptive 布局 | 视觉强绑定 Android，直接用会失去品牌辨识 |
-| Apple HIG | 原则与平台约定 | 系统语义色（OS 管理） | 层级、留白、克制、 modality 选择 | 无组件库，不能作为实现依赖 |
-| Microsoft Fluent 2 | 跨平台设计语言 | Global + Alias tokens | 同一设计语言覆盖 Web/桌面/移动；别名 token | 视觉偏 Microsoft，组件体量大 |
-| GitHub Primer | 开发者工具设计系统 | Functional tokens（CSS variables） | 语义 token、40+ 组件、无障碍与内容规范 | 视觉偏 GitHub，数据密度中等 |
-| IBM Carbon | 企业级数据产品 | Core / Component / AI tokens；四主题 | 数据密集布局、表格与图表规范、WCAG/Section 508 检查清单 | 组件体系重，初学成本高 |
-| Shopify Polaris | 电商后台 | 组件内 token | 文档中的「何时用 / 何时不用」、内容规范 | 绑定 Shopify Admin，CSS 不可覆盖 |
-| Atlassian Design System | 协作工具 | 语义 token + 多主题 | 语义命名、token 迁移、light/dark/high-contrast | 组件与 Atlassian 产品耦合 |
-| Adobe Spectrum | 设计数据 + 组件 | Token data + component schemas 独立仓库 | token 与实现解耦；React Aria 的无样式可访问性 | 完整视觉偏 Adobe |
-| GOV.UK Design System | 公共服务 | 简单 token | 研究驱动、可用性优先、社区贡献门槛 | 视觉极简，不适合品牌产品 |
-| Ant Design | 中后台 | Seed / Map / Alias tokens | 4/8 网格、表单与表格规范、中文场景成熟 | 视觉同质化，定制成本 |
-| shadcn/ui | 可复制组件 | CSS variables + Tailwind | 「拥有代码」的模型、原语可改 | 不是完整设计系统，需自建规范 |
-| Vercel Web Interface Guidelines | 交互细则 | 无 | 焦点、表单、加载、i18n、移动端细节 | 只是清单，不是视觉系统 |
+| 系统                            | 类型               | Token 模型                                      | 值得借鉴                                                | 不适合直接照搬                           |
+| ------------------------------- | ------------------ | ----------------------------------------------- | ------------------------------------------------------- | ---------------------------------------- |
+| Material Design 3               | 完整规范 + 组件    | Reference / System / Component 三层；HCT 动态色 | 三层 token、语义色角色、motion 与 adaptive 布局         | 视觉强绑定 Android，直接用会失去品牌辨识 |
+| Apple HIG                       | 原则与平台约定     | 系统语义色（OS 管理）                           | 层级、留白、克制、 modality 选择                        | 无组件库，不能作为实现依赖               |
+| Microsoft Fluent 2              | 跨平台设计语言     | Global + Alias tokens                           | 同一设计语言覆盖 Web/桌面/移动；别名 token              | 视觉偏 Microsoft，组件体量大             |
+| GitHub Primer                   | 开发者工具设计系统 | Functional tokens（CSS variables）              | 语义 token、40+ 组件、无障碍与内容规范                  | 视觉偏 GitHub，数据密度中等              |
+| IBM Carbon                      | 企业级数据产品     | Core / Component / AI tokens；四主题            | 数据密集布局、表格与图表规范、WCAG/Section 508 检查清单 | 组件体系重，初学成本高                   |
+| Shopify Polaris                 | 电商后台           | 组件内 token                                    | 文档中的「何时用 / 何时不用」、内容规范                 | 绑定 Shopify Admin，CSS 不可覆盖         |
+| Atlassian Design System         | 协作工具           | 语义 token + 多主题                             | 语义命名、token 迁移、light/dark/high-contrast          | 组件与 Atlassian 产品耦合                |
+| Adobe Spectrum                  | 设计数据 + 组件    | Token data + component schemas 独立仓库         | token 与实现解耦；React Aria 的无样式可访问性           | 完整视觉偏 Adobe                         |
+| GOV.UK Design System            | 公共服务           | 简单 token                                      | 研究驱动、可用性优先、社区贡献门槛                      | 视觉极简，不适合品牌产品                 |
+| Ant Design                      | 中后台             | Seed / Map / Alias tokens                       | 4/8 网格、表单与表格规范、中文场景成熟                  | 视觉同质化，定制成本                     |
+| shadcn/ui                       | 可复制组件         | CSS variables + Tailwind                        | 「拥有代码」的模型、原语可改                            | 不是完整设计系统，需自建规范             |
+| Vercel Web Interface Guidelines | 交互细则           | 无                                              | 焦点、表单、加载、i18n、移动端细节                      | 只是清单，不是视觉系统                   |
 
 ## 共识结论
 

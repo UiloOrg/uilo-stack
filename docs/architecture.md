@@ -1,7 +1,7 @@
 # Uilo Stack 架构方案
 
 > 状态：一期落地版
-> 更新：2026-11-04
+> 更新：2026-11-05
 > 依据：豆包对话最终方案 + 后续确认决策（isolated 一期、socket 通信、per-user 安装、NestJS 技术栈、多语言、国家/地区）
 > 一句话：Uilo Stack 是一套「Electron 运行时只装一份 + 子应用独立原生入口」的桌面应用平台。
 
@@ -16,19 +16,19 @@ Uilo 由四部分组成：
 
 一期范围：
 
-| 能力                     | 一期    | 说明                                                      |
-| ------------------------ | ------- | --------------------------------------------------------- |
-| isolated 独立进程启动    | ✅      | 唯一实现的进程模式                                        |
-| shared 共享主进程        | ❌ 暂缓 | schema 保留字段，运行时与 CLI 拒绝                        |
-| 原生引导壳               | ✅      | 检测/安装 Launcher、`--run-app` 唤起                      |
-| 应用市场、安装/卸载/更新 | ✅      | resources 整包覆盖更新，含回滚                            |
-| 全局登录会话             | ✅      | Launcher 登录弹窗，子应用只拿短期 token                   |
-| 错误/遥测上报            | ✅      | `@uilo/tracker`，异步批量入库                             |
-| 多语言 zh-CN / en-US     | ✅      | Launcher、Hub Admin、UI、元数据、接口提示                 |
-| 国家/地区配置            | ✅      | 应用级可见性 + 版本级可下载范围                           |
-| 发布异步校验             | ✅      | Redis + BullMQ                                            |
-| 订阅与支付               | ❌ 远期 | 预留数据表与接口命名                                      |
-| 三级 git submodule       | ⏸ 部分  | 19 个仓库已 init 并建立基线提交，submodule 关联待远程地址 |
+| 能力                     | 一期    | 说明                                                            |
+| ------------------------ | ------- | --------------------------------------------------------------- |
+| isolated 独立进程启动    | ✅      | 唯一实现的进程模式                                              |
+| shared 共享主进程        | ❌ 暂缓 | schema 保留字段，运行时与 CLI 拒绝                              |
+| 原生引导壳               | ✅      | 检测/安装 Launcher、`--run-app` 唤起                            |
+| 应用市场、安装/卸载/更新 | ✅      | resources 整包覆盖更新，含回滚                                  |
+| 全局登录会话             | ✅      | Launcher 登录弹窗，子应用只拿短期 token                         |
+| 错误/遥测上报            | ✅      | `@uilo/tracker`，异步批量入库                                   |
+| 多语言 zh-CN / en-US     | ✅      | Launcher、Hub Admin、UI、元数据、接口提示                       |
+| 国家/地区配置            | ✅      | 应用级可见性 + 版本级可下载范围                                 |
+| 发布异步校验             | ✅      | Redis + BullMQ                                                  |
+| 订阅与支付               | ❌ 远期 | 预留数据表与接口命名                                            |
+| 三级 git submodule       | ✅      | 20 个仓库已推送；根仓 10 个二级、ui/cli 共 9 个三级子模块已关联 |
 
 ## 2. 术语
 
@@ -101,7 +101,7 @@ packages:
 - 叶子二级仓：`runtime/launcher`、`platform/*`、`hub/*`，内部不再嵌套。
 - 聚合二级仓：`ui`、`cli`，只做 re-export、聚合文档、版本流水线；内部 `packages/*` 为三级子仓，独立源码、文档、发布。
 - 三级子仓可单独安装；聚合包与三级包二选一使用。
-- 所有仓库独立 Git，分支 `main`；截至本文档更新，19 个仓库已完成 `git init` 与基线提交，submodule 关联尚未建立。
+- 所有仓库独立 Git，分支 `main`；20 个仓库已完成推送，根仓与 ui/cli 的三级 submodule 已关联。
 
 ## 4. 角色职责
 
@@ -670,7 +670,7 @@ POST /v1/payments/callback                                    -> 远期
 - 登录模式：仅 host-modal，`app-inline` 延后。
 - 兜底语言：`zh-CN`。
 - 安装范围：per-user。
-- 仓库落法：先单仓 workspace，三级目录与 git 已就位，后续转 submodule。
+- 仓库落法：单仓 workspace + 三级 git submodule；根仓与 ui/cli 已配置并推送。
 - Launcher 自身更新：可配置自动下载 / 手动检查，默认 `auto`。
 - Hub 部署：Docker Compose 单机。
 - 代码签名：一期自签，发布前替换正式证书与公证。
@@ -689,7 +689,7 @@ POST /v1/payments/callback                                    -> 远期
 1. 补丁算法选型：复用 RPA2 还是自定义 UAP1 容器格式。
 2. 自签证书的生成与分发方式。
 3. 遥测保留配置的粒度：全局还是应用级。
-4. submodule 关联方式：先用本地路径过渡，还是等远程仓库建好。
+4. 子仓日常升级策略：是否允许 `git submodule update --remote`（当前默认不自动更新）。
 5. 发布前必测清单的逐项命令与证据路径补齐。
 
 ## 25. 规则与测试落地
@@ -757,8 +757,8 @@ scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校�
 
 ### 25.6 代码规范与提交前校验
 
-- 每个子仓必须具备：`eslint.config.mjs`、`stylelint.config.mjs`、`.stylelintignore`、lint-staged、simple-git-hooks。
+- 所有子仓必须具备：`eslint.config.mjs`、`lint-staged.config.mjs`、simple-git-hooks；有样式文件的子仓额外需要 `stylelint.config.mjs`、`.stylelintignore`。
 - 统一配置包：`@uilo/lint-config`（ESLint flat config + Stylelint + lint-staged）。
-- 提交前：`pre-commit` 只对 staged 文件执行 `eslint --fix`、`stylelint --fix`、`prettier --write`。
+- 提交前：`pre-commit` 只对 staged 文件执行 `eslint --fix`、`prettier --write`；有样式文件时执行 `stylelint --fix`。
 - CI：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:rules`、`pnpm format:check`。
 - 体系来源与取舍：`docs/reference/frontend-standards.md`。
