@@ -16,30 +16,30 @@ Uilo 由四部分组成：
 
 一期范围：
 
-| 能力 | 一期 | 说明 |
-|---|---|---|
-| isolated 独立进程启动 | ✅ | 唯一实现的进程模式 |
-| shared 共享主进程 | ❌ 暂缓 | schema 保留字段，运行时与 CLI 拒绝 |
-| 原生引导壳 | ✅ | 检测/安装 Launcher、`--run-app` 唤起 |
-| 应用市场、安装/卸载/更新 | ✅ | resources 整包覆盖更新，含回滚 |
-| 全局登录会话 | ✅ | Launcher 登录弹窗，子应用只拿短期 token |
-| 错误/遥测上报 | ✅ | `@uilo/tracker`，异步批量入库 |
-| 多语言 zh-CN / en-US | ✅ | Launcher、Hub Admin、UI、元数据、接口提示 |
-| 国家/地区配置 | ✅ | 应用级可见性 + 版本级可下载范围 |
-| 发布异步校验 | ✅ | Redis + BullMQ |
-| 订阅与支付 | ❌ 远期 | 预留数据表与接口命名 |
-| 三级 git submodule | ⏸ 部分 | 19 个仓库已 init 并建立基线提交，submodule 关联待远程地址 |
+| 能力                     | 一期    | 说明                                                      |
+| ------------------------ | ------- | --------------------------------------------------------- |
+| isolated 独立进程启动    | ✅      | 唯一实现的进程模式                                        |
+| shared 共享主进程        | ❌ 暂缓 | schema 保留字段，运行时与 CLI 拒绝                        |
+| 原生引导壳               | ✅      | 检测/安装 Launcher、`--run-app` 唤起                      |
+| 应用市场、安装/卸载/更新 | ✅      | resources 整包覆盖更新，含回滚                            |
+| 全局登录会话             | ✅      | Launcher 登录弹窗，子应用只拿短期 token                   |
+| 错误/遥测上报            | ✅      | `@uilo/tracker`，异步批量入库                             |
+| 多语言 zh-CN / en-US     | ✅      | Launcher、Hub Admin、UI、元数据、接口提示                 |
+| 国家/地区配置            | ✅      | 应用级可见性 + 版本级可下载范围                           |
+| 发布异步校验             | ✅      | Redis + BullMQ                                            |
+| 订阅与支付               | ❌ 远期 | 预留数据表与接口命名                                      |
+| 三级 git submodule       | ⏸ 部分  | 19 个仓库已 init 并建立基线提交，submodule 关联待远程地址 |
 
 ## 2. 术语
 
-| 术语 | 含义 |
-|---|---|
+| 术语           | 含义                                                                           |
+| -------------- | ------------------------------------------------------------------------------ |
 | 壳 / Bootstrap | 子应用原生入口程序，内置 `appId`、`requireLauncherVersion`、系统名称与系统图标 |
-| resources | 子应用静态业务资源根目录，含 `app.asar`、`app.asar.unpacked`、素材、原生二进制 |
-| HubMarketMeta | 平台展示元数据，Launcher 市场/列表使用，上传时提交、可后台修改 |
-| AppContext | Launcher 启动子应用时注入的只读上下文 |
-| registry.json | Launcher 本地注册表，仅存 `appPath` 与运行管控字段 |
-| 推荐语言 | 国家配置附带的默认语言建议，不限制用户切换 |
+| resources      | 子应用静态业务资源根目录，含 `app.asar`、`app.asar.unpacked`、素材、原生二进制 |
+| HubMarketMeta  | 平台展示元数据，Launcher 市场/列表使用，上传时提交、可后台修改                 |
+| AppContext     | Launcher 启动子应用时注入的只读上下文                                          |
+| registry.json  | Launcher 本地注册表，仅存 `appPath` 与运行管控字段                             |
+| 推荐语言       | 国家配置附带的默认语言建议，不限制用户切换                                     |
 
 ## 3. 仓库拓扑
 
@@ -168,10 +168,10 @@ MySubApp.app                       # macOS
 
 ### 5.2 安装位置（per-user，完全按独立应用）
 
-| 平台 | 安装目录 | 系统注册 |
-|---|---|---|
+| 平台    | 安装目录                            | 系统注册                                                                                   |
+| ------- | ----------------------------------- | ------------------------------------------------------------------------------------------ |
 | Windows | `%LOCALAPPDATA%\Programs\<AppName>` | `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\<appId>`；开始菜单与桌面快捷方式 |
-| macOS | `~/Applications/<AppName>.app` | Launchpad/访达可见；卸载即删除 app |
+| macOS   | `~/Applications/<AppName>.app`      | Launchpad/访达可见；卸载即删除 app                                                         |
 
 - 安装与更新都在当前用户权限内完成，不需要 UAC。
 - 子应用有独立图标、独立快捷方式、独立卸载项，与普通 Electron 应用一致。
@@ -346,14 +346,14 @@ sequenceDiagram
 
 ### 10.1 覆盖范围与方案
 
-| 端 | 方案 |
-|---|---|
-| Launcher | vue-i18n + 内置 JSON；系统语言检测 + 手动覆盖；持久化设置 |
-| Hub Admin | vue-i18n + 内置 JSON；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言 |
-| @uilo/ui | 组件不硬编码文案；`UiloConfigProvider` 接收 locale、文案字典、theme/brand/token 覆盖；内置 zh-CN/en-US 与 light/dark |
-| Hub 元数据 | `AppTranslation` 按 locale 独立字段，后台按语言 tab 维护 |
-| Hub 接口 | `Accept-Language` 返回本地化 `message`；稳定 `code` 供前端翻译 |
-| 子应用模板 | CLI 模板内置 vue-i18n + `locales/`；默认取 `AppContext.locale`；开发者自行翻译 |
+| 端         | 方案                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- |
+| Launcher   | vue-i18n + 内置 JSON；系统语言检测 + 手动覆盖；持久化设置                                                            |
+| Hub Admin  | vue-i18n + 内置 JSON；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言                           |
+| @uilo/ui   | 组件不硬编码文案；`UiloConfigProvider` 接收 locale、文案字典、theme/brand/token 覆盖；内置 zh-CN/en-US 与 light/dark |
+| Hub 元数据 | `AppTranslation` 按 locale 独立字段，后台按语言 tab 维护                                                             |
+| Hub 接口   | `Accept-Language` 返回本地化 `message`；稳定 `code` 供前端翻译                                                       |
+| 子应用模板 | CLI 模板内置 vue-i18n + `locales/`；默认取 `AppContext.locale`；开发者自行翻译                                       |
 
 ### 10.2 约定
 
@@ -391,10 +391,10 @@ AppTranslation(appId, locale, displayName, description, screenshots, tags)
 
 ### 11.1 两级配置
 
-| 层级 | 字段 | 作用 |
-|---|---|---|
+| 层级   | 字段                                                 | 作用                                             |
+| ------ | ---------------------------------------------------- | ------------------------------------------------ |
 | 应用级 | `AppCountry(appId, countryCode, recommendedLocale?)` | 控制市场可见性；推荐语言仅作首次默认，不限制切换 |
-| 版本级 | `AppReleaseCountry(releaseId, countryCode)` | 控制该版本可下载国家；为空继承应用级 |
+| 版本级 | `AppReleaseCountry(releaseId, countryCode)`          | 控制该版本可下载国家；为空继承应用级             |
 
 - `countryCode` 使用 ISO 3166-1 alpha-2，`*` 表示全球，后台默认全球。
 - 后台保存校验：版本国家集合必须是应用级集合的子集。
@@ -407,13 +407,13 @@ AppTranslation(appId, locale, displayName, description, screenshots, tags)
 
 ### 11.3 行为边界
 
-| 场景 | 行为 |
-|---|---|
-| 市场列表/搜索 | 只返回当前地区可见的应用 |
-| 市场内安装 | 仅允许安装当前地区可用且 release 覆盖当前地区的版本 |
-| 壳唤起 / 直链安装 | 允许安装，界面提示「当前地区不受支持」 |
-| release 明确排除当前地区 | 拒绝安装，返回 `RELEASE_NOT_AVAILABLE_IN_REGION` |
-| 已安装应用 | 不因地区变化而禁用；启动时提示可选 |
+| 场景                     | 行为                                                |
+| ------------------------ | --------------------------------------------------- |
+| 市场列表/搜索            | 只返回当前地区可见的应用                            |
+| 市场内安装               | 仅允许安装当前地区可用且 release 覆盖当前地区的版本 |
+| 壳唤起 / 直链安装        | 允许安装，界面提示「当前地区不受支持」              |
+| release 明确排除当前地区 | 拒绝安装，返回 `RELEASE_NOT_AVAILABLE_IN_REGION`    |
+| 已安装应用               | 不因地区变化而禁用；启动时提示可选                  |
 
 错误码：`APP_NOT_AVAILABLE_IN_REGION`、`RELEASE_NOT_AVAILABLE_IN_REGION`。
 
@@ -469,12 +469,12 @@ spawn 时写入环境变量：
 
 per-user 安装目录可写，更新不需要提权。更新产物分四类：
 
-| 产物 | 内容 | 使用场景 |
-|---|---|---|
-| `resources-full` | 完整 `resources/` 目录 | 首次安装、大版本、回滚 |
-| `asar` | 仅 `resources/app.asar` | 日常迭代默认产物 |
-| `patch` | `fromSha → toSha` 的 asar 增量 | 更小的日常更新 |
-| `launcher-full` | Launcher 安装包 | Launcher 自身升级 |
+| 产物             | 内容                           | 使用场景               |
+| ---------------- | ------------------------------ | ---------------------- |
+| `resources-full` | 完整 `resources/` 目录         | 首次安装、大版本、回滚 |
+| `asar`           | 仅 `resources/app.asar`        | 日常迭代默认产物       |
+| `patch`          | `fromSha → toSha` 的 asar 增量 | 更小的日常更新         |
+| `launcher-full`  | Launcher 安装包                | Launcher 自身升级      |
 
 ### 14.1 检查与下载
 
@@ -579,11 +579,11 @@ hub-server/src/common/
 
 ## 17. 异步任务（Redis + BullMQ）
 
-| 队列 | 触发 | 内容 |
-|---|---|---|
-| `release.validate` | `POST /apps/:appId/releases` | 验签、解压、逐文件 hash、写存储、`AppRelease.status` → `ready`/`failed` |
-| `telemetry.ingest` | `POST /telemetry/errors` / `/events` | 批量聚合后写 Postgres |
-| `maintenance.cleanup` | 定时 | 清理过期上传、失败残留、旧 `resources.prev`、过期遥测 |
+| 队列                  | 触发                                 | 内容                                                                    |
+| --------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| `release.validate`    | `POST /apps/:appId/releases`         | 验签、解压、逐文件 hash、写存储、`AppRelease.status` → `ready`/`failed` |
+| `telemetry.ingest`    | `POST /telemetry/errors` / `/events` | 批量聚合后写 Postgres                                                   |
+| `maintenance.cleanup` | 定时                                 | 清理过期上传、失败残留、旧 `resources.prev`、过期遥测                   |
 
 - 发布接口先返回 `202 + taskId`，后台任务 `jobId = release:<appId>:<version>` 保证幂等。
 - 任务失败重试 3 次并保留失败记录；后台可查看任务状态并重试。
@@ -636,22 +636,23 @@ POST /v1/payments/callback                                    -> 远期
 
 ## 21. 技术栈
 
-| 层 | 选型 |
-|---|---|
-| 包管理 | pnpm + Turborepo + Changesets |
-| 语言 | TypeScript 5.x，Node 22 LTS |
-| 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界） |
-| Launcher | Electron 33+、electron-vite、Vue3、Pinia、vue-i18n |
-| Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ |
-| Hub Admin | Vue3 + Vite + Pinia + Vue Router + vue-i18n + `@uilo/ui` |
-| UI | Vue3 + Vite + VitePress + Histoire |
-| CLI | TypeScript + tsup + commander |
-| 原生壳 | Rust（clap、serde、reqwest、windows-rs、objc2） |
-| 单元/集成 | Vitest（前端与包）、Jest + ts-jest + Supertest（hub-server）、Testcontainers（Postgres/Redis） |
-| E2E | Playwright（`_electron.launch` / `connectOverCDP`） |
-| 原生壳测试 | cargo test + assert_cmd |
-| 签名 | Ed25519（minisign 兼容） |
-| 部署 | Docker Compose 单机（Hub + PostgreSQL + Redis + Admin + Nginx） |
+| 层         | 选型                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| 包管理     | pnpm + Turborepo + Changesets                                                                                |
+| 语言       | TypeScript 5.x，Node 22 LTS                                                                                  |
+| 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界）                                                                 |
+| Launcher   | Electron 33+、electron-vite、Vue3、Pinia、vue-i18n                                                           |
+| Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ                                                 |
+| Hub Admin  | Vue3 + Vite + Pinia + Vue Router + vue-i18n + `@uilo/ui`                                                     |
+| UI         | Vue3 + Vite + VitePress + Histoire                                                                           |
+| CLI        | TypeScript + tsup + commander                                                                                |
+| 原生壳     | Rust（clap、serde、reqwest、windows-rs、objc2）                                                              |
+| 单元/集成  | Vitest（前端与包）、Jest + ts-jest + Supertest（hub-server）、Testcontainers（Postgres/Redis）               |
+| E2E        | Playwright（`_electron.launch` / `connectOverCDP`）                                                          |
+| 原生壳测试 | cargo test + assert_cmd                                                                                      |
+| 签名       | Ed25519（minisign 兼容）                                                                                     |
+| 部署       | Docker Compose 单机（Hub + PostgreSQL + Redis + Admin + Nginx）                                              |
+| 代码质量   | ESLint 9（typescript-eslint strict + eslint-plugin-vue）、Prettier、Stylelint、lint-staged、simple-git-hooks |
 
 ## 22. 一期里程碑
 
@@ -705,6 +706,9 @@ docs/agents/
 ├── 测试框架.md
 ├── 前端样式规范.md
 ├── 组件规范.md
+├── 页面拆分规范.md
+├── 代码规范.md
+├── 函数拆分规范.md
 ├── 发布前必测.md
 ├── 安全与签名.md
 ├── 规则体系.md
@@ -721,15 +725,15 @@ scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校�
 
 ### 25.2 测试分层
 
-| 层 | 工具 | 位置 | 说明 |
-|---|---|---|---|
-| 单元 | Vitest（前端与包） | 各包 `src/**/*.test.ts` | 纯函数、组件、SDK |
-| 后端单元/集成 | Jest + ts-jest + Supertest | `hub/server/src/**/*.spec.ts` | Nest 装饰器元数据无坑 |
-| 依赖集成 | Testcontainers | `hub/server/test/integration` | 真实 Postgres / Redis |
-| Electron E2E | Playwright | `tests/e2e` | dev 用 `_electron.launch`，安装包用 `connectOverCDP` |
-| 视觉 | Playwright screenshot | `tests/e2e/visual` | 关键页面固定视口 |
-| 原生壳 | cargo test + assert_cmd | `packages/cli/packages/build`（壳模板，待建） | 检测、安装、唤起 |
-| API 契约 | OpenAPI + Schemathesis（可选） | `hub/server` | 向后兼容属性测试 |
+| 层            | 工具                           | 位置                                          | 说明                                                 |
+| ------------- | ------------------------------ | --------------------------------------------- | ---------------------------------------------------- |
+| 单元          | Vitest（前端与包）             | 各包 `src/**/*.test.ts`                       | 纯函数、组件、SDK                                    |
+| 后端单元/集成 | Jest + ts-jest + Supertest     | `hub/server/src/**/*.spec.ts`                 | Nest 装饰器元数据无坑                                |
+| 依赖集成      | Testcontainers                 | `hub/server/test/integration`                 | 真实 Postgres / Redis                                |
+| Electron E2E  | Playwright                     | `tests/e2e`                                   | dev 用 `_electron.launch`，安装包用 `connectOverCDP` |
+| 视觉          | Playwright screenshot          | `tests/e2e/visual`                            | 关键页面固定视口                                     |
+| 原生壳        | cargo test + assert_cmd        | `packages/cli/packages/build`（壳模板，待建） | 检测、安装、唤起                                     |
+| API 契约      | OpenAPI + Schemathesis（可选） | `hub/server`                                  | 向后兼容属性测试                                     |
 
 ### 25.3 测试数据
 
@@ -750,3 +754,11 @@ scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校�
 - 外部参考：`docs/reference/design-systems.md`（Material 3、Apple HIG、Fluent 2、Primer、Carbon、Polaris、Spectrum、Ant Design、WAI-ARIA APG、DTCG）。
 - 主题：light/dark/system + brand + 局部 token 覆盖；`UiloConfigProvider` 统一入口；切换不闪烁、不位移。
 - 保障：只用 token、复用 `@uilo/ui`、三态齐全、深色与窄屏验证、UI 改动必须截图。
+
+### 25.6 代码规范与提交前校验
+
+- 每个子仓必须具备：`eslint.config.mjs`、`stylelint.config.mjs`、`.stylelintignore`、lint-staged、simple-git-hooks。
+- 统一配置包：`@uilo/lint-config`（ESLint flat config + Stylelint + lint-staged）。
+- 提交前：`pre-commit` 只对 staged 文件执行 `eslint --fix`、`stylelint --fix`、`prettier --write`。
+- CI：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:rules`、`pnpm format:check`。
+- 体系来源与取舍：`docs/reference/frontend-standards.md`。

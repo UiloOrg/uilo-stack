@@ -13,6 +13,10 @@
       "dependsOn": ["^build"]
     },
     "lint": {},
+    "lint:fix": {},
+    "lint:style": {},
+    "lint:style:fix": {},
+    "format": {},
     "test": {
       "dependsOn": ["build"]
     }

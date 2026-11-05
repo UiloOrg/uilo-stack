@@ -19,7 +19,14 @@
     "test:release:gate": "node scripts/release-gate.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "turbo run build && changeset publish"
+    "release": "turbo run build && changeset publish",
+    "lint:root": "eslint scripts tests",
+    "lint:fix": "turbo run lint:fix",
+    "lint:style": "turbo run lint:style",
+    "lint:style:fix": "turbo run lint:style:fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "simple-git-hooks"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.10",
@@ -31,6 +38,15 @@
     "ts-jest": "^29.2.5",
     "turbo": "^2.3.3",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "@uilo/lint-config": "workspace:*",
+    "eslint": "^9.17.0",
+    "lint-staged": "^15.2.11",
+    "prettier": "^3.4.2",
+    "simple-git-hooks": "^2.11.1",
+    "stylelint": "^16.12.0"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm exec lint-staged"
   }
 }

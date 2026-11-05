@@ -25,17 +25,18 @@
 
 ## 三、改动面 → 先读 → 必须跑
 
-| 改动面 | 先读（必读） | 完成后必须跑 |
-|---|---|---|
-| `packages/runtime/launcher/**` | `docs/agents/架构与仓库.md`、`docs/agents/发布与更新.md` | `pnpm --filter @uilo/launcher typecheck`、`pnpm test:e2e`（相关场景） |
-| `packages/hub/server/**` | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md` | `pnpm --filter @uilo/hub-server test`、`typecheck` |
-| 发布/更新/补丁 | `docs/agents/发布与更新.md` | `pnpm test:release:gate`、`pnpm test:rules` |
-| `packages/platform/**` | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md` | `pnpm --filter @uilo/sdk test`、`typecheck` |
-| `packages/ui/**`、`hub/admin/**`、launcher 渲染端 | `docs/agents/前端样式规范.md`、`docs/agents/组件规范.md`、`docs/agents/测试环境与纪律.md` | `pnpm --filter @uilo/ui build`、`pnpm --filter @uilo/ui test`、关键页面截图 |
-| 测试/脚本 | `docs/agents/测试环境与纪律.md`、`docs/agents/测试框架.md` | 目标套件连续运行两次 |
-| 覆盖率 | `docs/agents/覆盖率.md` | `pnpm test:coverage` |
-| GitHub 仓库/MCP | `docs/agents/github-仓库与MCP.md` | GitHub API 仓库列表、Kilo `/mcps` |
-| 规则/文档 | `docs/agents/规则体系.md` | `pnpm test:rules` |
+| 改动面                                            | 先读（必读）                                                                                                             | 完成后必须跑                                                                |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `packages/runtime/launcher/**`                    | `docs/agents/架构与仓库.md`、`docs/agents/发布与更新.md`                                                                 | `pnpm --filter @uilo/launcher typecheck`、`pnpm test:e2e`（相关场景）       |
+| `packages/hub/server/**`                          | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/hub-server test`、`typecheck`                          |
+| 发布/更新/补丁                                    | `docs/agents/发布与更新.md`                                                                                              | `pnpm test:release:gate`、`pnpm test:rules`                                 |
+| `packages/platform/**`                            | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/sdk test`、`typecheck`                                 |
+| `packages/ui/**`、`hub/admin/**`、launcher 渲染端 | `docs/agents/前端样式规范.md`、`docs/agents/组件规范.md`、`docs/agents/页面拆分规范.md`、`docs/agents/测试环境与纪律.md` | `pnpm --filter @uilo/ui build`、`pnpm --filter @uilo/ui test`、关键页面截图 |
+| 测试/脚本                                         | `docs/agents/测试环境与纪律.md`、`docs/agents/测试框架.md`                                                               | 目标套件连续运行两次                                                        |
+| 代码风格/Lint                                     | `docs/agents/代码规范.md`、`docs/agents/函数拆分规范.md`                                                                 | `pnpm lint`、`pnpm typecheck`、`pnpm format:check`                          |
+| 覆盖率                                            | `docs/agents/覆盖率.md`                                                                                                  | `pnpm test:coverage`                                                        |
+| GitHub 仓库/MCP                                   | `docs/agents/github-仓库与MCP.md`                                                                                        | GitHub API 仓库列表、Kilo `/mcps`                                           |
+| 规则/文档                                         | `docs/agents/规则体系.md`                                                                                                | `pnpm test:rules`                                                           |
 
 ## 四、红线（违反即未完成）
 
@@ -52,7 +53,7 @@
 
 ## 五、提交前门禁
 
-1. `pnpm typecheck` 通过。
+1. `pnpm lint` 与 `pnpm typecheck` 通过。
 2. 改动包对应测试通过；发布/更新改动跑 `pnpm test:release:gate`。
 3. 规则/文档改动跑 `pnpm test:rules`。
 4. UI 改动附关键元素截图（入口 → 过程 → 结果）。
