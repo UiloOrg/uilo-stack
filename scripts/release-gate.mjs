@@ -15,4 +15,6 @@ for (const [name, goal] of items) {
   console.log(`  [待接入] ${name}：${goal}`);
 }
 console.log('\n结果：框架就绪；0 项已接入，8 项待接入。');
-console.log('接入后请把对应场景从 docs/agents/发布前必测.md 的占位命令替换为真实命令。');
+console.log(
+  '接入后请把对应场景从 docs/uilo-rules/testing/发布前必测.md 的占位命令替换为真实命令。',
+);

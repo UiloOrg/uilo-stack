@@ -42,3 +42,7 @@
 	path = packages/platform/test-utils
 	url = git@github.com:UiloOrg/test-utils.git
 	branch = main
+[submodule "docs/uilo-rules"]
+	path = docs/uilo-rules
+	url = git@github.com:UiloOrg/agent-rules.git
+	branch = main

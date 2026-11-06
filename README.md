@@ -58,5 +58,5 @@ git submodule update --init --recursive
 
 - [架构方案](docs/architecture.md)
 - [规则入口](AGENTS.md)
-- [专题索引](docs/agents/README.md)
-- [Hub API 客户端方案](docs/agents/hub-api.md)
+- [专题索引](docs/uilo-rules/docs/agents/README.md)
+- [Hub API 客户端方案](docs/uilo-rules/api/hub-api.md)

@@ -632,7 +632,7 @@ hub-server/src/common/
 - 平台图标由 Hub/CDN 托管，不打入壳与 resources。
 - 地区判定只依赖系统区域与用户选择，不采集 IP。
 - 一期 OS 代码签名采用自签（Windows 自签证书、macOS ad-hoc/自签），用户需手动信任；正式发布前替换为正式证书与公证。包内容签名（Ed25519）一期就启用，与 OS 代码签名是两套机制。
-- 详细清单见 `docs/agents/安全基线.md`、`docs/agents/身份与权限.md`。
+- 详细清单见 `docs/uilo-rules/security/安全基线.md`、`docs/uilo-rules/identity/身份与权限.md`。
 
 ## 19. Hub API 草案
 
@@ -814,7 +814,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 - `pnpm rules:link:check` 校验软链指向；迁移期 `docs/uilo-rules` 不存在时自动跳过。
 - 提交仍以 submodule 结构为准；完整项目下不提交子仓的软链变更。
 
-> 迁移期：现有 `docs/agents/*.md` 本地副本、`SUBSET.json`、`docs/agents/AGENTS.md` 由上述 submodule 结构替换；替换完成前不新增生成副本。
+> 迁移已完成：根仓不再保留 `docs/agents/*.md` 副本，规则实体在 `docs/uilo-rules` 父仓与 8 个主题子仓；各子仓规则目录由 submodule 或软链提供。
 
 - 每个专题统一文件头：适用 / 必读级别 / 关键结论 / 验证 / 最后更新。
 - `npm run test:rules` 执行校验；未登记或死链视为失败。
@@ -840,12 +840,12 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 ### 25.4 发布前必测
 
-`docs/agents/发布前必测.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `pnpm test:release:gate`。
+`docs/uilo-rules/testing/发布前必测.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `pnpm test:release:gate`。
 
 ### 25.5 前端样式与组件
 
-- 样式规范：`docs/agents/前端样式规范.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
-- 组件规范：`docs/agents/组件规范.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
+- 样式规范：`docs/uilo-rules/frontend/前端样式规范.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
+- 组件规范：`docs/uilo-rules/frontend/组件规范.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
 - tokens：`packages/ui/packages/core/src/styles/tokens.css`（primitive / semantic / dark 映射）。
 - skill：`.kilo/skills/uilo-ui-style/SKILL.md`，agent 写样式前自动加载。
 - 外部参考：`docs/reference/design-systems.md`（Material 3、Apple HIG、Fluent 2、Primer、Carbon、Polaris、Spectrum、Ant Design、WAI-ARIA APG、DTCG）。

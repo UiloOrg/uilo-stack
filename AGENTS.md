@@ -1,8 +1,8 @@
 # Uilo Stack — 项目规则
 
 > 通用规范以全局 `~/.config/kilo/AGENTS.md` 为准；本文只保留项目特有规则、差异与索引。
-> 修改 `runtime/launcher`、`hub/server`、发布/更新逻辑前，必须先读对应的 `docs/agents/` 专题。
-> 本文件目标 ≤16 KB；超出时把细节下沉到 `docs/agents/`，只留一句结论 + 路径。
+> 修改 `runtime/launcher`、`hub/server`、发布/更新逻辑前，必须先读对应的 `docs/uilo-rules/` 专题。
+> 本文件目标 ≤16 KB；超出时把细节下沉到 `docs/uilo-rules/`，只留一句结论 + 路径。
 
 ## 一、与全局的差异清单
 
@@ -13,7 +13,7 @@
 5. **安装**：per-user，Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`。
 6. **仓库**：三级子仓；父仓只做索引，子仓各自规则以子仓为准。
 7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
-8. **环境变量与凭据**：环境文件就近放在所属服务（后端 `packages/hub/server/`），命名 `.env`（生产）/`.env.dev`/`.env.test`；不带 `.local` 的提交且只放非敏感默认值。敏感值优先存 macOS Keychain（`uilo-*`，经启动包装脚本注入），`.env*.local` 只在非 macOS/CI 兜底；线上不用 Keychain，由编排层或密钥管理服务注入。启动脚本用 `--env-file-if-exists` 依次加载环境默认值与 `.local` 覆盖，根目录只放 E2E 测试变量；细则见 `docs/agents/凭据与密钥.md`。
+8. **环境变量与凭据**：环境文件就近放在所属服务（后端 `packages/hub/server/`），命名 `.env`（生产）/`.env.dev`/`.env.test`；不带 `.local` 的提交且只放非敏感默认值。敏感值优先存 macOS Keychain（`uilo-*`，经启动包装脚本注入），`.env*.local` 只在非 macOS/CI 兜底；线上不用 Keychain，由编排层或密钥管理服务注入。启动脚本用 `--env-file-if-exists` 依次加载环境默认值与 `.local` 覆盖，根目录只放 E2E 测试变量；细则见 `docs/uilo-rules/security/凭据与密钥.md`。
 
 ## 二、架构原则（强制）
 
@@ -27,32 +27,32 @@
 
 ## 三、改动面 → 先读 → 必须跑
 
-| 改动面                                            | 先读（必读）                                                                                                             | 完成后必须跑                                                                             |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| `packages/runtime/launcher/**`                    | `docs/agents/架构与仓库.md`、`docs/agents/发布与更新.md`                                                                 | `pnpm --filter @uilo/launcher typecheck`、`pnpm test:e2e`（相关场景）                    |
-| `packages/hub/server/**`                          | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/hub-server test`、`typecheck`                                       |
-| Hub API / OpenAPI 客户端                          | `docs/agents/hub-api.md`                                                                                                 | 生成器测试、openapi 快照一致、关键调用验证                                               |
-| 发布/更新/补丁                                    | `docs/agents/发布与更新.md`                                                                                              | `pnpm test:release:gate`、`pnpm test:rules`                                              |
-| 权限/账号/审核/协议/投诉                          | `docs/agents/身份与权限.md`、`docs/agents/应用与账号生命周期.md`                                                         | 权限矩阵、越权 403、状态机测试、投诉 SLA                                                 |
-| 安全/密钥/子应用能力                              | `docs/agents/安全基线.md`、`docs/agents/凭据与密钥.md`                                                                   | Electron 检查、限流/越权、私钥扫描、Keychain 读取验证                                    |
-| 遥测/隐私/保留/删除                               | `docs/agents/数据与隐私.md`                                                                                              | 同意/删除/脱敏测试                                                                       |
-| 部署/CI/监控/备份                                 | `docs/agents/运维与发布.md`                                                                                              | 本地 compose、备份恢复演练、告警验证                                                     |
-| 版本/兼容/弃用                                    | `docs/agents/版本与兼容.md`                                                                                              | 契约测试、旧客户端回归                                                                   |
-| 桌面壳/单实例/深链/托盘                           | `docs/agents/桌面壳.md`                                                                                                  | 单实例/深链/通知 E2E                                                                     |
-| 国际化/翻译                                       | `docs/agents/国际化.md`                                                                                                  | key 一致性、缺失回退                                                                     |
-| `packages/platform/**`                            | `docs/agents/架构与仓库.md`、`docs/agents/安全与签名.md`                                                                 | `pnpm --filter @uilo/sdk test`、`typecheck`                                              |
-| `packages/ui/**`、`hub/admin/**`、launcher 渲染端 | `docs/agents/前端样式规范.md`、`docs/agents/组件规范.md`、`docs/agents/页面拆分规范.md`、`docs/agents/测试环境与纪律.md` | `pnpm --filter @uilo/ui build`、`pnpm --filter @uilo/ui test`、关键页面截图              |
-| 测试/脚本                                         | `docs/agents/测试环境与纪律.md`、`docs/agents/测试框架.md`                                                               | `pnpm ci:local`、目标套件连续运行两次、`@uilo/test-utils` 测试、E2E 截图与 HTML 报告校验 |
-| 代码风格/Lint                                     | `docs/agents/代码规范.md`、`docs/agents/函数拆分规范.md`                                                                 | `pnpm lint`、`pnpm typecheck`、`pnpm format:check`                                       |
-| 覆盖率                                            | `docs/agents/覆盖率.md`                                                                                                  | `pnpm test:coverage`                                                                     |
-| GitHub 仓库/MCP                                   | `docs/agents/github-仓库与MCP.md`                                                                                        | GitHub API 仓库列表、Kilo `/mcps`                                                        |
-| 规则/文档                                         | `docs/agents/规则体系.md`                                                                                                | `pnpm test:rules`                                                                        |
+| 改动面                                            | 先读（必读）                                                                                                                                                                | 完成后必须跑                                                                             |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `packages/runtime/launcher/**`                    | `docs/uilo-rules/core/架构与仓库.md`、`docs/uilo-rules/release/发布与更新.md`                                                                                               | `pnpm --filter @uilo/launcher typecheck`、`pnpm test:e2e`（相关场景）                    |
+| `packages/hub/server/**`                          | `docs/uilo-rules/core/架构与仓库.md`、`docs/uilo-rules/security/安全与签名.md`                                                                                              | `pnpm --filter @uilo/hub-server test`、`typecheck`                                       |
+| Hub API / OpenAPI 客户端                          | `docs/uilo-rules/api/hub-api.md`                                                                                                                                            | 生成器测试、openapi 快照一致、关键调用验证                                               |
+| 发布/更新/补丁                                    | `docs/uilo-rules/release/发布与更新.md`                                                                                                                                     | `pnpm test:release:gate`、`pnpm test:rules`                                              |
+| 权限/账号/审核/协议/投诉                          | `docs/uilo-rules/identity/身份与权限.md`、`docs/uilo-rules/identity/应用与账号生命周期.md`                                                                                  | 权限矩阵、越权 403、状态机测试、投诉 SLA                                                 |
+| 安全/密钥/子应用能力                              | `docs/uilo-rules/security/安全基线.md`、`docs/uilo-rules/security/凭据与密钥.md`                                                                                            | Electron 检查、限流/越权、私钥扫描、Keychain 读取验证                                    |
+| 遥测/隐私/保留/删除                               | `docs/uilo-rules/security/数据与隐私.md`                                                                                                                                    | 同意/删除/脱敏测试                                                                       |
+| 部署/CI/监控/备份                                 | `docs/uilo-rules/release/运维与发布.md`                                                                                                                                     | 本地 compose、备份恢复演练、告警验证                                                     |
+| 版本/兼容/弃用                                    | `docs/uilo-rules/core/版本与兼容.md`                                                                                                                                        | 契约测试、旧客户端回归                                                                   |
+| 桌面壳/单实例/深链/托盘                           | `docs/uilo-rules/desktop/桌面壳.md`                                                                                                                                         | 单实例/深链/通知 E2E                                                                     |
+| 国际化/翻译                                       | `docs/uilo-rules/frontend/国际化.md`                                                                                                                                        | key 一致性、缺失回退                                                                     |
+| `packages/platform/**`                            | `docs/uilo-rules/core/架构与仓库.md`、`docs/uilo-rules/security/安全与签名.md`                                                                                              | `pnpm --filter @uilo/sdk test`、`typecheck`                                              |
+| `packages/ui/**`、`hub/admin/**`、launcher 渲染端 | `docs/uilo-rules/frontend/前端样式规范.md`、`docs/uilo-rules/frontend/组件规范.md`、`docs/uilo-rules/frontend/页面拆分规范.md`、`docs/uilo-rules/testing/测试环境与纪律.md` | `pnpm --filter @uilo/ui build`、`pnpm --filter @uilo/ui test`、关键页面截图              |
+| 测试/脚本                                         | `docs/uilo-rules/testing/测试环境与纪律.md`、`docs/uilo-rules/testing/测试框架.md`                                                                                          | `pnpm ci:local`、目标套件连续运行两次、`@uilo/test-utils` 测试、E2E 截图与 HTML 报告校验 |
+| 代码风格/Lint                                     | `docs/uilo-rules/core/代码规范.md`、`docs/uilo-rules/core/函数拆分规范.md`                                                                                                  | `pnpm lint`、`pnpm typecheck`、`pnpm format:check`                                       |
+| 覆盖率                                            | `docs/uilo-rules/testing/覆盖率.md`                                                                                                                                         | `pnpm test:coverage`                                                                     |
+| GitHub 仓库/MCP                                   | `docs/uilo-rules/core/github-仓库与MCP.md`                                                                                                                                  | GitHub API 仓库列表、Kilo `/mcps`                                                        |
+| 规则/文档                                         | `docs/uilo-rules/core/规则体系.md`                                                                                                                                          | `pnpm test:rules`                                                                        |
 
 ## 四、红线（违反即未完成）
 
 - 测试/实例隔离：临时 `DATA_DIR`、独立 `userData`、独立 CDP/端口；不动用户数据与正式客户端。
 - 测试数据不明文入库：凭据与真实信息只放 Keychain、`.env*.local` 或环境变量。
-- 每个子仓必须可完整运行并通过规范测试；骨架期至少有可运行入口与冒烟测试（见 `docs/agents/测试框架.md`）。
+- 每个子仓必须可完整运行并通过规范测试；骨架期至少有可运行入口与冒烟测试（见 `docs/uilo-rules/testing/测试框架.md`）。
 - 运行时不启动第二份 Electron：子应用不得自带或另装 Electron。
 - `refreshToken` 不得下发子应用、不得写日志、不得返回渲染端。
 - 一期不得启用 shared：`supportedModes` 可保留，运行时与 CLI 必须拒绝。
@@ -75,23 +75,23 @@
 - 测试基础设施只维护在 `@uilo/test-utils`；子仓不得复制隔离、等待/重试、截图高亮与报告逻辑。
 - 测试文件一律放项目 `tests/` 目录并镜像被测路径，禁止在 `src/` 内放 `*.test.*` / `*.spec.*`。
 - 第三方应用受配额限制（应用/版本/存储/下载/遥测保留），超限必须阻止发布。
-- 规则/专题未在 `docs/agents/README.md` 登记视为缺失。
+- 规则/专题未在 `docs/uilo-rules/docs/agents/README.md` 登记视为缺失。
 
 ## 五、提交前门禁
 
 1. 首选 `pnpm ci:local`（串行 format:check → lint → lint:root → typecheck → test → test:deploy → test:rules）；至少 `pnpm lint` 与 `pnpm typecheck` 通过。
 2. 改动包对应测试通过；发布/更新改动跑 `pnpm test:release:gate`。
 3. 规则/文档改动跑 `pnpm test:rules`。
-4. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/测试环境与纪律.md`。
+4. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/uilo-rules/testing/测试环境与纪律.md`。
 5. 临时脚本删除；测试现场按通过/失败分别处理。
 6. 未收到明确提交指令，不执行 `git commit` / `git push`。
 7. 提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；不重写已推送历史。
 
 ## 六、规则维护
 
-- 新规则先判断归属：通用规则写全局，项目规则写本文件或 `docs/agents/`。
+- 新规则先判断归属：通用规则写全局，项目规则写本文件或 `docs/uilo-rules/`。
 - 每个专题必须有文件头：适用 / 必读级别 / 关键结论 / 验证 / 最后更新。
-- 新增专题必须在 `docs/agents/README.md` 登记类型（必读 / 参考 / 转发）。
-- 方案与决策沉淀：讨论中形成的架构、接口、发布、测试方案与取舍，当轮或下一步写入 `docs/architecture.md` 或 `docs/agents/`；对话中的表格/结论不得作为唯一来源，结束前声明写入位置。
+- 新增专题必须在 `docs/uilo-rules/docs/agents/README.md` 登记类型（必读 / 参考 / 转发）。
+- 方案与决策沉淀：讨论中形成的架构、接口、发布、测试方案与取舍，当轮或下一步写入 `docs/architecture.md` 或 `docs/uilo-rules/`；对话中的表格/结论不得作为唯一来源，结束前声明写入位置。
 - 子仓规则通过 `docs/uilo-rules` submodule 获取；各仓 `AGENTS.md` 只写定位/命令/矩阵/专属红线，不复制全文。
 - 本文件超过 16 KB 时下沉细节，不保留长期双源。

@@ -1,6 +1,6 @@
 # Uilo Stack 一期执行计划
 
-> 依据：`docs/architecture.md`（§4–§22 里程碑与已定稿项）与 `docs/agents/*` 各专题
+> 依据：`docs/architecture.md`（§4–§22 里程碑与已定稿项）与 `docs/uilo-rules/*` 各专题
 > 更新：2026-11-05
 > 用法：按阶段推进，状态用 `[ ] 待开始 / [x] 完成`；每阶段结束时必须实际执行验收命令并留证；架构文档只定方向，计划不重复设计。
 
@@ -36,7 +36,7 @@ graph LR
 | M9   | 组件库与文档站                                                                               | §22.6                 |
 | M10  | 发布门禁接入与首次真包发布                                                                   | §22、`发布前必测.md`  |
 
-贯穿纪律（每阶段都要遵守）：改动面 → 先读 → 必须跑矩阵见根 `AGENTS.md`；测试/实例隔离见 `测试环境与纪律.md`；UI 改动必须产出入参对比与关键元素截图；双语言 key 一致性校验随 M1 建立，此后每次文案改动都跑；每个子仓保持可完整运行并通过规范测试（要求见 `docs/agents/测试框架.md` 的"子仓完整运行与测试要求"）。
+贯穿纪律（每阶段都要遵守）：改动面 → 先读 → 必须跑矩阵见根 `AGENTS.md`；测试/实例隔离见 `docs/uilo-rules/testing/测试环境与纪律.md`；UI 改动必须产出入参对比与关键元素截图；双语言 key 一致性校验随 M1 建立，此后每次文案改动都跑；每个子仓保持可完整运行并通过规范测试（要求见 `docs/uilo-rules/testing/测试框架.md` 的"子仓完整运行与测试要求"）。
 
 ---
 
@@ -64,7 +64,7 @@ graph LR
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
 - [ ] 消除测试双轨：根 `test:unit` 已删除，统一 `pnpm test`；已有测试的包统一 `tests/**` 并配置自身 Vitest/Jest；剩余 `cli-*` 等无测试包补冒烟测试（禁止 `--passWithNoTests` 掩盖）。
 - [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
-- [ ] 规则仓化：`UiloOrg/agent-rules` 父仓 + 8 个主题子仓（core/testing/frontend/security/identity/release/desktop/api），默认 private；根仓 `docs/uilo-rules` 递归挂父仓，子仓按矩阵挂主题子仓到 `docs/agents/<主题>/`；移除生成副本与 `SUBSET.json`；批量 bump 指针脚本 + `test:rules` 校验 submodule 初始化与指路有效。
+- [x] 规则仓化：`UiloOrg/agent-rules` 父仓 + 8 个主题子仓（core/testing/frontend/security/identity/release/desktop/api），默认 private；根仓 `docs/uilo-rules` 递归挂父仓，子仓按矩阵挂主题子仓到 `docs/agents/<主题>/`；移除生成副本与 `SUBSET.json`；批量 bump 指针脚本 + `test:rules` 校验 submodule 初始化与指路有效。
 - [x] 双模式规则加载：`scripts/rules-link.mjs`（`pnpm rules:link` / `rules:unlink` / `rules:link:check`）；完整项目用相对软链指向 `docs/uilo-rules`，独立子仓用 submodule；软链不提交、不带绝对路径、有未提交改动时拒绝替换。
 - [ ] 内部包分发：一期 Verdaccio + `@uilo/*` 发布；子仓依赖改 semver、提交自身 lockfile 与 CI；先跑 test-utils/bridge/hub-server 独立安装样板。
 - [x] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库（20 个子仓已加）。
@@ -109,7 +109,7 @@ graph LR
 - [ ] 遥测 API：`POST /v1/telemetry/errors|events|performance` → `202` → 异步批量入库（§17）。
 - [ ] 存储抽象：本地磁盘（一期默认）+ S3 兼容接口（§4.2）。
 - [ ] Testcontainers 集成测试：权限矩阵/越权 403、审核状态机、协议未签 403、配额超限、market 可见性、签名 URL、auth、遥测同意/删除。
-- [ ] `docs/agents/hub-api.md` 的 `/docs`、`/openapi.json` 真实部署验证（Swagger UI、Zod DTO 全量映射）。
+- [ ] `docs/uilo-rules/api/hub-api.md` 的 `/docs`、`/openapi.json` 真实部署验证（Swagger UI、Zod DTO 全量映射）。
 - 验收：`pnpm --filter @uilo/hub-server test` 全绿；Testcontainers 覆盖以上场景；OpenAPI 快照一致。
 - 先读：`架构与仓库.md`、`身份与权限.md`、`应用与账号生命周期.md`、`安全基线.md`、`数据与隐私.md`、`测试框架.md`。
 
@@ -137,7 +137,7 @@ graph LR
 - [ ] lookup 测试覆盖 URL/query/token/错误/超时/204。
 - [ ] `AGENTS.md` 矩阵中"Hub API / OpenAPI 客户端"行的验收命令转为强制。
 - 验收：生成测试绿；`pnpm generate:api` 后无 diff；Launcher/Admin 接入调用样例至少 1 处真机调用成功。
-- 先读：`docs/agents/hub-api.md`（本阶段直接按方案实施）、`代码规范.md`。
+- 先读：`docs/uilo-rules/api/hub-api.md`（本阶段直接按方案实施）、`代码规范.md`。
 
 ## M5 Hub Admin 最小闭环
 
@@ -165,13 +165,13 @@ graph LR
 - [ ] i18n + 地区判定与用户覆盖（§10.5、§11.2）。
 - [ ] Playwright E2E：isolated-start、market-visibility、install-uninstall 三个场景（`tests/e2e`）。
 - 验收：`pnpm test:e2e` 上述三场景通过；真机安装包一条龙（出包 → 安装 → 唤起 → 更新检查占位）。
-- 先读：`架构与仓库.md`、`前端样式规范.md`、`页面拆分规范.md`、`测试环境与纪律.md`。
+- 先读：`架构与仓库.md`、`前端样式规范.md`、`页面拆分规范.md`、`docs/uilo-rules/testing/测试环境与纪律.md`。
 
 ## M7 更新链路与可靠性
 
 目标：是真"用起来不坏"：升级、回滚、断点续传、自愈全靠自动化。
 
-- [ ] 补丁算法已定稿（§26 主流对齐）：主选 RPAT2（文件级 + 文件内 CDC），blockmap 用于 `launcher-full`/兜底；实现前补决策记录到 `docs/agents/发布与更新.md`。
+- [ ] 补丁算法已定稿（§26 主流对齐）：主选 RPAT2（文件级 + 文件内 CDC），blockmap 用于 `launcher-full`/兜底；实现前补决策记录到 `docs/uilo-rules/release/发布与更新.md`。
 - [ ] `update.check` 返回结构、`asarSha` 上报、RPAT2/asar 回落策略与旧 asar 保留（§14.1–14.2）。
 - [ ] release/manifest 签名对齐 electron-builder v27 形态：`signatures[]` + `keyId` + 信任列表 + trusted-comment release 绑定（`安全与签名.md`）。
 - [ ] 合成 → staging 校验 → 原子落位 → `resources.prev` 回滚（§14.3）。
@@ -181,7 +181,7 @@ graph LR
 - [ ] Launcher 自身更新：优先评估 electron-builder + electron-updater（v27 signed manifest + generic provider）能否直接承载 launcher-full；自研仅当冲突时实施（§14.7）。
 - [ ] `发布前必测.md` 场景逐项接入 `test:release:gate`：update-full、update-patch、update-rollback、isolated-start。
 - 验收：`pnpm test:release:gate` 上述四项变强制且通过；断网/断点/篡改包三类故障注入的 E2E 通过。
-- 先读：`发布与更新.md`、`安全与签名.md`、`测试环境与纪律.md`。
+- 先读：`发布与更新.md`、`安全与签名.md`、`docs/uilo-rules/testing/测试环境与纪律.md`。
 
 ## M8 登录与遥测
 
@@ -232,12 +232,12 @@ graph LR
 
 | 决策                                                | 所属阶段 | 产出                                                          |
 | --------------------------------------------------- | -------- | ------------------------------------------------------------- |
-| 自签证书生成与分发                                  | M3       | `docs/agents/发布与更新.md` 扩展章节                          |
-| macOS 正式证书与公证的采购与流程                    | M10      | `docs/agents/安全与签名.md` 更新                              |
+| 自签证书生成与分发                                  | M3       | `docs/uilo-rules/release/发布与更新.md` 扩展章节              |
+| macOS 正式证书与公证的采购与流程                    | M10      | `docs/uilo-rules/security/安全与签名.md` 更新                 |
 | 邮件服务凭据（SMTP/API key）                        | M2       | 由项目负责人提供，配置到本地 `packages/hub/server/.env.local` |
 | 本地 CI 与服务器就绪时间                            | M1/M10   | 本地脚本先行；Actions/部署后接                                |
 | 子仓升级策略（submodule --remote）                  | M1       | `架构与仓库.md` 补充                                          |
-| electron-updater 是否直接承载 launcher-full（评估） | M7       | `docs/agents/发布与更新.md`                                   |
+| electron-updater 是否直接承载 launcher-full（评估） | M7       | `docs/uilo-rules/release/发布与更新.md`                       |
 | RPAT2 旧 asar 保留与按需生成策略                    | M7       | 最近 N 个活跃构建 + LRU；无基准回落 asar/full                 |
 | GitHub/Gitee Release 凭据与应用仓库绑定             | M10      | 发布者授权后存服务端密钥，不入库                              |
 | custom 源域名白名单与所有权验证流程                 | M10      | `发布与更新.md` 补充                                          |

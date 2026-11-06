@@ -12,6 +12,24 @@ const read = (file) => fs.readFileSync(file, 'utf8');
 
 const headerKeys = ['适用：', '必读级别：', '关键结论：', '验证：'];
 
+const THEMES = {
+  core: [
+    '架构与仓库.md',
+    '代码规范.md',
+    '函数拆分规范.md',
+    '版本与兼容.md',
+    'github-仓库与MCP.md',
+    '规则体系.md',
+  ],
+  testing: ['测试框架.md', '测试环境与纪律.md', '覆盖率.md', '发布前必测.md'],
+  frontend: ['前端样式规范.md', '组件规范.md', '页面拆分规范.md', '国际化.md'],
+  security: ['安全基线.md', '安全与签名.md', '凭据与密钥.md', '数据与隐私.md'],
+  identity: ['身份与权限.md', '应用与账号生命周期.md'],
+  release: ['发布与更新.md', '运维与发布.md'],
+  desktop: ['桌面壳.md'],
+  api: ['hub-api.md'],
+};
+
 function checkHeader(file) {
   const text = read(file);
   for (const key of headerKeys) {
@@ -28,13 +46,6 @@ function checkLegacyRefs(file, label) {
   }
 }
 
-function checkForwardPage(file, name) {
-  const lines = read(file)
-    .split('\n')
-    .filter((line) => line.trim()).length;
-  if (lines > 5) fail(`转发页 ${name} 超过 5 行（${lines} 行）`);
-}
-
 function checkSize(file, label, maxBytes) {
   const size = fs.statSync(file).size;
   if (size > maxBytes) warn(`${label} 超过 ${maxBytes} 字节（当前 ${size} 字节）`);
@@ -42,7 +53,7 @@ function checkSize(file, label, maxBytes) {
 
 function checkLinks(file, label) {
   const text = read(file);
-  const re = /`(docs\/agents\/[^`]+\.md)`/g;
+  const re = /`(docs\/uilo-rules\/[^`]+\.md)`/g;
   for (const match of text.matchAll(re)) {
     if (!fs.existsSync(path.join(root, match[1]))) {
       fail(`${label} 引用不存在的文件：${match[1]}`);
@@ -51,8 +62,7 @@ function checkLinks(file, label) {
 }
 
 const agents = path.join(root, 'AGENTS.md');
-const docsDir = path.join(root, 'docs', 'agents');
-const readme = path.join(docsDir, 'README.md');
+const rulesDir = path.join(root, 'docs', 'uilo-rules');
 
 if (!fs.existsSync(agents)) fail('AGENTS.md 不存在');
 else {
@@ -61,37 +71,28 @@ else {
   checkSize(agents, 'AGENTS.md', 16 * 1024);
 }
 
-if (!fs.existsSync(readme)) fail('docs/agents/README.md 不存在');
-else {
-  const rows = read(readme)
-    .split('\n')
-    .map((line) => line.match(/^\|\s*`([^`]+\.md)`\s*\|\s*(必读|参考|转发)\s*\|/))
-    .filter(Boolean)
-    .map((match) => ({ file: match[1], type: match[2] }));
-
-  const seen = new Set(rows.map((row) => row.file));
-
-  for (const row of rows) {
-    const file = path.join(docsDir, row.file);
-    if (!fs.existsSync(file)) {
-      fail(`README 引用不存在的文件：${row.file}`);
+function checkTheme(theme, files) {
+  const dir = path.join(rulesDir, theme);
+  if (!fs.existsSync(path.join(dir, 'README.md'))) {
+    fail(`${theme} 规则子仓未初始化`);
+    return;
+  }
+  for (const file of files) {
+    const target = path.join(dir, file);
+    if (!fs.existsSync(target)) {
+      fail(`${theme}/${file} 不存在`);
       continue;
     }
-    if (row.type === '必读') {
-      checkHeader(file);
-      checkLegacyRefs(file, row.file);
-      checkLinks(file, row.file);
-      checkSize(file, row.file, 25 * 1024);
-    }
-    if (row.type === '转发') {
-      checkForwardPage(file, row.file);
-    }
+    checkHeader(target);
+    checkLegacyRefs(target, `${theme}/${file}`);
+    checkSize(target, `${theme}/${file}`, 25 * 1024);
   }
+}
 
-  for (const file of fs.readdirSync(docsDir).filter((name) => name.endsWith('.md'))) {
-    if (file === 'README.md') continue;
-    if (!seen.has(file)) fail(`docs/agents/${file} 未在 README 中登记`);
-  }
+if (!fs.existsSync(path.join(rulesDir, 'README.md'))) {
+  fail('docs/uilo-rules 未初始化（执行 git submodule update --init --recursive docs/uilo-rules）');
+} else {
+  for (const [theme, files] of Object.entries(THEMES)) checkTheme(theme, files);
 }
 
 for (const message of warnings) console.log(`警告：${message}`);
