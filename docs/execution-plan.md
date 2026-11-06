@@ -66,7 +66,7 @@ graph LR
 - [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
 - [ ] 规则仓化：新建 `UiloOrg/agent-rules`，迁移 `AGENTS.md`/`docs/agents`/`profiles`；根仓与全部子仓加 `docs/uilo-rules` submodule；批量更新指针脚本；`test:rules` 校验。
 - [ ] 内部包分发：一期 Verdaccio + `@uilo/*` 发布；子仓依赖改 semver、提交自身 lockfile 与 CI；先跑 test-utils/bridge/hub-server 独立安装样板。
-- [ ] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库。
+- [x] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库（20 个子仓已加）。
 - [ ] 根 `test:coverage` 聚合，各包 Vitest/Jest 输出 JUnit/lcov 到 `tests/artifacts/<runId>/`。
 - [x] `@uilo/test-utils` 建立并接入根 E2E：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告；子仓新测试统一复用，禁止复制测试基础设施。
 - [ ] `scripts/repo-check.mjs`：校验每仓 `dev|build`/`typecheck`/`lint`/`test` 命令齐全、README 存在；只做编排与静态校验，不复制子仓测试逻辑；接入 CI。
