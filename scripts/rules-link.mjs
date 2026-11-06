@@ -14,17 +14,17 @@ export const RULE_LINKS = {
   'packages/platform/shared': ['core', 'testing'],
   'packages/platform/test-utils': ['core', 'testing'],
   'packages/platform/lint-config': ['core'],
-  'packages/ui': ['core', 'testing'],
+  'packages/ui': ['core', 'testing', 'frontend'],
   'packages/ui/packages/core': ['core', 'testing', 'frontend'],
   'packages/ui/packages/icons': ['core', 'testing', 'frontend'],
   'packages/ui/packages/business': ['core', 'testing', 'frontend'],
   'packages/ui/packages/utils': ['core', 'testing', 'frontend'],
-  'packages/cli': ['core', 'testing'],
+  'packages/cli': ['core', 'testing', 'release'],
   'packages/cli/packages/create': ['core', 'testing', 'release'],
   'packages/cli/packages/dev': ['core', 'testing', 'release'],
-  'packages/cli/packages/build': ['core', 'testing', 'release'],
-  'packages/cli/packages/validate': ['core', 'testing', 'release'],
-  'packages/cli/packages/publish': ['core', 'testing', 'release'],
+  'packages/cli/packages/build': ['core', 'testing', 'release', 'security'],
+  'packages/cli/packages/validate': ['core', 'testing', 'release', 'security'],
+  'packages/cli/packages/publish': ['core', 'testing', 'release', 'security'],
 };
 
 const isSymlink = (target) => {
