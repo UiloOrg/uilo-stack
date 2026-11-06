@@ -17,6 +17,7 @@
     "test:rules": "node scripts/rules-check.mjs",
     "ci:local": "node scripts/local-ci.mjs",
     "test:deploy": "node --test tests/deploy/deploy.test.mjs",
+    "test:i18n": "node --test tests/i18n/keys.test.mjs && node scripts/i18n-keys-check.mjs",
     "test:release:gate": "node scripts/release-gate.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",

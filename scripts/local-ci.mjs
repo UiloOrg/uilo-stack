@@ -20,6 +20,7 @@ const steps = [
   { name: 'typecheck', command: pnpm, args: ['typecheck'] },
   { name: 'test', command: pnpm, args: ['exec', 'turbo', 'run', 'test', '--concurrency=1'] },
   { name: 'test:deploy', command: pnpm, args: ['test:deploy'] },
+  { name: 'test:i18n', command: pnpm, args: ['test:i18n'] },
   { name: 'test:rules', command: pnpm, args: ['test:rules'] },
 ];
 

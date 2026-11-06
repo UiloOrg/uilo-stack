@@ -55,11 +55,11 @@ graph LR
 目标：把"骨架"变"基线"，后续代码全部在某条受控流水线上。
 
 - [x] 配置与提交基线：根仓与全部子仓 `ahead=0`，无未推送提交。
-- [x] 本地 CI 脚本：`pnpm ci:local` 串行 `format:check → lint → lint:root → typecheck → test → test:deploy → test:rules`；7/7 通过（49.4s，日志 `tests/artifacts/ci/<runId>/ci.log`）；pre-commit 已接入，GitHub Actions 后接。
+- [x] 本地 CI 脚本：`pnpm ci:local` 串行 `format:check → lint → lint:root → typecheck → test → test:deploy → test:i18n → test:rules`；8/8 通过（59.5s，日志 `tests/artifacts/ci/<runId>/ci.log`）；pre-commit 已接入，GitHub Actions 后接。
 - [x] Node 24 统一：根与 20 个子仓 `engines.node >=24`、`.nvmrc=24`，本地 CI 与后续 GitHub Actions 统一使用 Node 24。
 - [ ] 子仓按 paths 过滤的 CI 任务预留（GitHub Actions 后接）。
 - [x] `@uilo/shared` 补齐：`SUPPORTED_LOCALES`（zh-CN/en-US）、`DEFAULT_LOCALE`、`normalizeLocale()`、country code 校验、`ERROR_CODES`（§10.2、§11.3）。
-- [ ] 双语言 key 一致性校验脚本（`scripts/i18n-keys-check.mjs`），接入 `test:rules` 同级 CI。
+- [x] 双语言 key 一致性校验：`scripts/i18n-keys-check.mjs` + 单测，`pnpm test:i18n` 接入 `pnpm ci:local`；无 `src/locales` 时跳过。
 - [ ] Changesets 首次 version/publish 流水线验证（私有包全部跳过发布，只验证流程）。
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
 - [ ] 消除测试双轨：根 `test:unit` 已删除，统一 `pnpm test`；已有测试的包统一 `tests/**` 并配置自身 Vitest/Jest；剩余 `cli-*` 等无测试包补冒烟测试（禁止 `--passWithNoTests` 掩盖）。
