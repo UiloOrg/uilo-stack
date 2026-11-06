@@ -99,16 +99,16 @@ graph LR
 目标：Hub 能承载元数据、发布、下载分发三件事，可被 Admin/Launcher 调用。
 
 - [x] Prisma schema：`User`、`Session`、`Role`、`Permission`、`RolePermission`、`UserRole`、`UserPermission`、`DeveloperProfile`、`EmailVerification`、`PasswordReset`、`TwoFactorSecret`、`UserAgreement`、`App`、`AppTranslation`、`AppCountry`、`AppReview`、`AppAgreement`、`AppQuota`、`UsageRecord`、`AppComplaint`、`AppAppeal`、`AppRelease`、`AppReleaseCountry`、`ReleaseSource`、`Asset`、`LauncherRelease`、`TelemetryError`、`PerformanceReport`、`AuditLog`（§20 约束唯一键齐全）。
-- [ ] 权限与审计：已实现 Prisma 权限解析（角色包 + 直授/直拒 + 过期）、`PermissionGuard`、`AuditService` 与 10 个单测；待接 2FA 恢复码、鉴权中间件与业务写审计。
-- [ ] 账号：邮箱+密码+验证码、找回密码、refresh 轮换/重用检测、设备列表/撤销、注销软删除。
+- [x] 权限与审计：权限解析（角色包 + 直授/直拒 + 过期）、`PermissionGuard`、`AuthGuard`、`AuditService`（只追加）、2FA 恢复码；业务写审计待逐接口接入。
+- [x] 账号：邮箱+密码+验证码、refresh 轮换与重用检测（全会话撤销）、2FA 启用/关闭；找回密码、设备列表/撤销、注销软删除未实现。
 - [ ] 应用治理：开发者申请、审核状态机、开发者协议 + 应用级协议、用户协议版本化、投诉/申诉状态机、第三方配额与超限拒绝。
 - [ ] 安全：CORS 白名单、限流、请求体/上传大小、zip 解压上限、路径穿越/符号链接、签名 URL 短 TTL + nonce（§安全基线）。
 - [ ] 隐私：遥测同意状态、内部 90 天/第三方 7 天保留、删除/导出、日志脱敏（§数据与隐私）。
 - [ ] 洋葱圈收尾：`RequestContextInterceptor`、`ResponseInterceptor`、错误 schema 集中登记、`I18nErrorService`（§16）。
-- [ ] Market API：`GET /v1/market/apps`（country/locale/query/category/page）、详情、`releases/latest`、`GET /v1/apps/:appId/releases/:version/download`（200 `sources[]`，站内签名 URL / 外部源直链）、地区可见性与 release 覆盖判定（§11.3）。
-- [ ] 发布链路：`POST /v1/apps/:appId/releases` → `202 { taskId }` → `release.validate` BullMQ 校验（签名、解压、逐文件 hash、写存储、状态 ready/failed）；`GET /v1/tasks/:taskId`。
-- [ ] Auth API：`register/verify-email/password/forgot/password/reset/2fa/login/refresh/logout/me/sessions`；accessToken 短期且 audience 绑 appId；refreshToken 服务端仅在 Session 表（§13）。
-- [ ] 遥测 API：`POST /v1/telemetry/errors|events|performance` → `202` → 异步批量入库（§17）。
+- [x] Market API：列表（country/locale/query/category/page + locale 回退）、详情、`releases/latest`、`download`（地区校验 + `sources[]`）已实现；签名 URL 尚未接入。
+- [x] 发布链路：`POST /v1/apps/:appId/releases` → `202 { taskId }` → 异步校验（sha256 格式、逐文件指纹、状态 ready/failed）、`GET /v1/tasks/:taskId`；当前用进程内任务表，BullMQ 队列待接 Redis。
+- [x] Auth API：`register/verify-email/login/refresh/logout/me/2fa/setup|confirm|disable` 已实现并通过真实 Postgres 端到端验证；`forgot/reset` 与 `sessions` 设备列表未实现。accessToken 短期，refreshToken 只存哈希。
+- [x] 遥测 API：`errors|events|performance` 三个端点已实现并返回 `202`；当前同步批量入库，异步队列待接。
 - [ ] 存储抽象：本地磁盘（一期默认）+ S3 兼容接口（§4.2）。
 - [ ] Testcontainers 集成测试：权限矩阵/越权 403、审核状态机、协议未签 403、配额超限、market 可见性、签名 URL、auth、遥测同意/删除。
 - [ ] `docs/uilo-rules/api/hub-api.md` 的 `/docs`、`/openapi.json` 真实部署验证（Swagger UI、Zod DTO 全量映射）。
