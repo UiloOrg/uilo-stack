@@ -21,10 +21,10 @@ importers:
         specifier: ^22.10.2
         version: 22.20.5
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/platform/lint-config
       '@uilo/test-utils':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/platform/test-utils
       eslint:
         specifier: ^9.17.0
@@ -63,26 +63,26 @@ importers:
   packages/cli:
     dependencies:
       '@uilo/cli-build':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/build
       '@uilo/cli-create':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/create
       '@uilo/cli-dev':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/dev
       '@uilo/cli-publish':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/publish
       '@uilo/cli-validate':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/validate
       commander:
         specifier: ^12.1.0
         version: 12.1.0
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../platform/lint-config
       eslint:
         specifier: ^9.17.0
@@ -109,8 +109,11 @@ importers:
   packages/cli/packages/build:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -136,8 +139,11 @@ importers:
   packages/cli/packages/create:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -163,8 +169,11 @@ importers:
   packages/cli/packages/dev:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -190,8 +199,11 @@ importers:
   packages/cli/packages/publish:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -217,8 +229,11 @@ importers:
   packages/cli/packages/validate:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -244,10 +259,10 @@ importers:
   packages/hub/admin:
     dependencies:
       '@uilo/ui':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../ui
       '@uilo/ui-core':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../ui/packages/core
       pinia:
         specifier: ^2.3.0
@@ -263,11 +278,14 @@ importers:
         version: 4.6.4(vue@3.5.44(typescript@5.9.3))
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../platform/lint-config
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
         version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.44(typescript@5.9.3))
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       '@vue/test-utils':
         specifier: ^2.4.6
         version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3))
@@ -321,7 +339,7 @@ importers:
         version: 11.4.7(@fastify/static@10.1.10)(@nestjs/common@11.2.8(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.8(@nestjs/common@11.2.8(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)
       '@prisma/client':
         specifier: ^6.1.0
-        version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
+        version: 6.19.3(prisma@6.19.3(magicast@0.3.5)(typescript@5.9.3))(typescript@5.9.3)
       bullmq:
         specifier: ^5.34.0
         version: 5.81.5
@@ -351,7 +369,7 @@ importers:
         specifier: ^6.0.2
         version: 6.0.3
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../platform/lint-config
       eslint:
         specifier: ^9.17.0
@@ -367,7 +385,7 @@ importers:
         version: 3.9.10
       prisma:
         specifier: ^6.1.0
-        version: 6.19.3(typescript@5.9.3)
+        version: 6.19.3(magicast@0.3.5)(typescript@5.9.3)
       simple-git-hooks:
         specifier: ^2.11.1
         version: 2.14.0
@@ -387,15 +405,18 @@ importers:
   packages/platform/bridge:
     dependencies:
       '@uilo/shared':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../shared
     devDependencies:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.5
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -472,21 +493,24 @@ importers:
   packages/platform/sdk:
     dependencies:
       '@uilo/bridge':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../bridge
       '@uilo/shared':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../shared
       '@uilo/tracker':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../tracker
     devDependencies:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.5
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -512,8 +536,11 @@ importers:
   packages/platform/shared:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -545,8 +572,11 @@ importers:
         specifier: ^22.10.2
         version: 22.20.5
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -566,15 +596,18 @@ importers:
   packages/platform/tracker:
     dependencies:
       '@uilo/shared':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../shared
     devDependencies:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.5
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -600,10 +633,10 @@ importers:
   packages/runtime/launcher:
     dependencies:
       '@uilo/shared':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../platform/shared
       '@uilo/ui-core':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../ui/packages/core
       pinia:
         specifier: ^2.3.0
@@ -622,11 +655,14 @@ importers:
         specifier: ^22.10.2
         version: 22.20.5
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../platform/lint-config
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
         version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.44(typescript@5.9.3))
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       electron:
         specifier: ^33.2.1
         version: 33.4.11
@@ -664,20 +700,20 @@ importers:
   packages/ui:
     dependencies:
       '@uilo/ui-business':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/business
       '@uilo/ui-core':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/core
       '@uilo/ui-icons':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/icons
       '@uilo/ui-utils':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:packages/utils
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../platform/lint-config
       eslint:
         specifier: ^9.17.0
@@ -701,12 +737,15 @@ importers:
   packages/ui/packages/business:
     dependencies:
       '@uilo/ui-core':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../core
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -732,11 +771,14 @@ importers:
   packages/ui/packages/core:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
         version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.44(typescript@5.9.3))
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       '@vue/test-utils':
         specifier: ^2.4.6
         version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.44(typescript@5.9.3))
@@ -777,8 +819,11 @@ importers:
   packages/ui/packages/icons:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -804,8 +849,11 @@ importers:
   packages/ui/packages/utils:
     devDependencies:
       '@uilo/lint-config':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../../../platform/lint-config
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -829,6 +877,10 @@ importers:
         version: 2.1.9(@types/node@22.20.5)(jsdom@25.0.1)
 
 packages:
+
+  '@ampproject/remapping@2.3.0':
+    resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
+    engines: {node: '>=6.0.0'}
 
   '@asamuzakjp/css-color@3.2.0':
     resolution: {integrity: sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw==}
@@ -2549,6 +2601,15 @@ packages:
     peerDependencies:
       vite: ^5.0.0 || ^6.0.0
       vue: ^3.2.25
+
+  '@vitest/coverage-v8@2.1.9':
+    resolution: {integrity: sha512-Z2cOr0ksM00MpEfyVE8KXIYPEcBFxdbLSs56L8PO0QQMxt/6bDj45uQfxoc96v05KW3clk7vvgP0qfDit9DmfQ==}
+    peerDependencies:
+      '@vitest/browser': 2.1.9
+      vitest: 2.1.9
+    peerDependenciesMeta:
+      '@vitest/browser':
+        optional: true
 
   '@vitest/expect@2.1.9':
     resolution: {integrity: sha512-UJCIkTBenHeKT1TTlKMJWy1laZewsRIzYighyYiJKZreqtdxSos/S1t+ktRMQWu2CKqaarrkeszJx1cgC5tGZw==}
@@ -4321,6 +4382,10 @@ packages:
     resolution: {integrity: sha512-n3s8EwkdFIJCG3BPKBYvskgXGoy88ARzvegkitk60NxRdwltLOTaH7CUiMRXvwYorl0Q712iEjcWB+fK/MrWVw==}
     engines: {node: '>=10'}
 
+  istanbul-lib-source-maps@5.0.6:
+    resolution: {integrity: sha512-yg2d+Em4KizZC5niWhQaIomgf5WlL4vOOjZ5xGCmF8SnPE/mDWWXgvRExdcpCgh9lLRRa1/fSYp2ymmbJ1pI+A==}
+    engines: {node: '>=10'}
+
   istanbul-reports@3.2.0:
     resolution: {integrity: sha512-HGYWWS/ehqTV3xN10i23tkPkpH46MLCIMFNCaaKNavAXTF1RkqxawEPtnjnGZ6XKSInBKkiOA5BKS+aZiY3AvA==}
     engines: {node: '>=8'}
@@ -4655,6 +4720,9 @@ packages:
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
+
+  magicast@0.3.5:
+    resolution: {integrity: sha512-L0WhttDl+2BOsybvEOLK7fW3UA0OQ0IQ2d6Zl2x/a6vVRs3bAY0ECOSHHeL5jD+SbOpOCUEi0y1DgHEn9Qn1AQ==}
 
   make-dir@4.0.0:
     resolution: {integrity: sha512-hXdUTZYIVOt1Ex//jAQi+wTZZpUpwBj/0QsOzqegb3rGMMeJiSEu5xLHnYfBrRV4RH2+OCSOO95Is/7x1WJ4bw==}
@@ -5806,6 +5874,10 @@ packages:
     resolution: {integrity: sha512-cAGWPIyOHU6zlmg88jwm7VRyXnMN7iV68OGAbYDk/Mh/xC/pzVPlQtY6ngoIH/5/tciuhGfvESU8GrHrcxD56w==}
     engines: {node: '>=8'}
 
+  test-exclude@7.0.2:
+    resolution: {integrity: sha512-u9E6A+ZDYdp7a4WnarkXPZOx8Ilz46+kby6p1yZ8zsGTz9gYa6FIS7lj2oezzNKmtdyyJNNmmXDppga5GB7kSw==}
+    engines: {node: '>=18'}
+
   testcontainers@10.28.0:
     resolution: {integrity: sha512-1fKrRRCsgAQNkarjHCMKzBKXSJFmzNTiTbhb5E/j5hflRXChEtHvkefjaHlgkNUjfw92/Dq8LTgwQn6RDBFbMg==}
 
@@ -6392,6 +6464,11 @@ packages:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
 snapshots:
+
+  '@ampproject/remapping@2.3.0':
+    dependencies:
+      '@jridgewell/gen-mapping': 0.3.13
+      '@jridgewell/trace-mapping': 0.3.31
 
   '@asamuzakjp/css-color@3.2.0':
     dependencies:
@@ -7546,14 +7623,14 @@ snapshots:
     dependencies:
       playwright: 1.64.1
 
-  '@prisma/client@6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)':
+  '@prisma/client@6.19.3(prisma@6.19.3(magicast@0.3.5)(typescript@5.9.3))(typescript@5.9.3)':
     optionalDependencies:
-      prisma: 6.19.3(typescript@5.9.3)
+      prisma: 6.19.3(magicast@0.3.5)(typescript@5.9.3)
       typescript: 5.9.3
 
-  '@prisma/config@6.19.3':
+  '@prisma/config@6.19.3(magicast@0.3.5)':
     dependencies:
-      c12: 3.1.0
+      c12: 3.1.0(magicast@0.3.5)
       deepmerge-ts: 7.1.5
       effect: 3.21.0
       empathic: 2.0.0
@@ -8024,6 +8101,24 @@ snapshots:
     dependencies:
       vite: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
       vue: 3.5.44(typescript@5.9.3)
+
+  '@vitest/coverage-v8@2.1.9(vitest@2.1.9(@types/node@22.20.5)(jsdom@25.0.1))':
+    dependencies:
+      '@ampproject/remapping': 2.3.0
+      '@bcoe/v8-coverage': 0.2.3
+      debug: 4.4.3
+      istanbul-lib-coverage: 3.2.2
+      istanbul-lib-report: 3.0.1
+      istanbul-lib-source-maps: 5.0.6
+      istanbul-reports: 3.2.0
+      magic-string: 0.30.21
+      magicast: 0.3.5
+      std-env: 3.10.0
+      test-exclude: 7.0.2
+      tinyrainbow: 1.2.0
+      vitest: 2.1.9(@types/node@22.20.5)(jsdom@25.0.1)
+    transitivePeerDependencies:
+      - supports-color
 
   '@vitest/expect@2.1.9':
     dependencies:
@@ -8496,7 +8591,7 @@ snapshots:
 
   bytes@3.1.2: {}
 
-  c12@3.1.0:
+  c12@3.1.0(magicast@0.3.5):
     dependencies:
       chokidar: 4.0.3
       confbox: 0.2.4
@@ -8510,6 +8605,8 @@ snapshots:
       perfect-debounce: 1.0.0
       pkg-types: 2.4.0
       rc9: 2.1.2
+    optionalDependencies:
+      magicast: 0.3.5
 
   cac@6.7.14: {}
 
@@ -10083,6 +10180,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  istanbul-lib-source-maps@5.0.6:
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      debug: 4.4.3
+      istanbul-lib-coverage: 3.2.2
+    transitivePeerDependencies:
+      - supports-color
+
   istanbul-reports@3.2.0:
     dependencies:
       html-escaper: 2.0.2
@@ -10602,6 +10707,12 @@ snapshots:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
 
+  magicast@0.3.5:
+    dependencies:
+      '@babel/parser': 7.29.12
+      '@babel/types': 7.29.11
+      source-map-js: 1.2.2
+
   make-dir@4.0.0:
     dependencies:
       semver: 7.8.6
@@ -11058,9 +11169,9 @@ snapshots:
       ansi-styles: 5.2.0
       react-is: 18.3.1
 
-  prisma@6.19.3(typescript@5.9.3):
+  prisma@6.19.3(magicast@0.3.5)(typescript@5.9.3):
     dependencies:
-      '@prisma/config': 6.19.3
+      '@prisma/config': 6.19.3(magicast@0.3.5)
       '@prisma/engines': 6.19.3
     optionalDependencies:
       typescript: 5.9.3
@@ -11841,6 +11952,12 @@ snapshots:
       '@istanbuljs/schema': 0.1.6
       glob: 7.2.3
       minimatch: 3.1.5
+
+  test-exclude@7.0.2:
+    dependencies:
+      '@istanbuljs/schema': 0.1.6
+      glob: 10.4.5
+      minimatch: 10.2.6
 
   testcontainers@10.28.0:
     dependencies:

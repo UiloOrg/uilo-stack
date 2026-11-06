@@ -1,5 +1,5 @@
-import { spawn } from 'node:child_process';
-import { createWriteStream, mkdirSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { createWriteStream, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const runId =
@@ -11,17 +11,55 @@ const logPath = join(logDir, 'ci.log');
 const log = createWriteStream(logPath);
 const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
 const STEP_TIMEOUT_MS = 10 * 60 * 1000;
-const TOTAL_TIMEOUT_MS = 45 * 60 * 1000;
+const TOTAL_TIMEOUT_MS = 90 * 60 * 1000;
+const root = process.cwd();
+
+const listSubRepos = () => {
+  const repos = [];
+  const gitmodules = join(root, '.gitmodules');
+  if (!existsSync(gitmodules)) return repos;
+  const paths = execFileSync('git', ['config', '--file', gitmodules, '--get-regexp', 'path'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+    .trim()
+    .split('\n')
+    .map((line) => line.split(' ')[1]);
+  for (const sub of paths) {
+    const dir = join(root, sub);
+    if (existsSync(join(dir, 'package.json'))) repos.push({ label: sub, dir });
+    const nested = join(dir, '.gitmodules');
+    if (!existsSync(nested)) continue;
+    const children = execFileSync('git', ['config', '--file', nested, '--get-regexp', 'path'], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+      .trim()
+      .split('\n')
+      .map((line) => line.split(' ')[1]);
+    for (const child of children) {
+      const childDir = join(dir, child);
+      if (existsSync(join(childDir, 'package.json')))
+        repos.push({ label: `${sub}/${child}`, dir: childDir });
+    }
+  }
+  return repos;
+};
 
 const steps = [
-  { name: 'format', command: pnpm, args: ['format:check'] },
-  { name: 'lint', command: pnpm, args: ['lint'] },
+  { name: 'format:root', command: pnpm, args: ['format:check'] },
   { name: 'lint:root', command: pnpm, args: ['lint:root'] },
-  { name: 'typecheck', command: pnpm, args: ['typecheck'] },
-  { name: 'test', command: pnpm, args: ['exec', 'turbo', 'run', 'test', '--concurrency=1'] },
+  ...listSubRepos().map((repo) => ({
+    name: repo.label,
+    command: pnpm,
+    args: ['ci'],
+    cwd: repo.dir,
+  })),
   { name: 'test:deploy', command: pnpm, args: ['test:deploy'] },
   { name: 'test:i18n', command: pnpm, args: ['test:i18n'] },
   { name: 'test:rules', command: pnpm, args: ['test:rules'] },
+  { name: 'repo-check', command: pnpm, args: ['repo-check'] },
+  { name: 'test:repo', command: pnpm, args: ['test:repo'] },
 ];
 
 function write(chunk) {
@@ -36,6 +74,7 @@ function runStep(step) {
     let timedOut = false;
     write(`\n=== [${step.name}] ${step.command} ${step.args.join(' ')}\n`);
     const child = spawn(step.command, step.args, {
+      cwd: step.cwd ?? root,
       env: { ...process.env, CI: '1', PAGER: 'cat', GIT_TERMINAL_PROMPT: '0' },
       stdio: ['ignore', 'pipe', 'pipe'],
       shell: process.platform === 'win32',

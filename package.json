@@ -31,7 +31,10 @@
     "lint:style:fix": "turbo run lint:style:fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "repo-check": "node scripts/repo-check.mjs",
+    "test:repo": "node --test tests/scripts/repo-check.test.mjs",
+    "test:coverage": "node scripts/coverage.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.10",
@@ -44,8 +47,8 @@
     "turbo": "^2.3.3",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8",
-    "@uilo/lint-config": "workspace:*",
-    "@uilo/test-utils": "workspace:*",
+    "@uilo/lint-config": "^0.1.0",
+    "@uilo/test-utils": "^0.1.0",
     "eslint": "^9.17.0",
     "lint-staged": "^15.2.11",
     "prettier": "^3.4.2",

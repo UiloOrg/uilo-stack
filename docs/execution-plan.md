@@ -61,16 +61,17 @@ graph LR
 - [x] `@uilo/shared` 补齐：`SUPPORTED_LOCALES`（zh-CN/en-US）、`DEFAULT_LOCALE`、`normalizeLocale()`、country code 校验、`ERROR_CODES`（§10.2、§11.3）。
 - [x] 双语言 key 一致性校验：`scripts/i18n-keys-check.mjs` + 单测，`pnpm test:i18n` 接入 `pnpm ci:local`；无 `src/locales` 时跳过。
 - [ ] Changesets 首次 version/publish 流水线验证（私有包全部跳过发布，只验证流程）。
-- [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
-- [ ] 消除测试双轨：根 `test:unit` 已删除，统一 `pnpm test`；已有测试的包统一 `tests/**` 并配置自身 Vitest/Jest；剩余 `cli-*` 等无测试包补冒烟测试（禁止 `--passWithNoTests` 掩盖）。
-- [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
+- [ ] 五类子仓可运行样板（子仓自包含配置已就绪，待真实 dev/build 冒烟）：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
+- [x] 消除测试双轨：根 `test:unit` 已删除，统一 `pnpm test`；已有测试的包统一 `tests/**` 并配置自身 Vitest/Jest；剩余 `cli-*` 等无测试包补冒烟测试（禁止 `--passWithNoTests` 掩盖）。
+- [x] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
 - [x] 规则仓化：`UiloOrg/agent-rules` 父仓 + 8 个主题子仓（core/testing/frontend/security/identity/release/desktop/api），默认 private；根仓 `docs/uilo-rules` 递归挂父仓，子仓按矩阵挂主题子仓到 `docs/agents/<主题>/`；移除生成副本与 `SUBSET.json`；批量 bump 指针脚本 + `test:rules` 校验 submodule 初始化与指路有效。
 - [x] 双模式规则加载：`scripts/rules-link.mjs`（`pnpm rules:link` / `rules:unlink` / `rules:link:check`）；完整项目用相对软链指向 `docs/uilo-rules`，独立子仓用 submodule；软链不提交、不带绝对路径、有未提交改动时拒绝替换。
-- [ ] 内部包分发：一期 Verdaccio + `@uilo/*` 发布；子仓依赖改 semver、提交自身 lockfile 与 CI；先跑 test-utils/bridge/hub-server 独立安装样板。
+- [x] 子仓自包含：`.nvmrc`/`.editorconfig`/`.gitattributes`/`.prettierignore`/`.npmrc`、`scripts/ci.mjs`、`scripts/rules-check.mjs`、`packageManager`；prettier 与 tsconfig 走 `@uilo/lint-config` 导出；根 `local-ci` 改为逐仓调用 `pnpm ci`。
+- [ ] 内部包分发：Verdaccio（`localhost:4873`，`UILO_NPM_TOKEN`）+ `@uilo/*` 发布；依赖已改 semver、子仓 `.npmrc` 已就位；待 Verdaccio 就绪后逐仓 `pnpm install` 生成 lockfile 并跑独立安装样板。
 - [x] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库（20 个子仓已加）。
-- [ ] 根 `test:coverage` 聚合，各包 Vitest/Jest 输出 JUnit/lcov 到 `tests/artifacts/<runId>/`。
+- [x] 根 `test:coverage` 聚合：`scripts/coverage.mjs` 串行运行 17 个包，coverage 落到 `tests/artifacts/<runId>/coverage/`。
 - [x] `@uilo/test-utils` 建立并接入根 E2E：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告；子仓新测试统一复用，禁止复制测试基础设施。
-- [ ] `scripts/repo-check.mjs`：校验每仓 `dev|build`/`typecheck`/`lint`/`test` 命令齐全、README 存在；只做编排与静态校验，不复制子仓测试逻辑；接入 CI。
+- [x] `scripts/repo-check.mjs`：校验每仓 `dev|build`/`typecheck`/`lint`/`test` 命令齐全、README 存在；只做编排与静态校验，不复制子仓测试逻辑；接入 CI。
 - 验收：CI 绿；`pnpm lint/typecheck/test/test:rules` 全通过；`pnpm changeset version` 干演练成功；`repo-check` 全仓通过，无 0 断言子仓。
 - 先读：`架构与仓库.md`、`代码规范.md`、`测试框架.md`。
 
