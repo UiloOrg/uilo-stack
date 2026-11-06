@@ -174,10 +174,10 @@ graph LR
 目标：是真"用起来不坏"：升级、回滚、断点续传、自愈全靠自动化。
 
 - [ ] 补丁算法已定稿（§26 主流对齐）：主选 RPAT2（文件级 + 文件内 CDC），blockmap 用于 `launcher-full`/兜底；实现前补决策记录到 `docs/uilo-rules/release/发布与更新.md`。
-- [ ] `update.check` 返回结构、`asarSha` 上报、RPAT2/asar 回落策略与旧 asar 保留（§14.1–14.2）。
+- [x] `update.check` 判定（版本更高、asarSha 变化、minLauncher 门槛）与源优先级选择；RPAT2 补丁与旧 asar 保留策略未实现。
 - [ ] release/manifest 签名对齐 electron-builder v27 形态：`signatures[]` + `keyId` + 信任列表 + trusted-comment release 绑定（`安全与签名.md`）。
-- [ ] 合成 → staging 校验 → 原子落位 → `resources.prev` 回滚（§14.3）。
-- [ ] 下载超时/暂停/Range 续传/`.part` 清理（§14.4）。
+- [x] staging → 原子落位 → `resources.prev` 保留与回滚（测试覆盖）。
+- [x] 下载超时、Range 续传、`.part` 清理、sha256 校验（本地 HTTP 服务测试通过）。
 - [ ] 待应用与自愈：`.new`/`.pending`、独立更新器、自愈 2 次上限（§14.5）。
 - [ ] 失败上报：落盘 → 异步补现场 → 队列补发（§14.6，依赖 tracker）。
 - [ ] Launcher 自身更新：优先评估 electron-builder + electron-updater（v27 signed manifest + generic provider）能否直接承载 launcher-full；自研仅当冲突时实施（§14.7）。
