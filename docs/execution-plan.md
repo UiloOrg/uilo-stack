@@ -57,7 +57,7 @@ graph LR
 - [x] 配置与提交基线：根仓与全部子仓 `ahead=0`，无未推送提交。
 - [x] 本地 CI 脚本：`pnpm ci:local` 串行 `format:check → lint → lint:root → typecheck → test → test:deploy → test:i18n → test:rules`；8/8 通过（59.5s，日志 `tests/artifacts/ci/<runId>/ci.log`）；pre-commit 已接入，GitHub Actions 后接。
 - [x] Node 24 统一：根与 20 个子仓 `engines.node >=24`、`.nvmrc=24`，本地 CI 与后续 GitHub Actions 统一使用 Node 24。
-- [ ] 子仓按 paths 过滤的 CI 任务预留（GitHub Actions 后接）。
+- [x] GitHub Actions：根 `.github/workflows/ci.yml` 提供 root job（format/lint/repo-check/rules/deploy/i18n）与 20 包 matrix（`pnpm --dir <pkg> ci`），子仓通过 `submodules: recursive` 取得规则；子仓独立仓库的 workflow 待 M10 Verdaccio 服务化后补（依赖内部 registry）。
 - [x] `@uilo/shared` 补齐：`SUPPORTED_LOCALES`（zh-CN/en-US）、`DEFAULT_LOCALE`、`normalizeLocale()`、country code 校验、`ERROR_CODES`（§10.2、§11.3）。
 - [x] 双语言 key 一致性校验：`scripts/i18n-keys-check.mjs` + 单测，`pnpm test:i18n` 接入 `pnpm ci:local`；无 `src/locales` 时跳过。
 - [x] Changesets 首次 version/publish 流水线验证：`changeset status` 正确识别 patch/minor 与依赖传播，`changeset version` 干演练成功并已恢复（未改版本）；private 应用在 `ignore` 中。
