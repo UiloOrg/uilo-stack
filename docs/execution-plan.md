@@ -58,7 +58,7 @@ graph LR
 - [x] 本地 CI 脚本：`pnpm ci:local` 串行 `format:check → lint → lint:root → typecheck → test → test:deploy → test:rules`；7/7 通过（49.4s，日志 `tests/artifacts/ci/<runId>/ci.log`）；pre-commit 已接入，GitHub Actions 后接。
 - [x] Node 24 统一：根与 20 个子仓 `engines.node >=24`、`.nvmrc=24`，本地 CI 与后续 GitHub Actions 统一使用 Node 24。
 - [ ] 子仓按 paths 过滤的 CI 任务预留（GitHub Actions 后接）。
-- [ ] `@uilo/shared` 补齐：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`normalizeLocale()`、country code 校验、错误码常量表（§10.2、§11.3）。
+- [x] `@uilo/shared` 补齐：`SUPPORTED_LOCALES`（zh-CN/en-US）、`DEFAULT_LOCALE`、`normalizeLocale()`、country code 校验、`ERROR_CODES`（§10.2、§11.3）。
 - [ ] 双语言 key 一致性校验脚本（`scripts/i18n-keys-check.mjs`），接入 `test:rules` 同级 CI。
 - [ ] Changesets 首次 version/publish 流水线验证（私有包全部跳过发布，只验证流程）。
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
