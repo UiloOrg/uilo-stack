@@ -68,7 +68,7 @@ graph LR
 - [x] 规则仓化：`UiloOrg/agent-rules` 父仓 + 8 个主题子仓（core/testing/frontend/security/identity/release/desktop/api），默认 private；根仓 `docs/uilo-rules` 递归挂父仓，子仓按矩阵挂主题子仓到 `docs/agents/<主题>/`；移除生成副本与 `SUBSET.json`；批量 bump 指针脚本 + `test:rules` 校验 submodule 初始化与指路有效。
 - [x] 双模式规则加载：`scripts/rules-link.mjs`（`pnpm rules:link` / `rules:unlink` / `rules:link:check`）；完整项目用相对软链指向 `docs/uilo-rules`，独立子仓用 submodule；软链不提交、不带绝对路径、有未提交改动时拒绝替换。
 - [x] 子仓自包含：`.nvmrc`/`.editorconfig`/`.gitattributes`/`.prettierignore`/`.npmrc`、`scripts/ci.mjs`、`scripts/rules-check.mjs`、`packageManager`；prettier 与 tsconfig 走 `@uilo/lint-config` 导出；根 `local-ci` 改为逐仓调用 `pnpm ci`。
-- [ ] 内部包分发：Verdaccio（`localhost:4873`，`UILO_NPM_TOKEN`）+ `@uilo/*` 发布；依赖已改 semver、子仓 `.npmrc` 已就位；待 Verdaccio 就绪后逐仓 `pnpm install` 生成 lockfile 并跑独立安装样板。
+- [x] 内部包分发：临时 Verdaccio（`127.0.0.1:4873`）发布 16 个 `@uilo/*` 包，20 个子仓 `pnpm install --ignore-workspace` 生成并提交独立 `pnpm-lock.yaml`；验证 registry 版本（非 workspace 软链）与独立测试通过；正式 Verdaccio 部署归 M10 Compose。
 - [x] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库（20 个子仓已加）。
 - [x] 根 `test:coverage` 聚合：`scripts/coverage.mjs` 串行运行 17 个包，coverage 落到 `tests/artifacts/<runId>/coverage/`。
 - [x] `@uilo/test-utils` 建立并接入根 E2E：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告；子仓新测试统一复用，禁止复制测试基础设施。
