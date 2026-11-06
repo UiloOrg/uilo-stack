@@ -258,6 +258,9 @@ importers:
 
   packages/hub/admin:
     dependencies:
+      '@uilo/shared':
+        specifier: ^0.1.0
+        version: link:../../platform/shared
       '@uilo/ui':
         specifier: ^0.1.0
         version: link:../../ui
