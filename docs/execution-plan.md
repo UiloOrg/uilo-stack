@@ -60,8 +60,9 @@ graph LR
 - [ ] 子仓按 paths 过滤的 CI 任务预留（GitHub Actions 后接）。
 - [x] `@uilo/shared` 补齐：`SUPPORTED_LOCALES`（zh-CN/en-US）、`DEFAULT_LOCALE`、`normalizeLocale()`、country code 校验、`ERROR_CODES`（§10.2、§11.3）。
 - [x] 双语言 key 一致性校验：`scripts/i18n-keys-check.mjs` + 单测，`pnpm test:i18n` 接入 `pnpm ci:local`；无 `src/locales` 时跳过。
-- [ ] Changesets 首次 version/publish 流水线验证（私有包全部跳过发布，只验证流程）。
-- [ ] 五类子仓可运行样板（子仓自包含配置已就绪，待真实 dev/build 冒烟）：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
+- [x] Changesets 首次 version/publish 流水线验证：`changeset status` 正确识别 patch/minor 与依赖传播，`changeset version` 干演练成功并已恢复（未改版本）；private 应用在 `ignore` 中。
+- [x] 四类子仓构建冒烟：`@uilo/shared`、`@uilo/cli-build`、`@uilo/hub-server`、`@uilo/hub-admin`、`@uilo/launcher` 的 `pnpm build` 全部通过；`hub-server` 以 `PORT=3999` 启动后 `/health` 与 `/openapi.json` 均返回 200。
+- [ ] Rust 引导壳样板：壳模板工程与 `cargo test`/`assert_cmd` 行为测试（随 M3 实施）。
 - [x] 消除测试双轨：根 `test:unit` 已删除，统一 `pnpm test`；已有测试的包统一 `tests/**` 并配置自身 Vitest/Jest；剩余 `cli-*` 等无测试包补冒烟测试（禁止 `--passWithNoTests` 掩盖）。
 - [x] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
 - [x] 规则仓化：`UiloOrg/agent-rules` 父仓 + 8 个主题子仓（core/testing/frontend/security/identity/release/desktop/api），默认 private；根仓 `docs/uilo-rules` 递归挂父仓，子仓按矩阵挂主题子仓到 `docs/agents/<主题>/`；移除生成副本与 `SUBSET.json`；批量 bump 指针脚本 + `test:rules` 校验 submodule 初始化与指路有效。
