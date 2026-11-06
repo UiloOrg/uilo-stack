@@ -98,8 +98,8 @@ graph LR
 
 目标：Hub 能承载元数据、发布、下载分发三件事，可被 Admin/Launcher 调用。
 
-- [ ] Prisma schema：`User`、`Session`、`Role`、`Permission`、`RolePermission`、`UserRole`、`UserPermission`、`DeveloperProfile`、`EmailVerification`、`PasswordReset`、`TwoFactorSecret`、`UserAgreement`、`App`、`AppTranslation`、`AppCountry`、`AppReview`、`AppAgreement`、`AppQuota`、`UsageRecord`、`AppComplaint`、`AppAppeal`、`AppRelease`、`AppReleaseCountry`、`ReleaseSource`、`Asset`、`LauncherRelease`、`TelemetryError`、`PerformanceReport`、`AuditLog`（§20 约束唯一键齐全）。
-- [ ] 权限与审计：角色/权限点、直授/直拒、guard、管理员 2FA、2FA 恢复码、审计只追加（§身份与权限）。
+- [x] Prisma schema：`User`、`Session`、`Role`、`Permission`、`RolePermission`、`UserRole`、`UserPermission`、`DeveloperProfile`、`EmailVerification`、`PasswordReset`、`TwoFactorSecret`、`UserAgreement`、`App`、`AppTranslation`、`AppCountry`、`AppReview`、`AppAgreement`、`AppQuota`、`UsageRecord`、`AppComplaint`、`AppAppeal`、`AppRelease`、`AppReleaseCountry`、`ReleaseSource`、`Asset`、`LauncherRelease`、`TelemetryError`、`PerformanceReport`、`AuditLog`（§20 约束唯一键齐全）。
+- [ ] 权限与审计：已实现 Prisma 权限解析（角色包 + 直授/直拒 + 过期）、`PermissionGuard`、`AuditService` 与 10 个单测；待接 2FA 恢复码、鉴权中间件与业务写审计。
 - [ ] 账号：邮箱+密码+验证码、找回密码、refresh 轮换/重用检测、设备列表/撤销、注销软删除。
 - [ ] 应用治理：开发者申请、审核状态机、开发者协议 + 应用级协议、用户协议版本化、投诉/申诉状态机、第三方配额与超限拒绝。
 - [ ] 安全：CORS 白名单、限流、请求体/上传大小、zip 解压上限、路径穿越/符号链接、签名 URL 短 TTL + nonce（§安全基线）。
