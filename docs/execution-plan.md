@@ -77,7 +77,7 @@ graph LR
 
 目标：把上线必需的权限、安全、隐私、运维、账号、版本、桌面壳与国际化方案先定稿，M2 按专题实施。
 
-- [ ] 落地 8 份专题并通过 `pnpm test:rules`：身份与权限、应用与账号生命周期、安全基线、数据与隐私、运维与发布、版本与兼容、桌面壳、国际化。
+- [x] 落地 8 份专题并通过 `pnpm test:rules`：身份与权限、应用与账号生命周期、安全基线、数据与隐私、运维与发布、版本与兼容、桌面壳、国际化。
 - [ ] 权限模型：角色=权限包、权限点 `resource:action`、直授/直拒、管理员 2FA、审计。
 - [ ] 账号补充：2FA 恢复码、用户协议/隐私政策版本化同意、投诉/申诉状态机。
 - [ ] 配额默认与超限策略（3 应用/50 版本/2 GB/50 GB 月流量/7 天遥测）、订阅扩容预留。
@@ -95,14 +95,14 @@ graph LR
 
 目标：Hub 能承载元数据、发布、下载分发三件事，可被 Admin/Launcher 调用。
 
-- [ ] Prisma schema：`User`、`Session`、`Role`、`Permission`、`RolePermission`、`UserRole`、`UserPermission`、`DeveloperProfile`、`EmailVerification`、`PasswordReset`、`TwoFactorSecret`、`UserAgreement`、`App`、`AppTranslation`、`AppCountry`、`AppReview`、`AppAgreement`、`AppQuota`、`UsageRecord`、`AppComplaint`、`AppAppeal`、`AppRelease`、`AppReleaseCountry`、`Asset`、`LauncherRelease`、`TelemetryError`、`PerformanceReport`、`AuditLog`（§20 约束唯一键齐全）。
+- [ ] Prisma schema：`User`、`Session`、`Role`、`Permission`、`RolePermission`、`UserRole`、`UserPermission`、`DeveloperProfile`、`EmailVerification`、`PasswordReset`、`TwoFactorSecret`、`UserAgreement`、`App`、`AppTranslation`、`AppCountry`、`AppReview`、`AppAgreement`、`AppQuota`、`UsageRecord`、`AppComplaint`、`AppAppeal`、`AppRelease`、`AppReleaseCountry`、`ReleaseSource`、`Asset`、`LauncherRelease`、`TelemetryError`、`PerformanceReport`、`AuditLog`（§20 约束唯一键齐全）。
 - [ ] 权限与审计：角色/权限点、直授/直拒、guard、管理员 2FA、2FA 恢复码、审计只追加（§身份与权限）。
 - [ ] 账号：邮箱+密码+验证码、找回密码、refresh 轮换/重用检测、设备列表/撤销、注销软删除。
 - [ ] 应用治理：开发者申请、审核状态机、开发者协议 + 应用级协议、用户协议版本化、投诉/申诉状态机、第三方配额与超限拒绝。
 - [ ] 安全：CORS 白名单、限流、请求体/上传大小、zip 解压上限、路径穿越/符号链接、签名 URL 短 TTL + nonce（§安全基线）。
 - [ ] 隐私：遥测同意状态、内部 90 天/第三方 7 天保留、删除/导出、日志脱敏（§数据与隐私）。
 - [ ] 洋葱圈收尾：`RequestContextInterceptor`、`ResponseInterceptor`、错误 schema 集中登记、`I18nErrorService`（§16）。
-- [ ] Market API：`GET /v1/market/apps`（country/locale/query/category/page）、详情、`releases/latest`、`GET /v1/apps/:appId/releases/:version/download`（302 签名 URL）、地区可见性与 release 覆盖判定（§11.3）。
+- [ ] Market API：`GET /v1/market/apps`（country/locale/query/category/page）、详情、`releases/latest`、`GET /v1/apps/:appId/releases/:version/download`（200 `sources[]`，站内签名 URL / 外部源直链）、地区可见性与 release 覆盖判定（§11.3）。
 - [ ] 发布链路：`POST /v1/apps/:appId/releases` → `202 { taskId }` → `release.validate` BullMQ 校验（签名、解压、逐文件 hash、写存储、状态 ready/failed）；`GET /v1/tasks/:taskId`。
 - [ ] Auth API：`register/verify-email/password/forgot/password/reset/2fa/login/refresh/logout/me/sessions`；accessToken 短期且 audience 绑 appId；refreshToken 服务端仅在 Session 表（§13）。
 - [ ] 遥测 API：`POST /v1/telemetry/errors|events|performance` → `202` → 异步批量入库（§17）。
