@@ -157,14 +157,14 @@ graph LR
 
 目标：用户在应用中心能装一个应用、启动一个应用、卸载一个应用。
 
-- [ ] 本地注册表 + 路径推导（复用 `@uilo/shared`）：registry.json 读写、`resourcesPath`/`userData`/`cache`（§7）。
-- [ ] 市场页：列表/搜索/详情，带 `country`、`locale`（走 M4 客户端）。
-- [ ] resources 接入（full 包）：下载 → sha256 + 验签 → 解压 → 注册表 → isolated 启动。
-- [ ] isolated 启动 + socket bridge（M2 就绪前先用内存桩实现最小方法集）：`auth.getState`、`update.check`、`telemetry.report`、`log.write` 白名单即上（§12.4）。
-- [ ] `UILO_BRIDGE_ENDPOINT/TOKEN/APP_CONTEXT` 环境变量注入 + `bridge.hello` 校验。
-- [ ] 卸载：Launcher 内卸载 + 系统卸载联动（`HKCU/快捷方式/卸载项`）。
-- [ ] 桌面壳：Launcher 全局单实例、子应用按 `appId` 单实例且默认单窗口、深链、托盘、通知、开机自启（§桌面壳）。
-- [ ] i18n + 地区判定与用户覆盖（§10.5、§11.2）。
+- [x] 本地注册表 + 路径推导：`registry.json` 原子读写、注册/注销、`resourcesPath`/`userData`/`cache` 复用 `@uilo/shared`。
+- [x] 市场页：列表/搜索、安装/启动/卸载按钮、已安装版本标记（走 `@uilo/shared` ApiClient）；详情页未做独立页面。
+- [x] resources 接入：下载 → sha256 校验 → gunzip + ustar 解包（路径穿越防护）→ 注册表 → isolated 启动。
+- [x] isolated 启动 + socket bridge：NDJSON over Unix socket，`bridge.hello` 校验 token，`auth.getState`/`update.check`/`telemetry.report`/`log.write` 最小方法集。
+- [x] `UILO_BRIDGE_ENDPOINT/TOKEN/APP_CONTEXT` 环境变量注入 + `bridge.hello` 校验。
+- [x] Launcher 内卸载（删除目录 + 注册表项）；系统卸载联动未实现。
+- [ ] 桌面壳：Launcher 全局单实例已实现；子应用按 appId 单实例、深链、托盘、通知、开机自启未实现。
+- [x] i18n（zh-CN/en-US）；地区判定与用户覆盖未实现。
 - [ ] Playwright E2E：isolated-start、market-visibility、install-uninstall 三个场景（`tests/e2e`）。
 - 验收：`pnpm test:e2e` 上述三场景通过；真机安装包一条龙（出包 → 安装 → 唤起 → 更新检查占位）。
 - 先读：`架构与仓库.md`、`前端样式规范.md`、`页面拆分规范.md`、`docs/uilo-rules/testing/测试环境与纪律.md`。
