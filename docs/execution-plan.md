@@ -62,7 +62,7 @@ graph LR
 - [ ] 双语言 key 一致性校验脚本（`scripts/i18n-keys-check.mjs`），接入 `test:rules` 同级 CI。
 - [ ] Changesets 首次 version/publish 流水线验证（私有包全部跳过发布，只验证流程）。
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
-- [ ] 消除测试双轨：已有测试的包已统一 `tests/**` 并配置自身 `vitest.config.ts` / Jest；剩余 `cli-*` 等无测试包补配置与冒烟测试（禁止 `--passWithNoTests` 掩盖），根 `test:unit` 改为聚合转发或删除。
+- [ ] 消除测试双轨：根 `test:unit` 已删除，统一 `pnpm test`；已有测试的包统一 `tests/**` 并配置自身 Vitest/Jest；剩余 `cli-*` 等无测试包补冒烟测试（禁止 `--passWithNoTests` 掩盖）。
 - [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
 - [ ] 规则仓化：新建 `UiloOrg/agent-rules`，迁移 `AGENTS.md`/`docs/agents`/`profiles`；根仓与全部子仓加 `docs/uilo-rules` submodule；批量更新指针脚本；`test:rules` 校验。
 - [ ] 内部包分发：一期 Verdaccio + `@uilo/*` 发布；子仓依赖改 semver、提交自身 lockfile 与 CI；先跑 test-utils/bridge/hub-server 独立安装样板。

@@ -13,7 +13,6 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:unit": "vitest run",
     "test:e2e": "pnpm --filter @uilo/test-utils build && node scripts/run-e2e.mjs",
     "test:rules": "node scripts/rules-check.mjs",
     "ci:local": "node scripts/local-ci.mjs",
