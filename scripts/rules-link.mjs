@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 export const RULE_LINKS = {
   'packages/runtime/launcher': ['core', 'testing', 'frontend', 'security', 'release', 'desktop'],
+  'packages/runtime/shell': ['core'],
   'packages/hub/server': ['core', 'testing', 'security', 'identity', 'release'],
   'packages/hub/admin': ['core', 'testing', 'frontend', 'identity'],
   'packages/platform/bridge': ['core', 'testing', 'security'],

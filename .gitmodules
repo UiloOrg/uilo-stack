@@ -46,3 +46,7 @@
 	path = docs/uilo-rules
 	url = git@github.com:UiloOrg/agent-rules.git
 	branch = main
+[submodule "packages/runtime/shell"]
+	path = packages/runtime/shell
+	url = git@github.com:UiloOrg/shell.git
+	branch = main

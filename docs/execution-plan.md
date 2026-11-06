@@ -119,13 +119,13 @@ graph LR
 
 目标：能从命令行产出一个"双击即可唤起 Launcher"的独立子应用安装包。
 
-- [ ] Rust 壳模板工程（clap、serde、reqwest、windows-rs、objc2）：读取 BootstrapMeta → 检测 Launcher → 唤起/下载安装（§5.3）。
+- [x] Rust 壳骨架：clap + serde 读取 BootstrapMeta，按 `--launcher` → meta → 平台默认路径解析，缺失退出码 3，非法 meta 退出码 2；`cargo test` 3 项通过。reqwest 下载安装与 windows-rs/objc2 原生进度窗未实现。
 - [ ] 简易原生进度窗（Windows / macOS 双实现）。
-- [ ] `@uilo/cli-create`：子应用脚手架（Vue3 + vue-i18n 模板、壳位配置、resources 目录约定）。
-- [ ] `@uilo/cli-build`：asar 合成、`resources.manifest.json`、resources 整包产物、Windows/macOS 原生打包、Ed25519 内容签名。
-- [ ] `@uilo/cli-validate`：版本约束（`supportedModes` 含 shared 直接报错）、manifest 与 asar 校验、资源核对。
-- [ ] `@uilo/cli-publish`：按 Hub 发布 API 上传 signed release（依赖 M2）。
-- [ ] 自签证书生成流水线（后续细化项 2，随本阶段出决策文档）。
+- [x] `@uilo/cli-create`：生成 Vue3 + Vite 脚手架、`app.json`（`supportedModes: [isolated]`）、resources 约定与命令；vue-i18n 模板未接入。
+- [x] `@uilo/cli-build`：`resources.manifest.json`、ustar + gzip 整包、逐文件 sha256、Ed25519 清单签名；asar 合成与 Windows/macOS 原生安装包未实现。
+- [x] `@uilo/cli-validate`：shared 直接拒绝、semver/appId/sha256 校验、资源存在与哈希核对、asar 校验。
+- [x] `@uilo/cli-publish`：调用 `POST /v1/apps/:appId/releases` 上传清单与资源包，轮询 `/v1/tasks/:taskId` 到 READY/FAILED。
+- [ ] 自签证书生成流水线（`generateSigningKey` 已提供 Ed25519 密钥对生成；证书分发与信任链未实现）。
 - 验收：`cargo test` + `assert_cmd` 壳行为测试；CLI 出包 → 壳双击 → Launcher 唤起成功（手动真机 + 报告）。
 - 先读：`架构与仓库.md`、`发布与更新.md`、`安全与签名.md`。
 
