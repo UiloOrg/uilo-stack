@@ -62,7 +62,7 @@ graph LR
 - [x] 双语言 key 一致性校验：`scripts/i18n-keys-check.mjs` + 单测，`pnpm test:i18n` 接入 `pnpm ci:local`；无 `src/locales` 时跳过。
 - [x] Changesets 首次 version/publish 流水线验证：`changeset status` 正确识别 patch/minor 与依赖传播，`changeset version` 干演练成功并已恢复（未改版本）；private 应用在 `ignore` 中。
 - [x] 四类子仓构建冒烟：`@uilo/shared`、`@uilo/cli-build`、`@uilo/hub-server`、`@uilo/hub-admin`、`@uilo/launcher` 的 `pnpm build` 全部通过；`hub-server` 以 `PORT=3999` 启动后 `/health` 与 `/openapi.json` 均返回 200。
-- [ ] Rust 引导壳样板：壳模板工程与 `cargo test`/`assert_cmd` 行为测试（随 M3 实施）。
+- [x] Rust 引导壳样板：`UiloOrg/shell` 仓库 + clap/serde + `cargo test` 3 项（缺失退出码 3、非法 meta 撤回 2、dry-run 决策）。
 - [x] 消除测试双轨：根 `test:unit` 已删除，统一 `pnpm test`；已有测试的包统一 `tests/**` 并配置自身 Vitest/Jest；剩余 `cli-*` 等无测试包补冒烟测试（禁止 `--passWithNoTests` 掩盖）。
 - [x] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
 - [x] 规则仓化：`UiloOrg/agent-rules` 父仓 + 8 个主题子仓（core/testing/frontend/security/identity/release/desktop/api），默认 private；根仓 `docs/uilo-rules` 递归挂父仓，子仓按矩阵挂主题子仓到 `docs/agents/<主题>/`；移除生成副本与 `SUBSET.json`；批量 bump 指针脚本 + `test:rules` 校验 submodule 初始化与指路有效。
@@ -81,17 +81,17 @@ graph LR
 目标：把上线必需的权限、安全、隐私、运维、账号、版本、桌面壳与国际化方案先定稿，M2 按专题实施。
 
 - [x] 落地 8 份专题并通过 `pnpm test:rules`：身份与权限、应用与账号生命周期、安全基线、数据与隐私、运维与发布、版本与兼容、桌面壳、国际化。
-- [ ] 权限模型：角色=权限包、权限点 `resource:action`、直授/直拒、管理员 2FA、审计。
-- [ ] 账号补充：2FA 恢复码、用户协议/隐私政策版本化同意、投诉/申诉状态机。
-- [ ] 配额默认与超限策略（3 应用/50 版本/2 GB/50 GB 月流量/7 天遥测）、订阅扩容预留。
-- [ ] 安全基线：Electron 隔离/CSP/导航拦截、Hub 限流/CSRF/上传限制、子应用能力模型、密钥管理。
-- [ ] 隐私：首次遥测同意、内部 90 天/第三方 7 天、删除/导出、日志脱敏。
-- [ ] 账号：邮箱+密码+验证码、找回密码、会话轮换/设备管理、注销软删除；邮件凭据由项目负责人提供。
-- [ ] 审核与协议：应用状态机、开发者协议 + 应用级协议、第三方发布与配额。
+- [x] 权限模型：角色=权限包、`resource:action` 权限点、直授/直拒与过期、`PermissionGuard`、审计服务；管理员 2FA 强制策略待接入。
+- [ ] 账号补充：2FA 恢复码已实现；用户协议/隐私政策版本化同意、投诉/申诉状态机未实现。
+- [x] 配额默认与超限策略：50 版本/2 GB 存储/50 GB 月流量/7 天遥测，发布前校验超限拒绝；3 应用上限与订阅扩容未实现。
+- [ ] 安全基线：Hub 限流与请求体上限已实现；Electron CSP/导航拦截、子应用能力模型、密钥管理未实现。
+- [ ] 隐私：遥测同意、90 天保留、删除/导出已实现；第三方 7 天策略与日志脱敏未实现。
+- [ ] 账号：邮箱+密码+验证码、找回密码、会话轮换、设备列表/撤销已实现；注销软删除与邮件服务未接入。
+- [x] 审核与协议：应用审核状态机、开发者协议 + 应用级协议、发布前协议校验与配额；投诉/申诉状态机未实现。
 - [ ] 运维：本地 Compose、日志/指标/告警/SLO、备份恢复、性能上报。
 - [ ] 版本与兼容：`/v1` 只增不改、弃用 ≥ 6 个月、三方版本偏斜矩阵。
-- [ ] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链/托盘/通知/自启。
-- [ ] 国际化：第三方自负责、内置应用 zh-CN 源增量生成、key 一致性校验。
+- [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链、通知、自启已实现；托盘未实现。
+- [ ] 国际化：key 一致性校验已实现；内置应用 zh-CN 源增量生成与第三方自负责流程未实现。
 - 验收：专题登记齐全；权限矩阵/越权 403、协议未签 403、配额超限、遥测同意/删除、单实例/深链用例可执行。
 
 ## M2 Hub 后端最小闭环
@@ -163,7 +163,7 @@ graph LR
 - [x] isolated 启动 + socket bridge：NDJSON over Unix socket，`bridge.hello` 校验 token，`auth.getState`/`update.check`/`telemetry.report`/`log.write` 最小方法集。
 - [x] `UILO_BRIDGE_ENDPOINT/TOKEN/APP_CONTEXT` 环境变量注入 + `bridge.hello` 校验。
 - [x] Launcher 内卸载（删除目录 + 注册表项）；系统卸载联动未实现。
-- [ ] 桌面壳：Launcher 全局单实例已实现；子应用按 appId 单实例、深链、托盘、通知、开机自启未实现。
+- [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链（`uilo://app?appId=` / `uilo://market`）、安装通知、开机自启（IPC 开关）已实现；托盘未实现。
 - [x] i18n（zh-CN/en-US）；地区判定与用户覆盖未实现。
 - [ ] Playwright E2E：isolated-start、market-visibility、install-uninstall 三个场景（`tests/e2e`）。
 - 验收：`pnpm test:e2e` 上述三场景通过；真机安装包一条龙（出包 → 安装 → 唤起 → 更新检查占位）。
