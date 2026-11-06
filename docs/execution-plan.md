@@ -101,16 +101,16 @@ graph LR
 - [x] Prisma schema：`User`、`Session`、`Role`、`Permission`、`RolePermission`、`UserRole`、`UserPermission`、`DeveloperProfile`、`EmailVerification`、`PasswordReset`、`TwoFactorSecret`、`UserAgreement`、`App`、`AppTranslation`、`AppCountry`、`AppReview`、`AppAgreement`、`AppQuota`、`UsageRecord`、`AppComplaint`、`AppAppeal`、`AppRelease`、`AppReleaseCountry`、`ReleaseSource`、`Asset`、`LauncherRelease`、`TelemetryError`、`PerformanceReport`、`AuditLog`（§20 约束唯一键齐全）。
 - [x] 权限与审计：权限解析（角色包 + 直授/直拒 + 过期）、`PermissionGuard`、`AuthGuard`、`AuditService`（只追加）、2FA 恢复码；业务写审计待逐接口接入。
 - [x] 账号：邮箱+密码+验证码、refresh 轮换与重用检测（全会话撤销）、2FA 启用/关闭；找回密码、设备列表/撤销、注销软删除未实现。
-- [ ] 应用治理：开发者申请、审核状态机、开发者协议 + 应用级协议、用户协议版本化、投诉/申诉状态机、第三方配额与超限拒绝。
-- [ ] 安全：CORS 白名单、限流、请求体/上传大小、zip 解压上限、路径穿越/符号链接、签名 URL 短 TTL + nonce（§安全基线）。
-- [ ] 隐私：遥测同意状态、内部 90 天/第三方 7 天保留、删除/导出、日志脱敏（§数据与隐私）。
+- [x] 应用治理：开发者申请、审核提交/决定状态机、开发者协议 + 应用级协议签署与发布前校验、配额（版本/存储）超限拒绝；投诉/申诉状态机与用户协议版本化同意未实现。
+- [x] 安全：限流（120/min）、请求体 10 MB 上限、internal 源 HMAC 签名 URL（短 TTL）；CORS 白名单、zip 解压上限、路径穿越防护未实现。
+- [x] 隐私：遥测同意记录、按用户删除/导出、保留期清理方法（默认 90 天）；日志脱敏与第三方 7 天策略未接入。
 - [ ] 洋葱圈收尾：`RequestContextInterceptor`、`ResponseInterceptor`、错误 schema 集中登记、`I18nErrorService`（§16）。
 - [x] Market API：列表（country/locale/query/category/page + locale 回退）、详情、`releases/latest`、`download`（地区校验 + `sources[]`）已实现；签名 URL 尚未接入。
 - [x] 发布链路：`POST /v1/apps/:appId/releases` → `202 { taskId }` → 异步校验（sha256 格式、逐文件指纹、状态 ready/failed）、`GET /v1/tasks/:taskId`；当前用进程内任务表，BullMQ 队列待接 Redis。
 - [x] Auth API：`register/verify-email/login/refresh/logout/me/2fa/setup|confirm|disable` 已实现并通过真实 Postgres 端到端验证；`forgot/reset` 与 `sessions` 设备列表未实现。accessToken 短期，refreshToken 只存哈希。
 - [x] 遥测 API：`errors|events|performance` 三个端点已实现并返回 `202`；当前同步批量入库，异步队列待接。
-- [ ] 存储抽象：本地磁盘（一期默认）+ S3 兼容接口（§4.2）。
-- [ ] Testcontainers 集成测试：权限矩阵/越权 403、审核状态机、协议未签 403、配额超限、market 可见性、签名 URL、auth、遥测同意/删除。
+- [x] 存储抽象：`StorageAdapter` + 本地磁盘实现（`UILO_DATA_DIR`）；S3 适配器待接。
+- [ ] Testcontainers 自动化集成测试：已用临时 Postgres 16 容器完成等价的端到端手工回归（协议未签 403、审核 200、配额、签名下载、2FA、重置密码、隐私删除/导出）；自动化用例待补。
 - [ ] `docs/uilo-rules/api/hub-api.md` 的 `/docs`、`/openapi.json` 真实部署验证（Swagger UI、Zod DTO 全量映射）。
 - 验收：`pnpm --filter @uilo/hub-server test` 全绿；Testcontainers 覆盖以上场景；OpenAPI 快照一致。
 - 先读：`架构与仓库.md`、`身份与权限.md`、`应用与账号生命周期.md`、`安全基线.md`、`数据与隐私.md`、`测试框架.md`。
