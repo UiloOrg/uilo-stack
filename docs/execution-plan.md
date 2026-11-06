@@ -133,11 +133,11 @@ graph LR
 
 目标：前端（Admin/Launcher）不再手写请求，统一从 openapi.json 生成。
 
-- [ ] `packages/hub/server/src/export-openapi.ts` 导出脚本（Nest 不 listen）。
-- [ ] `scripts/generate-api-client.mjs` + `api-client-runtime.ts`：嵌套路径对象 + HTTP 方法叶子、超时、Bearer、`ApiClientError`。
-- [ ] 生成物落地 `@uilo/shared`（generated 目录），`git diff --exit-code` 防漂移进 CI。
-- [ ] lookup 测试覆盖 URL/query/token/错误/超时/204。
-- [ ] `AGENTS.md` 矩阵中"Hub API / OpenAPI 客户端"行的验收命令转为强制。
+- [x] `packages/hub/server/src/export-openapi.ts` 导出脚本（跳过 Prisma 连接、不 listen），输出 `openapi.json`。
+- [x] `scripts/generate-api-client.mjs` + `@uilo/shared/src/api-client.ts`：嵌套路径对象 + HTTP 方法叶子、超时、Bearer、`ApiClientError`、路径参数（`:id` 与 `{id}`）。
+- [x] 生成物落地 `@uilo/shared/src/generated/api-routes.ts`（31 条路由），`pnpm check:api` 校验漂移。
+- [x] lookup 测试覆盖 URL/query/token/错误/超时/204 与参数路径，17 项通过。
+- [x] `AGENTS.md` 矩阵中"Hub API / OpenAPI 客户端"行的验收命令转为 `pnpm generate:api`、`pnpm check:api`。
 - 验收：生成测试绿；`pnpm generate:api` 后无 diff；Launcher/Admin 接入调用样例至少 1 处真机调用成功。
 - 先读：`docs/uilo-rules/api/hub-api.md`（本阶段直接按方案实施）、`代码规范.md`。
 

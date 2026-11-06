@@ -34,7 +34,9 @@
     "prepare": "simple-git-hooks",
     "repo-check": "node scripts/repo-check.mjs",
     "test:repo": "node --test tests/scripts/repo-check.test.mjs",
-    "test:coverage": "node scripts/coverage.mjs"
+    "test:coverage": "node scripts/coverage.mjs",
+    "generate:api": "pnpm --filter @uilo/hub-server build && node packages/hub/server/dist/export-openapi.js packages/hub/server/openapi.json && node scripts/generate-api-client.mjs",
+    "check:api": "node scripts/generate-api-client.mjs && node scripts/check-api-drift.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.10",
