@@ -1,7 +1,7 @@
 # 主流设计系统与组件规范参考
 
 > 用途：制定 Uilo 前端样式与组件规范时的外部来源、对照与取舍。
-> 性质：架构规划参考，不是规则文件，不参与 `docs/agents/README.md` 登记与 `test:rules` 校验。
+> 性质：架构规划参考，不是规则文件，不参与 `docs/uilo-rules/docs/agents/README.md` 登记与 `test:rules` 校验。
 > 结论：Uilo 采用「三层 token + 语义色 + 统一状态 + WAI-ARIA APG 可访问性」；参考其架构，不照搬视觉。
 > 最后更新：2026-11-05
 

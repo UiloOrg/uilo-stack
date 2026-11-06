@@ -1,7 +1,7 @@
 # 前端规范体系采用
 
 > 用途：说明 Uilo 采用哪些业内成体系规范，以及如何映射到本仓库。
-> 性质：架构规划参考，不是规则文件，不参与 `docs/agents/README.md` 登记与 `test:rules` 校验。
+> 性质：架构规划参考，不是规则文件，不参与 `docs/uilo-rules/docs/agents/README.md` 登记与 `test:rules` 校验。
 > 结论：Vue 官方风格指南 + typescript-eslint strict + Prettier + Stylelint + FSD/Bulletproof 边界 + Atomic Design + WAI-ARIA APG + DTCG。
 > 最后更新：2026-11-04
 
@@ -20,7 +20,7 @@
 | 可访问性   | WAI-ARIA Authoring Practices + WCAG 2.2                                  | https://www.w3.org/WAI/ARIA/apg/                                                             | 组件规范与 axe 检查                                                                   |
 | 设计 token | DTCG + Style Dictionary                                                  | https://tr.designtokens.org/format/                                                          | `tokens.css`；后续 JSON → CSS                                                         |
 | 设计参考   | Material 3 / Apple HIG / Fluent 2 / Primer / Carbon / Polaris / Spectrum | 见 `docs/reference/design-systems.md`                                                        | 借架构与规则，不照搬视觉                                                              |
-| 函数粒度   | Clean Code（One Thing / SLAP / Step-down）、Sonar 认知复杂度             | https://www.sonarsource.com/blog/cognitive-complexity-because-testability-understandability/ | `docs/agents/函数拆分规范.md`；ESLint 阈值                                            |
+| 函数粒度   | Clean Code（One Thing / SLAP / Step-down）、Sonar 认知复杂度             | https://www.sonarsource.com/blog/cognitive-complexity-because-testability-understandability/ | `docs/uilo-rules/core/函数拆分规范.md`；ESLint 阈值                                   |
 
 ## 不采用
 
@@ -64,7 +64,7 @@ app → pages → widgets → features → entities → shared
 | Templates | 页面布局骨架                 | 应用 `pages/` 内布局组件        |
 | Pages     | 真实页面                     | 应用 `pages/<domain>/index.vue` |
 
-页面拆分规则见 `docs/agents/页面拆分规范.md`。
+页面拆分规则见 `docs/uilo-rules/frontend/页面拆分规范.md`。
 
 ## 边界强制
 
