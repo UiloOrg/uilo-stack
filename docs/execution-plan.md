@@ -150,7 +150,7 @@ graph LR
 - [ ] 报错大盘基础表（依赖 M8 ingest 就绪数据时可延后）。
 - [x] i18n（zh-CN/en-US key 一一对应）、`@uilo/ui-core` 样式接入、`@uilo/shared` ApiClient 接入；UI 组件库复用待 M9。
 - [ ] Admin 权限/2FA/审计、审核队列、协议版本、配额调整、投诉/申诉处理（登录已支持 2FA 输入；管理功能未实现）。
-- 验收：`pnpm --filter @uilo/hub-admin test`、关键页面截图（入口 → 过程 → 结果）；前后端联调跑通一次完整发布流程。
+- 验收：`pnpm --filter @uilo/hub-admin test` 9 项通过；关键页面截图（`docs/screenshots/admin/01-05`）已产出；真实 Postgres + Hub 后端联调跑通登录 → 列表 → 详情 → 发布，任务状态 READY。
 - 先读：`组件规范.md`、`页面拆分规范.md`、`前端样式规范.md`。
 
 ## M6 Launcher 最小闭环
