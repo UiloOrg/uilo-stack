@@ -766,38 +766,55 @@ POST /v1/payments/callback                                    -> 远期
 
 ## 25. 规则与测试落地
 
-### 25.1 规则文件
+### 25.1 规则仓库拓扑
+
+规则源唯一在 `UiloOrg/agent-rules` 父仓，按主题拆为 8 个子仓；根仓与子仓都只挂载、不手改。
 
 ```text
-AGENTS.md                       # 项目规则入口（≤16 KB）
-docs/agents/
-├── README.md                   # 必读 / 参考 / 转发登记
-├── 架构与仓库.md
-├── 发布与更新.md
-├── 测试环境与纪律.md
-├── 测试框架.md
-├── 前端样式规范.md
-├── 组件规范.md
-├── 页面拆分规范.md
-├── 代码规范.md
-├── 函数拆分规范.md
-├── 发布前必测.md
-├── 安全与签名.md
-├── 身份与权限.md
-├── 应用与账号生命周期.md
-├── 安全基线.md
-├── 数据与隐私.md
-├── 运维与发布.md
-├── 版本与兼容.md
-├── 桌面壳.md
-├── 国际化.md
-├── 规则体系.md
-├── 覆盖率.md
-└── github-仓库与MCP.md
-docs/reference/
-└── iphone-rush.md              # 架构规划参考，不属于规则
-scripts/rules-check.mjs         # 文件头、登记、死链、旧式引用校验
+UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules、统一 CI
+├── core        # 架构与仓库、代码规范、函数拆分、版本与兼容、github-仓库与MCP、规则体系
+├── testing     # 测试框架、测试环境与纪律、覆盖率、发布前必测
+├── frontend    # 前端样式、组件规范、页面拆分、国际化
+├── security    # 安全基线、安全与签名、凭据与密钥、数据与隐私
+├── identity    # 身份与权限、应用与账号生命周期
+├── release     # 发布与更新、运维与发布
+├── desktop     # 桌面壳
+└── api         # hub-api
 ```
+
+挂载方式：
+
+- 根仓 `docs/uilo-rules` 挂 `agent-rules` 父仓，递归检出得到全部规则。
+- 子仓按需挂主题子仓到 `docs/agents/<主题>/`，例如 launcher 挂 `core + testing + frontend + security + release + desktop`，`lint-config` 只挂 `core`。
+- 挂载后是 detached HEAD，只读；修改规则只能在规则仓提交，使用侧只更新指针。
+- 同步单向：`git submodule update --remote` 或脚本批量 bump 指针，再提交指针变更。
+- 差异用 `git diff --submodule=log` 查看；不再使用 `SUBSET.json` 与生成副本。
+- `AGENTS.md` 只写该仓定位、命令、改动面矩阵、专属红线与指路。
+- 子仓根 `AGENTS.md` 指路路径为 `docs/agents/<主题>/<文件>.md`。
+- 全部规则仓默认 private；需要公开时逐个调整可见性，公开子仓只能引用已公开的规则子仓。
+- `scripts/rules-check.mjs` 校验 submodule 已初始化、指针有效、`AGENTS.md` 指路存在。
+
+### 25.1.1 双模式：完整项目软链 / 独立子仓 submodule
+
+同一套规则支持两种工作方式，按 clone 范围切换：
+
+| 场景                          | 规则目录形态                                                            | 初始化                                                            |
+| ----------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 完整项目（`uilo-stack` 全量） | 子仓 `docs/agents/<主题>` 为相对软链，指向根仓 `docs/uilo-rules/<主题>` | `git submodule update --init`（不递归）→ `pnpm rules:link`        |
+| 独立子仓开发                  | 子仓 `docs/agents/<主题>` 为 submodule                                  | `git clone --recurse-submodules` 或 `git submodule update --init` |
+
+规则实体只保留一份：完整项目里由根仓 `docs/uilo-rules` 持有，20 个子仓不再各自检出规则副本。
+
+约定：
+
+- 软链只在本机生效，不提交；`scripts/rules-link.mjs` 只做本地目录替换，不写 git 索引内容。
+- 脚本先用 `git update-index --skip-worktree` 抑制状态噪声，避免 `git status` 把 gitlink 变软链当成改动。
+- 子仓有未提交改动时脚本拒绝替换；`--restore` 可恢复 submodule。
+- 软链用相对路径（Windows 用 junction），不写绝对路径。
+- `pnpm rules:link:check` 校验软链指向；迁移期 `docs/uilo-rules` 不存在时自动跳过。
+- 提交仍以 submodule 结构为准；完整项目下不提交子仓的软链变更。
+
+> 迁移期：现有 `docs/agents/*.md` 本地副本、`SUBSET.json`、`docs/agents/AGENTS.md` 由上述 submodule 结构替换；替换完成前不新增生成副本。
 
 - 每个专题统一文件头：适用 / 必读级别 / 关键结论 / 验证 / 最后更新。
 - `npm run test:rules` 执行校验；未登记或死链视为失败。

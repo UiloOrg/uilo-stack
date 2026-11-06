@@ -64,7 +64,8 @@ graph LR
 - [ ] 五类子仓可运行样板：应用（launcher/hub-admin）、后端（hub-server）、库（shared/sdk…）、CLI（cli-*）、壳（Rust）各一个，`dev/build` 入口 + 冒烟测试真实通过。
 - [ ] 消除测试双轨：根 `test:unit` 已删除，统一 `pnpm test`；已有测试的包统一 `tests/**` 并配置自身 Vitest/Jest；剩余 `cli-*` 等无测试包补冒烟测试（禁止 `--passWithNoTests` 掩盖）。
 - [ ] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
-- [ ] 规则仓化：新建 `UiloOrg/agent-rules`，迁移 `AGENTS.md`/`docs/agents`/`profiles`；根仓与全部子仓加 `docs/uilo-rules` submodule；批量更新指针脚本；`test:rules` 校验。
+- [ ] 规则仓化：`UiloOrg/agent-rules` 父仓 + 8 个主题子仓（core/testing/frontend/security/identity/release/desktop/api），默认 private；根仓 `docs/uilo-rules` 递归挂父仓，子仓按矩阵挂主题子仓到 `docs/agents/<主题>/`；移除生成副本与 `SUBSET.json`；批量 bump 指针脚本 + `test:rules` 校验 submodule 初始化与指路有效。
+- [x] 双模式规则加载：`scripts/rules-link.mjs`（`pnpm rules:link` / `rules:unlink` / `rules:link:check`）；完整项目用相对软链指向 `docs/uilo-rules`，独立子仓用 submodule；软链不提交、不带绝对路径、有未提交改动时拒绝替换。
 - [ ] 内部包分发：一期 Verdaccio + `@uilo/*` 发布；子仓依赖改 semver、提交自身 lockfile 与 CI；先跑 test-utils/bridge/hub-server 独立安装样板。
 - [x] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库（20 个子仓已加）。
 - [ ] 根 `test:coverage` 聚合，各包 Vitest/Jest 输出 JUnit/lcov 到 `tests/artifacts/<runId>/`。
