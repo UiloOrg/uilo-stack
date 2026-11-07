@@ -227,8 +227,8 @@ graph LR
 
 **P1–P4 拆仓与补齐**
 
-- [ ] P1 拆仓验证：button、input、checkbox、tooltip、dialog 五个仓拆为独立 Git 仓 + submodule，落 `AGENTS.md`、规则 submodule、`pnpm-lock.yaml`，跑通独立 `pnpm ci` 与发布。
-- [ ] P2 存量拆仓：其余 13 个现有组件拆仓。
+- [ ] P1 拆仓验证：40 个组件已全部拆为独立 Git 仓 + submodule，`AGENTS.md` 与规则 submodule 已落；`pnpm-lock.yaml`、脱离 workspace 的独立安装与发布待内部包发布后补验。
+- [x] P2 存量拆仓：其余组件全部拆仓并推送，当前共 40 个 `kit-*` 独立仓（与 P1 范围合并完成）。
 - [x] P3 新增 22 个组件，补齐到 40 个（清单见 `architecture.md` §27.6）：icon-button、link、radio、radio-group、slider、label、toast、progress、skeleton、error-state、stack、grid、divider、toolbar、breadcrumb、menu、sidebar、popover、dropdown、data-grid、list、tree。
 - [ ] 响应式能力：容器查询、断点白名单、320–1440 视口与容器宽度用例，无横向溢出。
 - [ ] 设计语言落地：语义 token 补全、Stylelint 禁止项、`UButton` 样板与密度迁移。

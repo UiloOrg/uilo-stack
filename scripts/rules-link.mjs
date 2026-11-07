@@ -15,17 +15,15 @@ export const RULE_LINKS = {
   'packages/platform/shared': ['core', 'testing'],
   'packages/platform/test-utils': ['core', 'testing'],
   'packages/platform/lint-config': ['core'],
-  'packages/kit': ['core', 'testing', 'frontend'],
-  'packages/kit/packages/core': ['core', 'testing', 'frontend'],
-  'packages/kit/packages/icons': ['core', 'testing', 'frontend'],
-  'packages/kit/packages/business': ['core', 'testing', 'frontend'],
-  'packages/kit/packages/utils': ['core', 'testing', 'frontend'],
   'packages/cli': ['core', 'testing', 'release'],
   'packages/cli/packages/create': ['core', 'testing', 'release'],
   'packages/cli/packages/dev': ['core', 'testing', 'release'],
   'packages/cli/packages/build': ['core', 'testing', 'release', 'security'],
   'packages/cli/packages/validate': ['core', 'testing', 'release', 'security'],
   'packages/cli/packages/publish': ['core', 'testing', 'release', 'security'],
+  'packages/cli/packages/config': ['core', 'testing', 'release'],
+  'packages/cli/packages/docs': ['core', 'testing', 'release'],
+  'packages/cli/packages/rules': ['core', 'testing', 'release'],
 };
 
 const isSymlink = (target) => {
@@ -79,19 +77,6 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     }
   };
 
-  const setSkipWorktree = (repo, rel, enabled) => {
-    try {
-      run(repo, 'git', [
-        'update-index',
-        enabled ? '--skip-worktree' : '--no-skip-worktree',
-        '--',
-        rel,
-      ]);
-    } catch {
-      // 路径未纳入索引时无需标记
-    }
-  };
-
   const linkTarget = (subRepo, theme) =>
     process.platform === 'win32'
       ? path.join(rulesRoot, theme)
@@ -133,7 +118,6 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       if (exists(linkPath)) fs.rmSync(linkPath, { recursive: true, force: true });
     }
     createLink(subRepo, linkPath, theme);
-    setSkipWorktree(subRepo, rel, true);
   };
 
   const linkOne = (subRepo, theme) => {
@@ -158,7 +142,6 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       if (!dryRun) fs.unlinkSync(linkPath);
     }
     if (dryRun) return;
-    setSkipWorktree(subRepo, rel, false);
     if (isSubmodule(subRepo, rel))
       run(subRepo, 'git', ['submodule', 'update', '--init', '--', rel]);
   };

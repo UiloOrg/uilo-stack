@@ -1,5 +1,5 @@
 ---
-name: uilo-ui-style
+name: uilo-kit-style
 description: 编写或修改 Uilo 前端样式时使用。强制 design tokens、组件复用、状态完整、可访问性与截图验证，避免硬编码与不一致 UI。
 ---
 
@@ -14,13 +14,13 @@ description: 编写或修改 Uilo 前端样式时使用。强制 design tokens�
 ## 必读
 
 1. `docs/uilo-rules/frontend/前端样式规范.md`
-2. `packages/kit/packages/core/src/styles/tokens.css`
+2. `packages/kit/packages/commons/tokens/src/styles/tokens.css`
 3. `docs/uilo-rules/testing/测试环境与纪律.md`
 
 ## 工作流
 
 1. **查 token**：先在 `tokens.css` 找语义 token；没有就新增，并补 light/dark 映射。
-2. **找组件**：优先 `@uilo/kit` 的现成组件；缺组件补到 `ui-core`，禁止在页面复制一套。
+2. **找组件**：优先 `@uilo/kit` 的现成组件；缺组件在 `packages/kit/packages/<分类>/` 新建独立组件仓，禁止在页面复制一套。
 3. **写状态**：hover、active、focus-visible、disabled、loading、error 全部覆盖。
 4. **写三态**：空态、加载态、错误态。
 5. **写响应式**：窄屏不横向滚动；触屏目标 ≥ 44px；浮层用 Teleport + fixed。

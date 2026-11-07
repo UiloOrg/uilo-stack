@@ -14,17 +14,23 @@ Electron 运行时只装一份，子应用拥有独立原生入口的桌面应�
 ```text
 packages/
 ├── runtime/launcher/          # @uilo/launcher（private）
+├── runtime/shell/             # @uilo/shell 子应用原生壳
 ├── platform/
 │   ├── sdk/                   # @uilo/sdk
 │   ├── bridge/                # @uilo/bridge
 │   ├── tracker/               # @uilo/tracker
 │   ├── shared/                # @uilo/shared
+│   ├── test-utils/            # @uilo/test-utils
 │   └── lint-config/           # @uilo/lint-config
 ├── hub/
 │   ├── server/                # @uilo/hub-server（private）
 │   └── admin/                 # @uilo/hub-admin（private）
-├── ui/                        # @uilo/kit 聚合 → ui-core / ui-icons / ui-business / ui-utils
-└── cli/                       # @uilo/cli 聚合 → create / dev / build / validate / publish
+├── kit/                       # @uilo/kit 聚合导出 + 文档站
+│   ├── packages/<分类>/<名称>/ # @uilo/kit-<名称>：40 个独立组件仓（submodule）
+│   ├── packages/hooks/        # @uilo/kit-use-*
+│   └── packages/commons/      # @uilo/kit-tokens / kit-config / kit-overlay
+└── cli/                       # @uilo/cli 聚合
+    └── packages/              # @uilo/cli-{create,dev,build,validate,publish,config,docs,rules}
 ```
 
 ## 技术栈

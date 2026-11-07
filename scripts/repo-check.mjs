@@ -54,8 +54,11 @@ export function checkRepo({ label, dir }, root) {
   const failures = [];
   const pkgPath = path.join(dir, 'package.json');
   if (!fs.existsSync(pkgPath)) return failures;
-  const scripts = readJson(pkgPath).scripts || {};
-  const exempt = EXEMPT[path.relative(root, dir).split(path.sep).join('/')] || [];
+  const pkg = readJson(pkgPath);
+  const scripts = pkg.scripts || {};
+  const isCliTool = Boolean(pkg.bin);
+  const exempt = [...(EXEMPT[path.relative(root, dir).split(path.sep).join('/')] || [])];
+  if (isCliTool) exempt.push('build', 'dev', 'typecheck');
 
   if (!fs.existsSync(path.join(dir, 'README.md'))) failures.push(`${label}: 缺少 README.md`);
 

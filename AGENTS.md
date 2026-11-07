@@ -13,7 +13,7 @@
 5. **安装**：per-user，Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`。
 6. **仓库**：三级子仓；父仓只做索引，子仓各自规则以子仓为准。
 7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
-8. **环境变量与凭据**：环境文件就近放在所属服务（后端 `packages/hub/server/`），命名 `.env`（生产）/`.env.dev`/`.env.test`；不带 `.local` 的提交且只放非敏感默认值。敏感值优先存 macOS Keychain（`uilo-*`，经启动包装脚本注入），`.env*.local` 只在非 macOS/CI 兜底；线上不用 Keychain，由编排层或密钥管理服务注入。启动脚本用 `--env-file-if-exists` 依次加载环境默认值与 `.local` 覆盖，根目录只放 E2E 测试变量；细则见 `docs/uilo-rules/security/凭据与密钥.md`。
+8. **环境变量与凭据**：环境文件就近放在所属服务（后端 `packages/hub/server/`），命名 `.env` / `.env.dev` / `.env.test`，提交版只放非敏感默认值；敏感值优先 macOS Keychain（`uilo-*`），非 macOS/CI 用 `.env*.local`，线上由编排层注入。细则见 `docs/uilo-rules/security/凭据与密钥.md`。
 
 ## 二、架构原则（强制）
 
@@ -23,7 +23,9 @@
 - **平台能力走白名单**：子应用拥有自身 Node/系统能力；Electron 能力经 Launcher 封装，Hub 与 bridge 能力按 `appId` + `scope` 白名单限制，不暴露 Launcher 内部模块。
 - **发布可回滚**：产物签名、内容指纹、发布锁定、回滚路径必须同时具备。
 - **内部包可独立安装**：发布依赖用 semver，禁止只靠 `workspace:*`；子仓需自带 lockfile、CI 与规则 submodule。
-- **父仓只统合，子仓自治**：父仓只做聚合导出、聚合文档站与命令编排；子仓的测试、文档源、CI 实现与配置必须留在子仓，父仓不得复制；同一内容禁止跨仓重复，通用能力抽到共享包，生成物不入库。
+- **父仓只统合，子仓自治**：父仓只做聚合导出、聚合文档站与命令编排；子仓的测试、文档源、CI 实现与配置必须留在子仓，父仓不得复制；同一内容禁止跨仓重复，通用能力抽到共享包，生成物不入库（组件 README 例外，必须入库）。
+- **组件体系**：`@uilo/kit` 只做聚合导出与文档站；40 个 `@uilo/kit-<名称>` 为独立 Git 仓，以 submodule 引入；组件 README 由子仓生成后入库。
+- **规则挂载混用**：monorepo 内非独立仓用相对软链（不写 `.gitmodules`），独立仓用真 submodule；细则见 `docs/uilo-rules/core/架构与仓库.md`。
 - **地区与语言独立**：国家控制市场可见性与版本范围；推荐语言只作默认，不限制用户切换。
 
 ## 三、改动面 → 先读 → 必须跑
@@ -90,9 +92,10 @@
 
 ## 六、规则维护
 
-- 新规则先判断归属：通用规则写全局，项目规则写本文件或 `docs/uilo-rules/`。
+- **唯一源**：项目规则正文只写在 `docs/uilo-rules/` 的主题子仓；本文件只保留定位、差异、矩阵、红线与门禁，新增规则不得在根复制全文。
+- 新规则先判断归属：通用规则写全局 `~/.config/kilo/AGENTS.md`，项目规则写 `docs/uilo-rules/` 对应主题；根文件只补一句结论与指路。
 - 每个专题必须有文件头：适用 / 必读级别 / 关键结论 / 验证 / 最后更新。
 - 新增专题必须在 `docs/uilo-rules/docs/agents/README.md` 登记类型（必读 / 参考 / 转发）。
 - 方案与决策沉淀：讨论中形成的架构、接口、发布、测试方案与取舍，当轮或下一步写入 `docs/architecture.md` 或 `docs/uilo-rules/`；对话中的表格/结论不得作为唯一来源，结束前声明写入位置。
-- 子仓规则通过 `docs/uilo-rules` submodule 获取；各仓 `AGENTS.md` 只写定位/命令/矩阵/专属红线，不复制全文。
-- 本文件超过 16 KB 时下沉细节，不保留长期双源。
+- 子仓规则按「规则挂载混用」获取（软链或 submodule）；各仓 `AGENTS.md` 只写定位/命令/矩阵/专属红线，不复制全文。
+- 本文件超过 16 KB 时继续下沉细节，不保留长期双源。

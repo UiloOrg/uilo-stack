@@ -87,6 +87,9 @@ importers:
         specifier: ^12.1.0
         version: 12.1.0
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:packages/config
       '@uilo/lint-config':
         specifier: ^0.1.0
         version: link:../platform/lint-config
@@ -114,6 +117,9 @@ importers:
 
   packages/cli/packages/build:
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../rules
@@ -177,6 +183,9 @@ importers:
 
   packages/cli/packages/create:
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../rules
@@ -210,6 +219,9 @@ importers:
 
   packages/cli/packages/dev:
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../rules
@@ -259,6 +271,9 @@ importers:
 
   packages/cli/packages/publish:
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../rules
@@ -304,6 +319,9 @@ importers:
 
   packages/cli/packages/validate:
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../rules
@@ -359,6 +377,9 @@ importers:
         specifier: ^4.5.0
         version: 4.6.4(vue@3.5.44(typescript@5.9.3))
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules
@@ -465,6 +486,9 @@ importers:
       '@types/supertest':
         specifier: ^6.0.2
         version: 6.0.3
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules
@@ -3518,6 +3542,9 @@ importers:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.5
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules
@@ -3600,6 +3627,9 @@ importers:
         specifier: ^8.18.2
         version: 8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules
@@ -3619,6 +3649,9 @@ importers:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.5
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules
@@ -3652,6 +3685,9 @@ importers:
 
   packages/platform/shared:
     devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules
@@ -3691,6 +3727,9 @@ importers:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.5
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules
@@ -3725,6 +3764,9 @@ importers:
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.5
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules
@@ -3789,6 +3831,9 @@ importers:
       '@uilo/cli-build':
         specifier: ^0.1.0
         version: link:../../cli/packages/build
+      '@uilo/cli-config':
+        specifier: ^0.1.0
+        version: link:../../cli/packages/config
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../cli/packages/rules

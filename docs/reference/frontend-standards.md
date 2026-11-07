@@ -3,7 +3,8 @@
 > 用途：说明 Uilo 采用哪些业内成体系规范，以及如何映射到本仓库。
 > 性质：架构规划参考，不是规则文件，不参与 `docs/uilo-rules/docs/agents/README.md` 登记与 `test:rules` 校验。
 > 结论：Vue 官方风格指南 + typescript-eslint strict + Prettier + Stylelint + FSD/Bulletproof 边界 + Atomic Design + WAI-ARIA APG + DTCG。
-> 最后更新：2026-11-04
+> 命名说明：文中的 `ui-core` / `ui-business` 为历史名称，现行对应 `packages/kit/packages/**` 下的独立组件仓。
+> 最后更新：2026-11-07
 
 ## 采用的体系
 
