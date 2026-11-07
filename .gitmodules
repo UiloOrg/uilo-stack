@@ -30,9 +30,9 @@
 	path = packages/hub/admin
 	url = git@github.com:UiloOrg/hub-admin.git
 	branch = main
-[submodule "packages/ui"]
-	path = packages/ui
-	url = git@github.com:UiloOrg/ui.git
+[submodule "packages/kit"]
+	path = packages/kit
+	url = git@github.com:UiloOrg/kit.git
 	branch = main
 [submodule "packages/cli"]
 	path = packages/cli

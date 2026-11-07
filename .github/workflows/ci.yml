@@ -51,10 +51,10 @@ jobs:
           - packages/hub/server
           - packages/hub/admin
           - packages/ui
-          - packages/ui/packages/core
-          - packages/ui/packages/icons
-          - packages/ui/packages/business
-          - packages/ui/packages/utils
+          - packages/kit/packages/core
+          - packages/kit/packages/icons
+          - packages/kit/packages/business
+          - packages/kit/packages/utils
           - packages/cli
           - packages/cli/packages/create
           - packages/cli/packages/dev

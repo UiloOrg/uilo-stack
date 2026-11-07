@@ -44,7 +44,7 @@
 
 - 视觉：**Quiet Desktop** —— 中性表面、紧凑密度、清晰边界、单一品牌蓝；不照搬 Material / Fluent / Ant，也不采用 Luma 的宽松大圆角作为默认。
 - Token：Primitive 用 OKLCH + neutral 灰阶；Semantic 两层为主；只有重复覆盖时再加 Component token。
-- 组件：Vue3 + `@uilo/ui` 自研；交互与可访问性参考 React Aria / WAI-ARIA APG / Reka UI 契约，不直接引入其运行时。
+- 组件：Vue3 + `@uilo/kit` 自研；交互与可访问性参考 React Aria / WAI-ARIA APG / Reka UI 契约，不直接引入其运行时。
 - 表格与后台：参考 Carbon / Ant Design 的数据密度与表单规范；默认 36/40 行高。
 - 文档：参考 Polaris 的「何时用 / 何时不用」与 Primer 的变更日志。
 - 交互细节：参考 Vercel Web Interface Guidelines 的焦点、表单、加载、i18n 清单。

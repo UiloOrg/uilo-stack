@@ -13,7 +13,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:e2e": "pnpm --filter @uilo/test-utils build && node scripts/run-e2e.mjs",
+    "test:e2e": "pnpm test:e2e:launcher && pnpm test:e2e:kit",
     "test:rules": "node scripts/rules-check.mjs && node --test tests/scripts/rules-link.test.mjs",
     "rules:link": "node scripts/rules-link.mjs",
     "rules:unlink": "node scripts/rules-link.mjs --restore",
@@ -36,7 +36,10 @@
     "test:repo": "node --test tests/scripts/repo-check.test.mjs",
     "test:coverage": "node scripts/coverage.mjs",
     "generate:api": "pnpm --filter @uilo/hub-server build && node packages/hub/server/dist/export-openapi.js packages/hub/server/openapi.json && node scripts/generate-api-client.mjs",
-    "check:api": "node scripts/generate-api-client.mjs && node scripts/check-api-drift.mjs"
+    "check:api": "node scripts/generate-api-client.mjs && node scripts/check-api-drift.mjs",
+    "test:integration": "node --test tests/integration/admin-telemetry.test.mjs",
+    "test:e2e:launcher": "pnpm --filter @uilo/test-utils build && pnpm --filter @uilo/shared build && pnpm --filter @uilo/cli-build build && pnpm --filter @uilo/launcher test:e2e",
+    "test:e2e:kit": "pnpm --filter @uilo/test-utils build && pnpm --filter @uilo/kit test:e2e"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.10",

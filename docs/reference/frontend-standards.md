@@ -56,13 +56,13 @@ app → pages → widgets → features → entities → shared
 
 ## 组件层级映射（Atomic Design）
 
-| 层级      | 示例                         | 位置                            |
-| --------- | ---------------------------- | ------------------------------- |
-| Atoms     | Button、Input、Badge、Icon   | `packages/ui/packages/core`     |
-| Molecules | 搜索框、表单字段组、分页器   | `ui-core` 或 `ui-business`      |
-| Organisms | 应用卡片、订单表格、设置分组 | `packages/ui/packages/business` |
-| Templates | 页面布局骨架                 | 应用 `pages/` 内布局组件        |
-| Pages     | 真实页面                     | 应用 `pages/<domain>/index.vue` |
+| 层级      | 示例                         | 位置                             |
+| --------- | ---------------------------- | -------------------------------- |
+| Atoms     | Button、Input、Badge、Icon   | `packages/kit/packages/core`     |
+| Molecules | 搜索框、表单字段组、分页器   | `ui-core` 或 `ui-business`       |
+| Organisms | 应用卡片、订单表格、设置分组 | `packages/kit/packages/business` |
+| Templates | 页面布局骨架                 | 应用 `pages/` 内布局组件         |
+| Pages     | 真实页面                     | 应用 `pages/<domain>/index.vue`  |
 
 页面拆分规则见 `docs/uilo-rules/frontend/页面拆分规范.md`。
 

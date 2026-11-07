@@ -5,7 +5,7 @@ Electron 运行时只装一份，子应用拥有独立原生入口的桌面应�
 - **Launcher**：唯一携带 Electron 运行时的基座，负责应用中心、安装/卸载/更新、本地注册表与 isolated 进程调度。
 - **Hub**：应用元数据、resources 资源包分发、Launcher 安装包分发、账号会话、遥测汇聚。
 - **子应用**：独立原生引导壳（`.exe` / `.app`）+ `resources/` 资源目录，壳只负责唤起 Launcher。
-- **配套**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/ui`、`@uilo/cli`、`@uilo/lint-config`。
+- **配套**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/kit`、`@uilo/cli`、`@uilo/lint-config`。
 
 完整设计见 [docs/architecture.md](docs/architecture.md)，规则入口见 [AGENTS.md](AGENTS.md)。
 
@@ -23,7 +23,7 @@ packages/
 ├── hub/
 │   ├── server/                # @uilo/hub-server（private）
 │   └── admin/                 # @uilo/hub-admin（private）
-├── ui/                        # @uilo/ui 聚合 → ui-core / ui-icons / ui-business / ui-utils
+├── ui/                        # @uilo/kit 聚合 → ui-core / ui-icons / ui-business / ui-utils
 └── cli/                       # @uilo/cli 聚合 → create / dev / build / validate / publish
 ```
 

@@ -1,7 +1,7 @@
 # Uilo Stack 一期执行计划
 
 > 依据：`docs/architecture.md`（§4–§22 里程碑与已定稿项）与 `docs/uilo-rules/*` 各专题
-> 更新：2026-11-05
+> 更新：2026-11-07
 > 用法：按阶段推进，状态用 `[ ] 待开始 / [x] 完成`；每阶段结束时必须实际执行验收命令并留证；架构文档只定方向，计划不重复设计。
 
 ## 0. 阶段总览与依赖
@@ -147,8 +147,8 @@ graph LR
 
 - [x] 应用列表/详情：列表、详情、语言 tab（zh-CN/en-US）切换与缺失翻译提示；国家多选与推荐语言编辑未实现（详情只读）。
 - [x] 版本发布页：表单直连 `POST /v1/apps/:appId/releases`、国家字段、任务状态轮询与 StatusBadge；文件上传与重试未实现。
-- [ ] 报错大盘基础表（依赖 M8 ingest 就绪数据时可延后）。
-- [x] i18n（zh-CN/en-US key 一一对应）、`@uilo/ui-core` 样式接入、`@uilo/shared` ApiClient 接入；UI 组件库复用待 M9。
+- [x] 报错大盘基础表：`GET /v1/telemetry/errors` + Admin `/errors` 页面（M8 已交付）。
+- [x] i18n（zh-CN/en-US key 一一对应）、`@uilo/kit-core` 样式接入、`@uilo/shared` ApiClient 接入；UI 组件库复用待 M9。
 - [ ] Admin 权限/2FA/审计、审核队列、协议版本、配额调整、投诉/申诉处理（登录已支持 2FA 输入；管理功能未实现）。
 - 验收：`pnpm --filter @uilo/hub-admin test` 9 项通过；关键页面截图（`docs/screenshots/admin/01-05`）已产出；真实 Postgres + Hub 后端联调跑通登录 → 列表 → 详情 → 发布，任务状态 READY。
 - 先读：`组件规范.md`、`页面拆分规范.md`、`前端样式规范.md`。
@@ -165,7 +165,7 @@ graph LR
 - [x] Launcher 内卸载（删除目录 + 注册表项）；系统卸载联动未实现。
 - [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链（`uilo://app?appId=` / `uilo://market`）、安装通知、开机自启（IPC 开关）已实现；托盘未实现。
 - [x] i18n（zh-CN/en-US）；地区判定与用户覆盖未实现。
-- [ ] Playwright E2E：isolated-start、market-visibility、install-uninstall 三个场景（`tests/e2e`）。
+- [x] Playwright E2E：isolated-start、market-visibility、install-uninstall 三个场景（`tests/e2e/launcher.spec.ts`）；本地 Hub stub + 临时 launcher 根 + 独立 Electron userData；连续两次 3/3 通过，报告 `tests/artifacts/<runId>/report/index.html`，截图归档 `docs/screenshots/e2e/launcher/`。
 - 验收：`pnpm test:e2e` 上述三场景通过；真机安装包一条龙（出包 → 安装 → 唤起 → 更新检查占位）。
 - 先读：`架构与仓库.md`、`前端样式规范.md`、`页面拆分规范.md`、`docs/uilo-rules/testing/测试环境与纪律.md`。
 
@@ -173,44 +173,70 @@ graph LR
 
 目标：是真"用起来不坏"：升级、回滚、断点续传、自愈全靠自动化。
 
-- [ ] 补丁算法已定稿（§26 主流对齐）：主选 RPAT2（文件级 + 文件内 CDC），blockmap 用于 `launcher-full`/兜底；实现前补决策记录到 `docs/uilo-rules/release/发布与更新.md`。
-- [x] `update.check` 判定（版本更高、asarSha 变化、minLauncher 门槛）与源优先级选择；RPAT2 补丁与旧 asar 保留策略未实现。
-- [ ] release/manifest 签名对齐 electron-builder v27 形态：`signatures[]` + `keyId` + 信任列表 + trusted-comment release 绑定（`安全与签名.md`）。
+- [x] 补丁算法已定稿（§26 主流对齐）：主选 RPAT2（文件级 + 文件内 CDC），blockmap 用于 `launcher-full`/兜底；决策与 v1 格式规格见 `docs/uilo-rules/release/发布与更新.md`。
+- [x] RPAT2 生成/合成核心：`@uilo/shared/patch`（asar 头解析、gear CDC、copy/insert 编码、基准/结果 sha256 与分段校验、90% 无收益回落）；8 项单测含真实 Electron asar、256 KiB 大文件小改动、增删文件与篡改场景。
+- [x] `update.check` 判定（版本更高、asarSha 变化、minLauncher 门槛）与源优先级选择；Hub 侧按 `fromSha` 生成/保留旧 asar 待发布链路接入。
+- [x] release/manifest 签名对齐 electron-builder v27 形态：`signatures[]` + `keyId` + 信任列表 + trusted-comment release 绑定；CLI 产出 JSON 信封并支持多签名轮换，6 项验签测试（不承诺 EBUM1 字节兼容）。
 - [x] staging → 原子落位 → `resources.prev` 保留与回滚（测试覆盖）。
 - [x] 下载超时、Range 续传、`.part` 清理、sha256 校验（本地 HTTP 服务测试通过）。
-- [ ] 待应用与自愈：`.new`/`.pending`、独立更新器、自愈 2 次上限（§14.5）。
-- [ ] 失败上报：落盘 → 异步补现场 → 队列补发（§14.6，依赖 tracker）。
-- [ ] Launcher 自身更新：优先评估 electron-builder + electron-updater（v27 signed manifest + generic provider）能否直接承载 launcher-full；自研仅当冲突时实施（§14.7）。
-- [ ] `发布前必测.md` 场景逐项接入 `test:release:gate`：update-full、update-patch、update-rollback、isolated-start。
-- 验收：`pnpm test:release:gate` 上述四项变强制且通过；断网/断点/篡改包三类故障注入的 E2E 通过。
+- [x] 待应用与自愈：`update.pending.json` + `resources.new`，启动与启动应用前 `applyPendingOnStart` 兜底，失败累计 2 次后停止并保留现场，成功写 `update-applied.json`（独立更新器归 Launcher 自身更新项，§14.5）。
+- [x] 失败上报：更新失败/重试耗尽时带 appId、attempts 上下文入 tracker 队列，失败落盘 `pending-reports` 并在下次启动补发（Launcher 无截图现场，记录应用上下文）。
+- [x] Launcher 自身更新评估：结论采用 electron-builder + electron-updater（generic provider、v27 签名），以 `autoDownload=false` + 用户确认重启规避静默替换；接入随 M10 首个真实安装包。
+- [x] `发布前必测.md` 场景逐项接入 `test:release:gate`：update-full、update-patch、update-rollback、isolated-start（10/10 通过）。
+- 验收：`pnpm test:release:gate` 上述四项变强制且通过；断网保留断点、超时中止、篡改包清理三类故障注入通过（本地 HTTP 服务注入，下载器测试）。
 - 先读：`发布与更新.md`、`安全与签名.md`、`docs/uilo-rules/testing/测试环境与纪律.md`。
 
 ## M8 登录与遥测
 
 目标：账号链路与观测闭环。
 
-- [ ] Launcher 登录窗（host-modal 唯一模式）：登录、刷新、登出、`auth.changed` 广播。
-- [ ] safeStorage 落盘 refreshToken；bridge `auth.getState/getAccessToken/logout` 完整实现（audience 绑 appId）。
-- [ ] `@uilo/tracker`：本地队列、重试、Connection 失败识别、`pending-reports` 兜底。
-- [ ] Hub `telemetry.ingest` 批量入库 + Admin 报错大盘。
-- [ ] 遥测同意（首次启动）、内部 90 天/第三方 7 天保留、删除/导出（§数据与隐私）。
-- [ ] 性能上报：启动/内存/下载耗时 → Hub 聚合 Dashboard（§运维与发布）。
-- [ ] Playwright E2E `auth` 场景。
+- [x] Launcher 登录窗（应用内 modal）：登录、按需刷新、登出、`auth.changed` 广播到渲染端与运行中子应用 bridge；E2E `auth` 场景覆盖。
+- [x] safeStorage 落盘 refreshToken（不可用时不落盘）；bridge `auth.getState/getAccessToken/logout` 完整实现。
+- [ ] accessToken audience 绑 appId（需 Hub 签发 app 级 token，当前复用用户 token）。
+- [x] `@uilo/tracker`：本地队列、按类型批量发送、连接/鉴权失败落盘 `pending-reports`（20 文件上限、下次启动补发）、单条 12 MB 先丢截图再截断日志；7 项单测。
+- [x] Hub `telemetry.ingest` 批量入库 + `GET /v1/telemetry/errors`（`telemetry:read`）+ Admin 报错大盘（筛选/分页/空态，2 项视图测试）。
+- [x] 遥测同意：首次启动应用内弹窗、本地持久化、同意后启用 tracker 并调用 Hub `consent`；E2E `consent` 场景。
+- [x] 保留策略：内部/匿名 90 天、第三方按 `AppQuota.telemetryDays`（默认 7 天），`purgeExpiredByPolicy` + `POST /v1/telemetry/purge`（由运维定时调用）。
+- [x] 启动耗时上报（Launcher → `POST /v1/telemetry/performance`）+ Hub `performance/summary` 聚合 + Admin 性能看板。
+- [ ] 内存与下载耗时指标。
+- [x] Playwright E2E `auth` 场景：登录 → 账号状态 → safeStorage 密文校验 → 退出；截图归档 `docs/screenshots/e2e/launcher/auth/`。
 - 验收：E2E auth 通过；Admin 报错大盘见真实错误。
 - 先读：`安全与签名.md`、`组件规范.md`。
 
 ## M9 组件库与文档站
 
-目标：所有高层 UI 复用同一套组件与主题。
+目标：`@uilo/kit` 即 base-vue，40 个基础组件各为独立 Git 仓 + 独立 npm 包；只保留父级聚合文档站。方案见 `architecture.md` §27。
 
-- [ ] `@uilo/ui-core` 补齐表单/表格/弹窗/反馈类组件（对照现有页面需求）。
-- [ ] `ui-business` 提炼第二复用场景组件（安装卡片、发布状态卡、错误卡片等）。
-- [ ] Histoire + VitePress 文档站（组件状态矩阵 a11y）。
-- [ ] Dark/system/brand token 覆盖样例页。
-- [ ] 响应式能力：布局组件容器查询、断点白名单（Stylelint）、窄屏行为矩阵；Histoire 覆盖 320/480/640/768 容器与 320–1440 视口，断言无横向溢出。
-- [ ] 设计语言落地：OKLCH token、语义补全（`state-*-bg/fg`、`border-input`、`bg-accent`）、`UButton` 样板、密度（控件 28/32/36、行 36/40）、禁止渐变/玻璃/多强调色。
-- 验收：组件文档 + 截图入库；Launcher/Admin 全部使用 `@uilo/ui`，无重复实现（`grep` 审计为 0）；响应式视口/容器用例通过；风格 token 与禁止项通过 `pnpm lint:style`。
-- 先读：`组件规范.md`、`前端样式规范.md`、`页面拆分规范.md`。
+**已完成（待按新结构迁移）**
+
+- [x] 18 个基础组件的实现与测试：Button/Input/Textarea/Select/Checkbox/Switch/FormField/Card/Alert/Badge/Spinner/Empty/Table/Tabs/Pagination/Dialog/Drawer/Tooltip；每个已有 TSDoc、meta、i18n、中英文示例与测试。
+- [x] 非组件通用包：`use-id`、`use-controllable-state`。
+- [x] VitePress 文档生成器：扫描 TSDoc + meta + 示例，产出中英双语页面、sidebar、总览与 README；中文唯一源，示例按 `.vue` / `.en-US.vue` 分语言。
+- [x] Dark/system/brand token 与 OKLCH 基础 token 已写入 `tokens.css`。
+
+**P0 结构收口**
+
+- [x] 删除 `core/icons/utils/business` 四个三级包：tokens 迁入 `packages/commons/tokens`（`@uilo/kit-tokens`），其余三个空壳解除 submodule（远端仓保留）。
+- [x] 分类目录：`packages/kit/packages/{basic,form,feedback,layout,navigation,overlay,data,hooks,commons}`；组件按 `meta.category` 归位。
+- [x] 命名统一：`@uilo/base-*` → `@uilo/kit-*`，`Base*` → `U*`，文件改 `U*.vue`；meta、示例、文档、测试同步。
+- [x] 清理分类目录 `node_modules` 残留；workspace 改为 `packages/*/*`。
+- [x] 父站生成器改为扫描分类目录并按 category 分组；删除组件内独立 VitePress 站。
+- [x] 构建配置上移 CLI：`@uilo/cli-config` 提供 `defineComponentConfig`，组件 `vite.config.ts` 只导入一行。
+- [x] 全局前端配置：`@uilo/kit-config` 提供 `UiloConfigProvider`、`useUiloConfig`、`useUiloLocale`，默认语言 `zh-CN`、默认尺寸 `md`；有 size 的组件接入全局默认值。
+- [x] 浮层复用：`@uilo/kit-overlay` 提供 `useAnchorStyle` 与 `useDismiss`，popover/dropdown 共用。
+
+**P1–P4 拆仓与补齐**
+
+- [ ] P1 拆仓验证：button、input、checkbox、tooltip、dialog 五个仓拆为独立 Git 仓 + submodule，落 `AGENTS.md`、规则 submodule、`pnpm-lock.yaml`，跑通独立 `pnpm ci` 与发布。
+- [ ] P2 存量拆仓：其余 13 个现有组件拆仓。
+- [x] P3 新增 22 个组件，补齐到 40 个（清单见 `architecture.md` §27.6）：icon-button、link、radio、radio-group、slider、label、toast、progress、skeleton、error-state、stack、grid、divider、toolbar、breadcrumb、menu、sidebar、popover、dropdown、data-grid、list、tree。
+- [ ] 响应式能力：容器查询、断点白名单、320–1440 视口与容器宽度用例，无横向溢出。
+- [ ] 设计语言落地：语义 token 补全、Stylelint 禁止项、`UButton` 样板与密度迁移。
+- [ ] Launcher/Admin 全量切到 `@uilo/kit`，`grep` 审计无重复实现。
+
+- 当前验证：40 个组件全部构建通过；43 个测试文件 / 97 项通过；`docs:gen` 无翻译缺失；`docs:build` 通过；`@uilo/kit` typecheck/build 通过。
+- 验收：40 个组件仓 CI 全绿；父站 `docs:gen` 两次无 diff、`docs:build` 通过；组件文档 + 关键截图入库；独立组件仓可 `pnpm ci` 并发布；响应式与 token 检查通过。
+- 先读：`组件规范.md`、`前端样式规范.md`、`页面拆分规范.md`、`组件文档与示例.md`。
 
 ## M10 发布门禁与首次真包
 

@@ -12,10 +12,10 @@ const leafRepos = [
   'packages/platform/shared',
   'packages/hub/server',
   'packages/hub/admin',
-  'packages/ui/packages/core',
-  'packages/ui/packages/icons',
-  'packages/ui/packages/business',
-  'packages/ui/packages/utils',
+  'packages/kit/packages/core',
+  'packages/kit/packages/icons',
+  'packages/kit/packages/business',
+  'packages/kit/packages/utils',
   'packages/cli/packages/create',
   'packages/cli/packages/dev',
   'packages/cli/packages/build',
@@ -23,7 +23,7 @@ const leafRepos = [
   'packages/cli/packages/publish',
 ];
 
-const aggregateRepos = ['packages/ui', 'packages/cli'];
+const aggregateRepos = ['packages/kit', 'packages/cli'];
 
 const devDependencies = {
   '@uilo/lint-config': 'workspace:*',
