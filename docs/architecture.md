@@ -951,15 +951,15 @@ commons/tokens  ←  commons/config  ←  components/*  ←  @uilo/kit（聚合�
 
 ### 27.4 独立组件仓的必备内容
 
-每个 `ui-<name>` 仓必须自带：
+每个 `kit-<name>` 仓必须自带：
 
 - `package.json`（`name: @uilo/kit-<name>`、`packageManager`、`engines.node >=24`、`peerDependencies.vue`）。
 - `src/U<Name>.vue`、`src/<name>.types.ts`（TSDoc 中文）、`src/meta.ts`、`src/i18n/en-US.json`、`src/index.ts`。
-- `examples/`（`*.vue` + `*.en-US.vue`）、`tests/`、`README.md`。
+- `examples/`（`*.vue` + `*.en-US.vue`）、`tests/`、`README.md` / `README.en.md`（生成后提交入库，供仓库首页与 npm 页面展示）。
 - 组件级 E2E：`tests/e2e/<name>.spec.ts`、`playwright.config.ts`、fixture（Vite build + preview）；`test:e2e` 可在组件仓独立执行。
 - `vite.config.ts`（用 `@uilo/cli-config`）、`tsconfig.json`（extends `@uilo/lint-config/tsconfig`）、`eslint.config.mjs`、`stylelint.config.mjs`、`lint-staged.config.mjs`。
 - `.nvmrc`、`.editorconfig`、`.gitattributes`、`.prettierignore`、`.npmrc`、`pnpm-lock.yaml`。
-- `scripts/ci.mjs`、`scripts/rules-check.mjs`、`AGENTS.md`。
+- `AGENTS.md`；`ci` 与 `test:rules` 分别由 `@uilo/cli-config` 的 `uilo-ci`、`@uilo/cli-rules` 的 `uilo-rules` 提供，不在子仓复制脚本。
 - 规则 submodule：`docs/agents/core`、`docs/agents/testing`、`docs/agents/frontend`。
 - 不包含独立 VitePress 站；文档由父仓生成。
 
@@ -969,10 +969,10 @@ commons/tokens  ←  commons/config  ←  components/*  ←  @uilo/kit（聚合�
 - 文档生成脚本属于 CLI（`@uilo/cli-docs`），组件仓可 `uilo-docs --root . --standalone` 独立生成 README，不依赖父仓。
 - 规则校验属于 CLI（`@uilo/cli-rules`）：各仓 `test:rules` 统一执行 `uilo-rules check`，不再复制 `scripts/rules-check.mjs`。
 - 中英文规则不变：中文是唯一源，英文只写 `en-US.json`；生成物禁止手改；`docs:gen` 连续两次无 diff。
-- 组件 README 由 `@uilo/cli-docs` 生成后写回各自仓，或用简短手写定位 + 链接到父站；不维护第二套 API 表。
-- 测试与文档均由组件仓各自管理；父仓 `@uilo/kit` 只用 `pnpm -r` 聚合调用 `test`、`test:e2e`、`docs:gen`。
+- 组件 README 由 `@uilo/cli-docs` 在各组件仓执行 `uilo-docs --root . --standalone` 生成后提交入库，内容自足（安装、样式、用法、API、示例），不维护第二套 API 表，也不依赖父站链接。
+- 测试与文档均由组件仓各自管理；父仓 `@uilo/kit` 只用 `pnpm -r` 聚合调用 `test`、`test:e2e`、`docs:gen`；聚合 `docs:gen` 只生成站点页面与 sidebar，不写子仓 README。
 - 发布：每个组件独立版本（Changesets 或各仓 `pnpm publish`），`@uilo/kit` 用 caret 聚合；`dist` 不入库。
-- 独立仓 CI 依赖内部 registry（Verdaccio 或 GitHub Packages），发布顺序：`ui-tokens` → `cli-config`/`ui-config`/`ui-overlay`/`use-*` → 组件 → `@uilo/kit`。
+- 独立仓 CI 依赖内部 registry（Verdaccio 或 GitHub Packages），发布顺序：`kit-tokens` → `cli-config`/`kit-config`/`kit-overlay`/`use-*` → 组件 → `@uilo/kit`。
 
 ### 27.5.1 浮层挂载
 
