@@ -74,7 +74,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm -r --filter "./packages/platform/*" --filter "./packages/kit/packages/commons/*" --filter "./packages/kit" --if-present run build
+      - run: pnpm --filter "@uilo/kit..." --filter "@uilo/i18n..." --filter "@uilo/shared..." --filter "@uilo/tracker..." --filter "@uilo/bridge..." --filter "@uilo/cli-config..." --if-present run build
       - run: pnpm --dir ${{ matrix.package }} run ci
 
   components:
