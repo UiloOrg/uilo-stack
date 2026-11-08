@@ -75,6 +75,7 @@ uilo-stack/
 │   │   ├── launcher/               # @uilo/launcher（Electron，private）
 │   │   └── shell/                  # Rust 原生引导壳（非 npm 包）
 │   ├── platform/
+│   │   ├── i18n/                    # @uilo/i18n
 │   │   ├── sdk/                    # @uilo/sdk
 │   │   ├── bridge/                 # @uilo/bridge
 │   │   ├── tracker/                # @uilo/tracker
@@ -116,7 +117,7 @@ packages:
 
 ### 3.3 依赖方向
 
-- **应用层**：`launcher` → `shared` / `tracker` / `kit-tokens`；`hub-admin` → `shared` / `kit` / `kit-tokens`；子应用 → `sdk` → `bridge` / `tracker` / `shared`。
+- **应用层**：`launcher` → `shared` / `tracker` / `kit-tokens` / `i18n`；`hub-admin` → `shared` / `kit` / `kit-tokens` / `i18n`；子应用 → `sdk` → `bridge` / `tracker` / `shared` / `i18n`。
 - **组件层**：`@uilo/kit`（聚合）→ 40 组件 / 2 hooks / 3 commons；组件 → `kit-config` / `kit-overlay` / hooks。
 - **工具层**：`@uilo/cli` → 8 个 `cli-*`；组件仓与各子仓以 devDependency 使用 `cli-config` / `cli-rules` / `cli-docs`。
 - **服务层**：`hub-server` 无内部包依赖，独立部署。
@@ -411,22 +412,22 @@ sequenceDiagram
 
 | 端         | 方案                                                                                                                 |
 | ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| Launcher   | vue-i18n + 内置 JSON；系统语言检测 + 手动覆盖；持久化设置                                                            |
-| Hub Admin  | vue-i18n + 内置 JSON；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言                           |
+| Launcher   | `@uilo/i18n` + JSON 语言包；系统语言检测 + 手动覆盖；持久化设置                                                      |
+| Hub Admin  | `@uilo/i18n` + JSON 语言包；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言                     |
 | @uilo/kit  | 组件不硬编码文案；`UiloConfigProvider` 接收 locale、文案字典、theme/brand/token 覆盖；内置 zh-CN/en-US 与 light/dark |
 | Hub 元数据 | `AppTranslation` 按 locale 独立字段，后台按语言 tab 维护                                                             |
 | Hub 接口   | `Accept-Language` 返回本地化 `message`；稳定 `code` 供前端翻译                                                       |
-| 子应用模板 | CLI 模板内置 vue-i18n + `locales/`；默认取 `AppContext.locale`；开发者自行翻译                                       |
+| 子应用模板 | CLI 模板内置 `@uilo/i18n` + `locales/`；默认取 `AppContext.locale`；开发者自行翻译                                   |
 
 ### 10.2 约定
 
 - 支持语言：`zh-CN`、`en-US`；BCP 47 标识。
 - 回退链：用户选择 → 系统语言 → 国家推荐语言 → `zh-CN`。
 - `@uilo/shared` 提供 `SUPPORTED_LOCALES`、`DEFAULT_LOCALE = 'zh-CN'`、`normalizeLocale()`；不提供翻译运行时。
-- key 规范：`domain.component.key`，如 `market.app.install`。
-- 日期、数字、货币、相对时间统一用 `Intl`，不进语言包。
-- 语言包随版本发布，不做远程增量；CI 校验两种语言 key 完全一致。
-- 各应用自行安装 vue-i18n，不新增 `@uilo/i18n` 包。
+- key 规范：英文点分层 `domain.component.key`，如 `market.app.install`；中文 JSDoc 由构建生成。
+- 日期、数字、货币、复数使用 ICU 模板或 `Intl`；模板进语言包，格式化由 `intl-messageformat` 完成。
+- 语言包默认随版本内置；远程语言包可选，必须 HTTPS + 签名校验，缺 key 回退 `zh-CN`。CI 校验所有语言 key 一致。
+- 统一使用 `@uilo/i18n` 独立包，禁止各应用重复实现；应用只保留对象访问，不提供 `t('key')`。
 - 责任边界：第三方应用自行负责翻译与语言包；内置自研应用以 `zh-CN` 为源语言，增量生成目标语言并人工校对；平台只提供 key 规范与校验工具。
 
 ### 10.3 Hub 元数据
@@ -447,7 +448,7 @@ AppTranslation(appId, locale, displayName, description, screenshots, tags)
 
 ### 10.5 Launcher 与子应用
 
-- Launcher 用 `app.getLocale()` 检测系统语言，用户选择写入本地设置，`vue-i18n` 运行时切换。
+- Launcher 用 `app.getLocale()` 检测系统语言，用户选择写入本地设置，`@uilo/i18n` 运行时切换。
 - `AppContext.locale` 注入 Launcher 当前语言；子应用模板据此初始化，匹配不到回退 `zh-CN`。
 - 子应用可自行提供语言切换，不影响 Launcher；平台不代为翻译子应用文案。
 
@@ -742,11 +743,12 @@ POST /v1/payments/callback                                    -> 远期
 | 包管理     | pnpm + Turborepo + Changesets（2026 monorepo 主流组合）                                                      |
 | 语言       | TypeScript 5.x，Node 24 LTS（开发与 CI 统一）                                                                |
 | 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界）                                                                 |
-| Launcher   | Electron 33.x（当前实现）；目标随 M10 升级到 stable 45.x、electron-vite、Vue3、Pinia、vue-i18n               |
+| Launcher   | Electron 33.x（当前实现）；目标随 M10 升级到 stable 45.x、electron-vite、Vue3、Pinia、@uilo/i18n             |
 | Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ、`@fastify/rate-limit`、TOTP、Argon2id          |
 | 邮件       | SMTP / 邮件服务 API（凭据由项目负责人提供）                                                                  |
 | 可观测性   | Pino 结构化日志、指标与告警（OpenTelemetry 后接）                                                            |
-| Hub Admin  | Vue3 + Vite + Pinia + Vue Router + vue-i18n + `@uilo/kit`                                                    |
+| 多语言     | `@uilo/i18n` + `intl-messageformat`；zh-CN 唯一源，构建生成类型与中文 JSDoc                                  |
+| Hub Admin  | Vue3 + Vite + Pinia + Vue Router + `@uilo/i18n` + `@uilo/kit`                                                |
 | UI         | Vue3 + Vite + VitePress + Histoire                                                                           |
 | CLI        | TypeScript + tsup + commander                                                                                |
 | 原生壳     | Rust（clap、serde、reqwest、windows-rs、objc2）                                                              |
@@ -1057,3 +1059,31 @@ commons/tokens  ←  commons/config  ←  components/*  ←  @uilo/kit（聚合�
 - 独立组件仓的 CI 不能用 workspace 协议，依赖必须走内部 registry；发布顺序错了会装不上。
 - 组件之间禁止互相依赖，否则 40 仓会出现版本环。
 - 删除 `core/icons/utils/business` 前先把 tokens 迁出并验证 18 个组件样式仍加载；远端仓不删除。
+
+## 28. 多语言与客户端标识（2026-11-08 定稿）
+
+### 28.1 @uilo/i18n
+
+- 独立包 `packages/platform/i18n`（`UiloOrg/i18n`），职责：核心格式化、Vue 响应式对象、服务端格式化、类型与语言包生成。
+- 语言包 JSON：`zh-CN` 唯一源，`en-US` / `ja-JP` 同 key；ICU MessageFormat，`intl-messageformat` 格式化。
+- 对象访问 `i18n.launcher.auth.title`；英文 key + 生成的中文 JSDoc；带 ICU 参数的叶子是函数。
+- 构建期 `uilo-i18n generate/check` 生成 `messages.d.ts`、目标语言骨架并阻断缺 key。
+- 语言包内置 + 可远程更新；缺失回退 `zh-CN`。
+- 应用（launcher/admin）删除 `vue-i18n`，统一 `@uilo/i18n/vue`；组件库不内置文案。
+- 服务端独立语言包，按 locale 返回 `{ code, message }`；前端直接展示 message，仅传输层错误本地兜底。
+- 文档多语言仍由 `@uilo/cli-docs` 构建期生成，不依赖运行时包。
+
+### 28.2 客户端标识
+
+| 端       | `X-Uilo-Client-Type` | User-Agent                                                      |
+| -------- | -------------------- | --------------------------------------------------------------- |
+| launcher | `launcher`           | `UiloLauncher/<version> (<platform>; Electron/<version>)`       |
+| 子应用   | `app`                | `UiloApp/<appId>/<appVersion> UiloLauncher/<hostVersion> (...)` |
+| web      | `web`                | 浏览器自身 UA                                                   |
+| cli      | `cli`                | `UiloCli/<version>`                                             |
+| server   | `server`             | `UiloHubServer/<version>`                                       |
+
+- 版本读各自 `package.json`；子应用从 `AppContext` 的 `appId` / `version` / `hostVersion` 读取。
+- 语言用 `Accept-Language`，不塞进 UA。
+- 服务端解析后写入请求上下文，用于版本偏斜、兼容提示、遥测与审计；不作为鉴权。
+- 详见 `docs/uilo-rules/frontend/国际化.md` 与 `docs/uilo-rules/api/hub-api.md`。

@@ -24,6 +24,9 @@ graph LR
   M8 --> M11
   M11 --> M10[M10 发布门禁与首个真包]
   M12 --> M10
+  M2 --> M13[M13 多语言与客户端标识]
+  M11 --> M13
+  M13 --> M10
 ```
 
 | 阶段 | 内容                                                                                         | 里程碑对应            |
@@ -41,6 +44,7 @@ graph LR
 | M10  | 发布门禁接入与首次真包发布                                                                   | §22、`发布前必测.md`  |
 | M11  | Launcher UI 与运行时体验（小弹窗、市场、详情、设置、账号、自身更新）                         | 新增（2026-11）       |
 | M12  | 组件发布与应用接入（Verdaccio、独立安装、kit 落地）                                          | 新增（2026-11）       |
+| M13  | 多语言与客户端标识（@uilo/i18n、ICU、UA/Client-Type、服务端 locale）                         | 新增（2026-11）       |
 
 ### 当前状态（2026-11-08）
 
@@ -60,6 +64,7 @@ graph LR
 | M10  | 0/9         | 未开始                                                         |
 | M11  | 新增        | Launcher UI 与运行时体验                                       |
 | M12  | 新增        | 组件发布与应用接入                                             |
+| M13  | 新增        | 多语言与客户端标识                                             |
 
 **关键路径**
 
@@ -281,7 +286,7 @@ graph LR
 
 ## M10 发布门禁与首次真包
 
-目标：一切可发布，可回滚。依赖 M11（UI 与安全基线）与 M12（组件发布与应用接入）。
+目标：一切可发布，可回滚。依赖 M11（UI 与安全基线）、M12（组件发布与应用接入）与 M13（多语言与客户端标识）。
 
 - [ ] `scripts/release-gate.mjs` 从占位_refs 变强制：Launcher 安装、resources 更新、补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布全量通过。
 - [ ] Docker Compose 上最新 Hub → Admin → Postgres → Redis → Nginx，本地部署验收。
@@ -369,6 +374,23 @@ graph LR
 - 先读：`架构与仓库.md`、`发布与更新.md`、`组件文档与示例.md`、`测试框架.md`。
 
 ---
+
+## M13 多语言与客户端标识
+
+目标：运行时多语言统一到 `@uilo/i18n`，对象访问 + ICU + 类型生成；请求带 UA 与客户端类型；服务端按 locale 返回文案。
+
+- [ ] 创建 `packages/platform/i18n` 独立仓（`UiloOrg/i18n`）、规则 submodule、CI 与 README/AGENTS。
+- [ ] 核心：语言包注册、fallback、ICU 格式化缓存、远程语言包加载。
+- [ ] Vue：`createVueI18n` 响应式 Proxy、函数叶子、`setLocale`。
+- [ ] CLI：`uilo-i18n generate/check`，生成 `messages.d.ts`（中文 JSDoc）与目标语言骨架；CI 阻断缺 key。
+- [ ] launcher 迁移试点：删除 `vue-i18n`，语言包改 JSON，模板改对象访问。
+- [ ] hub-admin 迁移。
+- [ ] Hub Server：独立语言包、错误 message 按 locale 生成，保持 `{ code, message, requestId }`。
+- [ ] 客户端标识：`@uilo/shared` 提供 `buildUserAgent` / `clientHeaders`；launcher、子应用、web、cli、server 接入。
+- [ ] 服务端解析 UA / `X-Uilo-Client-Type`，写入请求上下文、日志与版本偏斜。
+- [ ] 文档：更新国际化、hub-api、版本兼容与发布前必测。
+- 验收：`uilo-i18n check`、`pnpm typecheck`、语言切换截图、服务端 locale 用例、请求头断言。
+- 先读：`国际化.md`、`hub-api.md`、`版本与兼容.md`、`测试环境与纪律.md`。
 
 ## 悬而未决（进入对应阶段前先决策）
 
