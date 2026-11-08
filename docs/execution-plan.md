@@ -64,7 +64,7 @@ graph LR
 | M10  | 0/9         | 未开始                                                         |
 | M11  | 新增        | Launcher UI 与运行时体验                                       |
 | M12  | 新增        | 组件发布与应用接入                                             |
-| M13  | 新增        | 多语言与客户端标识                                             |
+| M13  | 进行中      | 核心已完成；远程语言包与发布验证待 M10                         |
 
 **关键路径**
 
@@ -137,7 +137,7 @@ graph LR
 - [ ] 版本与兼容：`/v1` 只增不改、弃用 ≥ 6 个月、三方版本偏斜矩阵。
 - [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链、通知、自启已实现。
 - [ ] 托盘：转 M11。
-- [ ] 国际化：key 一致性校验已有；统一到 `@uilo/i18n`（对象访问、ICU、类型生成）转 M13。
+- [x] 国际化：已统一到 `@uilo/i18n`（对象访问、ICU、类型生成）；第三方语言包流程随 M13 收尾。
 - 验收：专题登记齐全；权限矩阵/越权 403、协议未签 403、配额超限、遥测同意/删除、单实例/深链用例可执行。
 
 ## M2 Hub 后端最小闭环
@@ -380,16 +380,16 @@ graph LR
 
 目标：运行时多语言统一到 `@uilo/i18n`，对象访问 + ICU + 类型生成；请求带 UA 与客户端类型；服务端按 locale 返回文案。
 
-- [ ] 创建 `packages/platform/i18n` 独立仓（`UiloOrg/i18n`）、规则 submodule、CI 与 README/AGENTS；根 CI matrix 加入该包。
-- [ ] 核心：语言包注册、fallback、ICU 格式化缓存、远程语言包加载。
-- [ ] Vue：`createVueI18n` 响应式 Proxy、函数叶子、`setLocale`。
-- [ ] CLI：`uilo-i18n generate/check`，生成 `messages.d.ts`（中文 JSDoc）与目标语言骨架；CI 阻断缺 key。
-- [ ] launcher 迁移试点：删除 `vue-i18n`，语言包改 JSON，模板改对象访问；launcher `package.json` 版本通过 `app.getVersion()` 注入。
-- [ ] hub-admin 迁移。
-- [ ] Hub Server：独立语言包、错误 message 按 locale 生成，保持 `{ code, message, requestId }`。
-- [ ] 客户端标识：`@uilo/shared` 提供 `buildUserAgent` / `clientHeaders`；launcher、子应用、web、cli、server 接入；web 只带 `X-Uilo-Client-Type`，不生成 UA。
-- [ ] 服务端解析 UA / `X-Uilo-Client-Type`，写入请求上下文、日志与版本偏斜。
-- [ ] 文档：更新国际化、hub-api、版本兼容与发布前必测。
+- [x] 创建 `packages/platform/i18n` 独立仓（`UiloOrg/i18n`）、规则 submodule、CI 与 README/AGENTS；根 CI matrix 加入该包。
+- [x] 核心：语言包注册、fallback、ICU 格式化缓存、远程语言包加载。
+- [x] Vue：`createVueI18n` 响应式 Proxy、函数叶子、`setLocale`。
+- [x] CLI：`uilo-i18n generate/check`，生成 `messages.d.ts`（中文 JSDoc）与目标语言骨架；CI 阻断缺 key。
+- [x] launcher 迁移试点：删除 `vue-i18n`，语言包改 JSON，模板改对象访问；launcher `package.json` 版本通过 `app.getVersion()` 注入。
+- [x] hub-admin 迁移。
+- [x] Hub Server：独立语言包、错误 message 按 locale 生成，保持 `{ code, message, requestId }`。
+- [x] 客户端标识：`@uilo/shared` 提供 `buildUserAgent` / `clientHeaders`；launcher、子应用、web、cli、server 接入；web 只带 `X-Uilo-Client-Type`，不生成 UA。
+- [x] 服务端解析 UA / `X-Uilo-Client-Type`，写入请求上下文、日志与版本偏斜。
+- [x] 文档：更新国际化、hub-api、版本兼容与发布前必测。
 - 验收：`uilo-i18n check`、`pnpm typecheck`、语言切换截图、服务端 locale 用例、请求头断言。
 - 先读：`国际化.md`、`hub-api.md`、`版本与兼容.md`、`测试环境与纪律.md`。
 
