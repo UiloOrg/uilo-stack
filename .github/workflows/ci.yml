@@ -50,17 +50,16 @@ jobs:
           - packages/platform/test-utils
           - packages/hub/server
           - packages/hub/admin
-          - packages/ui
-          - packages/kit/packages/core
-          - packages/kit/packages/icons
-          - packages/kit/packages/business
-          - packages/kit/packages/utils
+          - packages/kit
           - packages/cli
           - packages/cli/packages/create
           - packages/cli/packages/dev
           - packages/cli/packages/build
           - packages/cli/packages/validate
           - packages/cli/packages/publish
+          - packages/cli/packages/config
+          - packages/cli/packages/docs
+          - packages/cli/packages/rules
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,4 +73,33 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --dir ${{ matrix.package }} ci
+      - run: pnpm --dir ${{ matrix.package }} run ci
+
+  components:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.UILO_RULES_TOKEN }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter "./packages/kit/packages/commons/*" run build
+      - run: pnpm --filter "./packages/kit/packages/hooks/*" run build
+      - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 run ci
+
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --manifest-path packages/runtime/shell/Cargo.toml
+      - run: cargo build --manifest-path packages/runtime/shell/Cargo.toml

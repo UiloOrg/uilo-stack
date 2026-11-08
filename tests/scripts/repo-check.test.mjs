@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { checkRepo, EXEMPT } from '../../scripts/repo-check.mjs';
+import { checkProject } from '../../scripts/repo-check.mjs';
 
 async function withTemp(fn) {
   const dir = await mkdtemp(join(tmpdir(), 'uilo-repo-check-'));
@@ -16,66 +15,141 @@ async function withTemp(fn) {
   }
 }
 
-async function writeRepo(root, rel, scripts, readme = true) {
+const plusJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+async function writeLibrary(root, rel, overrides = {}) {
   const dir = join(root, rel);
   await mkdir(dir, { recursive: true });
   await writeFile(
     join(dir, 'package.json'),
-    `${JSON.stringify({ name: rel, scripts }, null, 2)}\n`,
+    plusJson({
+      name: '@uilo/demo',
+      description: 'demo',
+      engines: { node: '>=24' },
+      packageManager: 'pnpm@9.15.0',
+      repository: { type: 'git', url: 'https://github.com/UiloOrg/demo.git' },
+      publishConfig: { registry: 'http://localhost:4873', access: 'restricted' },
+      scripts: {
+        build: 'tsup',
+        typecheck: 'tsc --noEmit',
+        test: 'vitest run',
+        lint: 'eslint .',
+      },
+      ...overrides,
+    }),
   );
-  if (readme) await writeFile(join(dir, 'README.md'), '# repo\n');
-  return { label: rel, dir };
+  await writeFile(
+    join(dir, 'README.md'),
+    '# demo\n\n## 安装\n\n```bash\npnpm add @uilo/demo\n```\n',
+  );
+  await writeFile(
+    join(dir, 'AGENTS.md'),
+    '# demo\n\n规则见 `docs/agents/AGENTS.md`，命令 `pnpm test`。\n',
+  );
+  await writeFile(join(dir, '.gitignore'), 'node_modules/\n');
+  return { label: rel, dir, type: 'library', repo: true };
 }
 
-const fullScripts = {
-  build: 'tsup',
-  typecheck: 'tsc --noEmit',
-  lint: 'eslint .',
-  test: 'vitest run',
-};
-
-test('齐全的仓库无失败项', async () => {
+test('完整的库项目无问题', async () => {
   await withTemp(async (root) => {
-    const repo = await writeRepo(root, 'packages/demo', fullScripts);
-    assert.deepEqual(checkRepo(repo, root), []);
+    const project = await writeLibrary(root, 'packages/demo');
+    assert.deepEqual(checkProject(project, root), []);
   });
 });
 
-test('缺少 README 与命令时报错', async () => {
+test('缺少 README、AGENTS 与命令时报错', async () => {
   await withTemp(async (root) => {
-    const repo = await writeRepo(root, 'packages/demo', { test: 'vitest run' }, false);
-    const failures = checkRepo(repo, root);
-    assert.ok(failures.some((f) => f.includes('README')));
-    assert.ok(failures.some((f) => f.includes('typecheck')));
-    assert.ok(failures.some((f) => f.includes('lint')));
-    assert.ok(failures.some((f) => f.includes('build')));
-  });
-});
-
-test('有 dev 无 build 可通过', async () => {
-  await withTemp(async (root) => {
-    const repo = await writeRepo(root, 'packages/app', {
-      ...fullScripts,
-      build: undefined,
-      dev: 'vite',
+    const project = await writeLibrary(root, 'packages/demo', {
+      scripts: { test: 'vitest run' },
     });
-    assert.deepEqual(checkRepo(repo, root), []);
+    await rm(join(project.dir, 'README.md'));
+    await rm(join(project.dir, 'AGENTS.md'));
+    const issues = checkProject(project, root);
+    assert.ok(issues.some((item) => item.level === 'error' && item.message.includes('README')));
+    assert.ok(issues.some((item) => item.level === 'error' && item.message.includes('AGENTS')));
+    assert.ok(issues.some((item) => item.level === 'error' && item.message.includes('typecheck')));
   });
 });
 
-test('配置包豁免 build/typecheck', async () => {
+test('README 缺少面向用户章节时给警告', async () => {
   await withTemp(async (root) => {
-    const [rel] = Object.keys(EXEMPT);
-    const repo = await writeRepo(root, rel, { test: 'node --test', format: 'prettier' });
-    assert.deepEqual(checkRepo(repo, root), []);
+    const project = await writeLibrary(root, 'packages/demo');
+    await writeFile(join(project.dir, 'README.md'), '# demo\n\n## 命令\n\npnpm test\n');
+    const issues = checkProject(project, root);
+    assert.ok(issues.some((item) => item.code === 'readme-user' && item.level === 'warn'));
   });
 });
 
-test('没有 package.json 的目录被跳过', async () => {
+test('发布包缺少 repository 与 publishConfig 时给警告', async () => {
   await withTemp(async (root) => {
-    const dir = join(root, 'empty');
+    const project = await writeLibrary(root, 'packages/demo', {
+      repository: undefined,
+      publishConfig: undefined,
+    });
+    const issues = checkProject(project, root);
+    assert.ok(issues.some((item) => item.code === 'pkg-repository'));
+    assert.ok(issues.some((item) => item.code === 'pkg-publish'));
+  });
+});
+
+test('规则主题缺少文件头字段时报错', async () => {
+  await withTemp(async (root) => {
+    const dir = join(root, 'docs/uilo-rules/core');
     await mkdir(dir, { recursive: true });
-    assert.equal(existsSync(join(dir, 'package.json')), false);
-    assert.deepEqual(checkRepo({ label: 'empty', dir }, root), []);
+    await writeFile(join(dir, 'README.md'), '# core\n');
+    await writeFile(join(dir, '规则.md'), '# 规则\n\n正文\n');
+    const issues = checkProject(
+      { label: 'docs/uilo-rules/core', dir, type: 'rules-topic', repo: false },
+      root,
+    );
+    assert.ok(issues.some((item) => item.level === 'error' && item.message.includes('适用')));
+  });
+});
+
+test('组件缺少 E2E 与元数据时报错', async () => {
+  await withTemp(async (root) => {
+    const dir = join(root, 'packages/kit/packages/basic/demo');
+    await mkdir(join(dir, 'src'), { recursive: true });
+    await mkdir(join(dir, 'examples'), { recursive: true });
+    await mkdir(join(dir, 'tests'), { recursive: true });
+    await writeFile(
+      join(dir, 'package.json'),
+      plusJson({
+        name: '@uilo/kit-demo',
+        version: '0.1.0',
+        files: ['dist'],
+        exports: { '.': {}, './style.css': './dist/index.css' },
+        peerDependencies: { vue: '^3.5.0' },
+        scripts: {
+          build: 'vite build',
+          typecheck: 'vue-tsc --noEmit',
+          test: 'vitest run',
+          lint: 'eslint .',
+          'test:rules': 'uilo-rules check',
+          'test:e2e': 'playwright test',
+          'docs:gen': 'uilo-docs --root . --standalone',
+          ci: 'uilo-ci',
+        },
+      }),
+    );
+    await writeFile(join(dir, 'README.md'), '# demo\n\n## 安装\n');
+    await writeFile(join(dir, 'README.en.md'), '# demo\n');
+    await writeFile(join(dir, 'AGENTS.md'), '# demo\n');
+    await writeFile(join(dir, '.gitignore'), 'dist/\n');
+    await writeFile(join(dir, 'tests/demo.test.ts'), 'test\n');
+    const issues = checkProject(
+      { label: 'packages/kit/packages/basic/demo', dir, type: 'component', repo: true },
+      root,
+    );
+    assert.ok(issues.some((item) => item.message.includes('tests/e2e')));
+    assert.ok(issues.some((item) => item.message.includes('src/meta.ts')));
+    assert.ok(issues.some((item) => item.message.includes('src/U*.vue')));
+  });
+});
+
+test('连续两次检查结果一致', async () => {
+  await withTemp(async (root) => {
+    const project = await writeLibrary(root, 'packages/demo');
+    assert.deepEqual(checkProject(project, root), checkProject(project, root));
   });
 });

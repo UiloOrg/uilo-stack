@@ -1,7 +1,7 @@
 # Uilo Stack 架构方案
 
-> 状态：一期落地版
-> 更新：2026-11-05
+> 状态：一期落地中（完成度见 `docs/execution-plan.md` 当前状态）
+> 更新：2026-11-08
 > 依据：豆包对话最终方案 + 后续确认决策（isolated 一期、socket 通信、per-user 安装、NestJS 技术栈、多语言、国家/地区）
 > 一句话：Uilo Stack 是一套「Electron 运行时只装一份 + 子应用独立原生入口」的桌面应用平台。
 
@@ -14,32 +14,32 @@ Uilo 由四部分组成：
 - **子应用**：独立原生引导壳（Windows `.exe` / macOS `.app`）+ `resources/` 资源目录；壳只负责找到并唤起 Launcher。
 - **配套包**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/kit`、`@uilo/cli`。
 
-一期范围：
+一期范围（目标与当前状态；完成度以 `docs/execution-plan.md` 的 M 阶段为准）：
 
-| 能力                     | 一期    | 说明                                                                  |
-| ------------------------ | ------- | --------------------------------------------------------------------- |
-| isolated 独立进程启动    | ✅      | 唯一实现的进程模式                                                    |
-| shared 共享主进程        | ❌ 暂缓 | schema 保留字段，运行时与 CLI 拒绝                                    |
-| 原生引导壳               | ✅      | 检测/安装 Launcher、`--run-app` 唤起                                  |
-| 应用市场、安装/卸载/更新 | ✅      | resources 整包覆盖更新，含回滚                                        |
-| 全局登录会话             | ✅      | Launcher 登录弹窗，子应用只拿短期 token                               |
-| 错误/遥测上报            | ✅      | `@uilo/tracker`，异步批量入库                                         |
-| 多语言 zh-CN / en-US     | ✅      | Launcher、Hub Admin、UI、元数据、接口提示                             |
-| 国家/地区配置            | ✅      | 应用级可见性 + 版本级可下载范围                                       |
-| 发布异步校验             | ✅      | Redis + BullMQ                                                        |
-| 第三方开发者发布         | ✅      | 审核 + 开发者协议 + 应用级协议 + 配额                                 |
-| 权限/角色/审计           | ✅      | 角色=权限包，直授/直拒，管理操作全审计                                |
-| 管理员 2FA               | ✅      | 管理员/reviewer/operator 强制                                         |
-| 2FA 恢复                 | ✅      | 10 个一次性恢复码 + 超管重置                                          |
-| 用户协议/隐私政策        | ✅      | 注册/首次启动同意，版本化记录                                         |
-| 投诉/申诉                | ✅      | 应用/版权/封禁；SLA 与审计                                            |
-| 配额                     | ✅      | 免费默认 + 运营调整 + 订阅扩容远期                                    |
-| 遥测同意与保留           | ✅      | 首次同意；内部 90 天、第三方 7 天可配置                               |
-| 性能上报                 | ✅      | 上报 Hub 分析，不设硬限制                                             |
-| 备份/可观测性            | ✅      | 本地 Compose、日志/指标/告警/备份恢复                                 |
-| 桌面壳                   | ✅      | 单实例、深链、托盘、通知、开机自启                                    |
-| 订阅与支付               | ❌ 远期 | 预留数据表与接口命名                                                  |
-| 三级 git submodule       | ✅      | 约 70 个仓库已推送；根仓 13 个二级，`kit` 43 个、`cli` 8 个三级已关联 |
+| 能力                     | 一期目标 | 当前状态 | 说明                                                      |
+| ------------------------ | -------- | -------- | --------------------------------------------------------- |
+| isolated 独立进程启动    | 是       | 完成     | 唯一实现的进程模式                                        |
+| shared 共享主进程        | 否       | 远期     | schema 保留字段，运行时与 CLI 拒绝                        |
+| 原生引导壳               | 是       | 完成     | Rust shell：检测/安装 Launcher、深链唤起；构建需 cargo    |
+| 应用市场、安装/卸载/更新 | 是       | 完成     | resources 整包覆盖更新与回滚；UI 体验在 M11 重构          |
+| 全局登录会话             | 是       | 完成     | Launcher 托管 refreshToken，子应用只拿短期 token          |
+| 错误/遥测上报            | 是       | 完成     | `@uilo/tracker` 队列与批量入库                            |
+| 多语言 zh-CN / en-US     | 是       | 完成     | Launcher、Admin、组件文档与 Hub 元数据                    |
+| 国家/地区配置            | 是       | 完成     | 应用级可见性 + 版本级可下载范围                           |
+| 发布异步校验             | 是       | 完成     | Redis + BullMQ                                            |
+| 第三方开发者发布         | 是       | 部分     | 审核/协议/配额流程已有模型，M5 管理端功能未实现           |
+| 权限/角色/审计           | 是       | 部分     | 权限模型与守卫已有；管理操作审计随 M5 收尾                |
+| 管理员 2FA               | 是       | 部分     | 登录与 2FA 校验已有；管理员端管理功能未实现               |
+| 2FA 恢复                 | 是       | 完成     | 10 个一次性恢复码 + 超管重置                              |
+| 用户协议/隐私政策        | 是       | 部分     | 同意记录已有；版本化重新同意未实现                        |
+| 投诉/申诉                | 是       | 部分     | 数据模型与接口已有；状态机与 SLA 未完成                   |
+| 配额                     | 是       | 部分     | 模型与运营调整已有；发布链路验证未完成                    |
+| 遥测同意与保留           | 是       | 部分     | 同意与 90 天策略已有；第三方 7 天策略未完成               |
+| 性能上报                 | 是       | 部分     | 启动耗时已有；内存与下载耗时指标未完成                    |
+| 备份/可观测性            | 是       | 未开始   | Compose、日志/指标/告警、备份恢复在 M10                   |
+| 桌面壳                   | 是       | 部分     | 单实例/深链/通知已有；托盘在 M11                          |
+| 订阅与支付               | 否       | 远期     | 预留数据表与接口命名                                      |
+| 三级 git submodule       | 是       | 完成     | 约 70 个仓库；根 13 个二级，kit 43 个、cli 8 个三级已关联 |
 
 ## 2. 术语
 
@@ -157,7 +157,22 @@ packages:
 - 全局能力：登录会话托管、access token 签发、`uilo://` 协议、`--run-app <appId>`。
 - 多语言与地区：系统语言/区域 + 用户手动覆盖，请求 Hub 时带 `locale`、`country`。
 - 观测：本地日志、崩溃捕获、遥测转发。
-- 更新：Launcher 自身升级与子应用 resources 更新是两条独立链路；自身更新策略可配置（自动下载 / 手动检查），默认自动下载并提示重启安装。
+- 更新：Launcher 自身升级与子应用 resources 更新是两条独立链路；自身更新策略可配置（自动下载 / 仅提示 / 手动），默认自动下载并提示重启安装。
+
+**UI 结构（M11 定稿）**
+
+Launcher 首先是 Electron 运行时入口，UI 只是轻量启动器；市场与管理是辅助能力，必须降权。
+
+- **窗口**：560×420 小弹窗，无边框、可拖动、置顶；失焦隐藏，但二级页、确认框、下载中不隐藏；关闭 = 隐藏到托盘。
+- **托盘**：常驻；左键切换显示，右键「显示启动器 / 设置 / 检查更新 / 退出」；不做全局快捷键。
+- **首页**：已安装应用 4 列格子；单击启动，右键「启动 / 详情 / 打开目录」；搜索只过滤已安装；更新用小圆点与底部一行提示，不弹窗。
+- **应用市场**：右上角入口进入的二级页；搜索 + 分类、每页 20 滚动加载；显示安装状态并可直接安装；点击进入详情。入口可用 `--hide-market` / `UILO_LAUNCHER_HIDE_MARKET` 隐藏，隐藏后保留已安装详情与后台更新。
+- **应用详情**：独立窗口，按 appId 单例；展示图标、名称、版本、简介、标签、截图、大小、来源与运营字段；已安装提供启动、更新（有更新时）、卸载。
+- **更新**：底部队列，并发默认 2、可配置；单个与全部更新；检查频率为启动时 + 每 6 小时 + 手动。
+- **设置**：语言/主题跟随系统、开机自启、启动器更新策略三档、子应用自动检查、遥测、版本与目录操作。
+- **账号**：登录、注册（邮箱 + 密码 + 验证码）、找回密码、TOTP、退出；不强制登录；验证通过后自动登录。
+
+完整任务与验收见 `docs/execution-plan.md` M11。
 
 ### 4.2 @uilo/hub-server（private）
 
@@ -727,7 +742,7 @@ POST /v1/payments/callback                                    -> 远期
 | 包管理     | pnpm + Turborepo + Changesets（2026 monorepo 主流组合）                                                      |
 | 语言       | TypeScript 5.x，Node 24 LTS（开发与 CI 统一）                                                                |
 | 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界）                                                                 |
-| Launcher   | Electron 45.x（2026-11 stable，跟随最新 stable；runtime 内置 Node 24）、electron-vite、Vue3、Pinia、vue-i18n |
+| Launcher   | Electron 33.x（当前实现）；目标随 M10 升级到 stable 45.x、electron-vite、Vue3、Pinia、vue-i18n               |
 | Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ、`@fastify/rate-limit`、TOTP、Argon2id          |
 | 邮件       | SMTP / 邮件服务 API（凭据由项目负责人提供）                                                                  |
 | 可观测性   | Pino 结构化日志、指标与告警（OpenTelemetry 后接）                                                            |
@@ -746,7 +761,7 @@ POST /v1/payments/callback                                    -> 远期
 
 1. 骨架与类型包（locale/region/错误码、pnpm workspace、Turbo、Changesets）。
 2. Hub 最小闭环：身份权限/审计、应用审核/协议/配额、邮箱验证、隐私同意与保留、Docker Compose 部署、应用/版本/多语言元数据/国家配置/错误过滤层/发布队列/签名 URL。
-3. Launcher 最小闭环：市场、安装、isolated 启动、`--run-app`、i18n、地区判定、单实例/深链/托盘/通知。
+3. Launcher 最小闭环：市场、安装、isolated 启动、`--run-app`、i18n、地区判定、单实例/深链/通知；托盘与小弹窗 UI 在 M11。
 4. Rust 壳 + CLI 打包：asar、resources、引导壳（含简易进度窗）、原生安装包、自签。
 5. 登录、更新、遥测、性能上报、可观测性与备份恢复。
 6. 组件库与文档站。
@@ -759,7 +774,7 @@ POST /v1/payments/callback                                    -> 远期
 - 兜底语言：`zh-CN`。
 - 安装范围：per-user。
 - 仓库落法：单仓 workspace + 三级 git submodule；根仓与 ui/cli 已配置并推送。
-- Launcher 自身更新：可配置自动下载 / 手动检查，默认 `auto`。
+- Launcher 自身更新：`auto`（自动下载并提示重启）/ `notify`（仅提示）/ `manual`（手动检查）三档，默认 `auto`；均不静默替换。
 - Hub 部署：Docker Compose 单机。
 - 代码签名：一期自签，发布前替换正式证书与公证。
 - Rust 壳：带简易进度窗。
@@ -782,7 +797,7 @@ POST /v1/payments/callback                                    -> 远期
 - 子应用能力：拥有完整 Node/系统能力；Electron 能力经 Launcher 封装；Hub 与 bridge 按 scope 白名单限制。
 - 遥测：首次启动征得同意；内部默认 90 天、第三方默认 7 天，可配置；不采集 IP/文件内容。
 - 部署：一期本地 Docker Compose；CI 先本地脚本，GitHub Actions 后接；Node 24 统一。
-- 桌面壳：Launcher 全局单实例；子应用按 `appId` 单实例；深链/托盘/通知/开机自启一期全做。
+- 桌面壳：Launcher 全局单实例；子应用按 `appId` 单实例；深链/通知/开机自启一期全做；托盘与小弹窗 UI 在 M11，不做全局快捷键。
 - 存储：一期本地磁盘，S3 兼容后接；性能只上报不设硬限制。
 - 版本：Hub API `/v1` 只增不改，弃用 ≥ 6 个月；Launcher/子应用/Hub 用兼容矩阵判定偏斜。
 
@@ -906,11 +921,11 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 | 灰度          | channel 配置 + 版本级国家策略上报 allowlist                                                      | 主流无内置灰度（electron-updater 有 stagingPercentage 或需自建渠道）；语义一致                                                                                                                                                 |
 | 版本语义      | semver 三段                                                                                      | electron-updater 严格 semver；四段版本会破坏比较                                                                                                                                                                               |
 | 回滚          | 本地 `resources.prev` + Hub 保留旧 release                                                       | 主流服务器端"保留最近 ≥2 个 release + 重发旧 `latest.yml`"即回滚；两者同时具备                                                                                                                                                 |
-| consent-first | `auto`/`manual` 双策略，均不静默替换                                                             | SoarStarter/主流推荐 `autoDownload=false` 或显式策略；无后engagement 更新应是用户同意导向                                                                                                                                      |
+| consent-first | `auto` / `notify` / `manual` 三档，均不静默替换                                                  | 主流推荐 `autoDownload=false` 或显式策略；更新应是用户同意导向                                                                                                                                                                 |
 | 通信          | Unix socket / named pipe + NDJSON JSON-RPC 2.0 + 方法白名单                                      | MCP 传输规范同构：newline-delimited JSON-RPC over 双向字节流，规范明示可平移到 Unix socket 等通道；Windows named pipe 带内核级 ACL 优势                                                                                        |
 | 共享运行时    | 运行时只装一份，子应用绑定 `requireLauncherVersion`                                              | Shared Pair（36 个 apt 应用共享 Electron 42/44 runtime，paired-not-floating）与 multi-tenant host 先例证明模式成立；"每个应用声明其测试过的 runtime major + 可多版本并存"是共同结论                                            |
 | monorepo      | pnpm + Turborepo + Changesets                                                                    | 2026 共识：pnpm workspace 默认；Turborepo 是低侵入默认任务运行器；Nx 仅多语言/治理需求时                                                                                                                                       |
-| Electron 版本 | 45.x（跟随 stable，2026-11）                                                                     | 当前 stable 45.2.x（Chromium 156 / Node 24.22）；文档原"33+"已过时，更新至跟随 stable                                                                                                                                          |
+| Electron 版本 | 当前实现 33.x；目标跟随 stable（2026-11 为 45.x）                                                | 升级到 45 需要主进程 API、electron-builder/updater 与原生模块兼容验证，列入 M11/M10 前置；未验证前不直接改依赖                                                                                                                 |
 
 依据链接：electron-builder signed manifests `website/docs/features/signed-update-manifests.md`、PR #9877；Tauri updater v2 文档与 tauri-updater-delta-core 研究（F4/F27）；MCP transports 规范（2026-07-28 stdio）；Shared Pair 仓库说明；releases.electronjs.org。
 

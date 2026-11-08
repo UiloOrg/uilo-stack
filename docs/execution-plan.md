@@ -1,7 +1,7 @@
 # Uilo Stack 一期执行计划
 
 > 依据：`docs/architecture.md`（§4–§22 里程碑与已定稿项）与 `docs/uilo-rules/*` 各专题
-> 更新：2026-11-07
+> 更新：2026-11-08
 > 用法：按阶段推进，状态用 `[ ] 待开始 / [x] 完成`；每阶段结束时必须实际执行验收命令并留证；架构文档只定方向，计划不重复设计。
 
 ## 0. 阶段总览与依赖
@@ -18,8 +18,12 @@ graph LR
   M6 --> M7[M7 更新链路]
   M6 --> M8[M8 登录与遥测]
   M1 --> M9[M9 组件库与文档站]
-  M7 --> M10[M10 发布门禁与首个真包]
-  M8 --> M10
+  M9 --> M12[M12 组件发布与应用接入]
+  M6 --> M11[M11 Launcher UI 与体验]
+  M7 --> M11
+  M8 --> M11
+  M11 --> M10[M10 发布门禁与首个真包]
+  M12 --> M10
 ```
 
 | 阶段 | 内容                                                                                         | 里程碑对应            |
@@ -35,6 +39,41 @@ graph LR
 | M8   | 登录与遥测                                                                                   | §22.5、§13、§17       |
 | M9   | 组件库与文档站                                                                               | §22.6                 |
 | M10  | 发布门禁接入与首次真包发布                                                                   | §22、`发布前必测.md`  |
+| M11  | Launcher UI 与运行时体验（小弹窗、市场、详情、设置、账号、自身更新）                         | 新增（2026-11）       |
+| M12  | 组件发布与应用接入（Verdaccio、独立安装、kit 落地）                                          | 新增（2026-11）       |
+
+### 当前状态（2026-11-08）
+
+| 阶段 | 完成/未完成 | 说明                                                           |
+| ---- | ----------- | -------------------------------------------------------------- |
+| M0   | 7/0         | 完成                                                           |
+| M1   | 19/0        | 完成                                                           |
+| 横向 | 5/7         | 账号补充、安全基线、隐私、运维、版本兼容、国际化、洋葱圈未完成 |
+| M2   | 11/3        | 洋葱圈收尾、Testcontainers、`/docs` 部署验证未完成             |
+| M3   | 5/2         | 原生进度窗、证书生成流水线未完成                               |
+| M4   | 5/0         | 完成                                                           |
+| M5   | 4/1         | 管理后台功能（权限/审计/审核/协议/配额/投诉）未完成            |
+| M6   | 9/0         | 最小闭环完成；托盘、详情页、UI 重构转 M11                      |
+| M7   | 10/0        | 完成；启动器自身更新接入转 M11/M10                             |
+| M8   | 8/2         | app 级 token、内存/下载指标未完成                              |
+| M9   | 14/4        | 组件发布/独立安装、响应式、token、应用接入未完成               |
+| M10  | 0/9         | 未开始                                                         |
+| M11  | 新增        | Launcher UI 与运行时体验                                       |
+| M12  | 新增        | 组件发布与应用接入                                             |
+
+**关键路径**
+
+1. M12（内部包发布 → 独立安装 → 应用接 kit）→ M10 真包。
+2. M11（Launcher UI + 安全基线 + 自身更新）→ M10 真包。
+3. 横向（CSP/导航/IPC 校验、发布密钥、可观测性、备份）→ M10 门禁。
+
+**当前阻塞（按影响排序）**
+
+1. 内部包未发布：40 个组件仓无法脱离 workspace 安装，launcher/admin 不能接 kit。
+2. Launcher 安装包构建、签名证书、产物托管未接入：无法产出可安装的 `v0.1.0`。
+3. Electron 安全基线缺失（CSP、导航拦截、权限拒绝、IPC 校验）：发布阻断。
+4. M5 管理后台功能未实现：第三方发布闭环不成立。
+5. 文档与实现状态不一致：`architecture.md` §1 的完成标记已在本轮修正为「目标 + 当前状态」。
 
 贯穿纪律（每阶段都要遵守）：改动面 → 先读 → 必须跑矩阵见根 `AGENTS.md`；测试/实例隔离见 `docs/uilo-rules/testing/测试环境与纪律.md`；UI 改动必须产出入参对比与关键元素截图；双语言 key 一致性校验随 M1 建立，此后每次文案改动都跑；每个子仓保持可完整运行并通过规范测试（要求见 `docs/uilo-rules/testing/测试框架.md` 的"子仓完整运行与测试要求"）。
 
@@ -90,7 +129,8 @@ graph LR
 - [x] 审核与协议：应用审核状态机、开发者协议 + 应用级协议、发布前协议校验与配额；投诉/申诉状态机未实现。
 - [ ] 运维：本地 Compose、日志/指标/告警/SLO、备份恢复、性能上报。
 - [ ] 版本与兼容：`/v1` 只增不改、弃用 ≥ 6 个月、三方版本偏斜矩阵。
-- [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链、通知、自启已实现；托盘未实现。
+- [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链、通知、自启已实现。
+- [ ] 托盘：转 M11。
 - [ ] 国际化：key 一致性校验已实现；内置应用 zh-CN 源增量生成与第三方自负责流程未实现。
 - 验收：专题登记齐全；权限矩阵/越权 403、协议未签 403、配额超限、遥测同意/删除、单实例/深链用例可执行。
 
@@ -163,7 +203,8 @@ graph LR
 - [x] isolated 启动 + socket bridge：NDJSON over Unix socket，`bridge.hello` 校验 token，`auth.getState`/`update.check`/`telemetry.report`/`log.write` 最小方法集。
 - [x] `UILO_BRIDGE_ENDPOINT/TOKEN/APP_CONTEXT` 环境变量注入 + `bridge.hello` 校验。
 - [x] Launcher 内卸载（删除目录 + 注册表项）；系统卸载联动未实现。
-- [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链（`uilo://app?appId=` / `uilo://market`）、安装通知、开机自启（IPC 开关）已实现；托盘未实现。
+- [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链（`uilo://app?appId=` / `uilo://market`）、安装通知、开机自启（IPC 开关）已实现。
+- [ ] 托盘、应用详情页、小弹窗 UI 重构：转 M11。
 - [x] i18n（zh-CN/en-US）；地区判定与用户覆盖未实现。
 - [x] Playwright E2E：isolated-start、market-visibility、install-uninstall 三个场景（`tests/e2e/launcher.spec.ts`）；本地 Hub stub + 临时 launcher 根 + 独立 Electron userData；连续两次 3/3 通过，报告 `tests/artifacts/<runId>/report/index.html`，截图归档 `docs/screenshots/e2e/launcher/`。
 - 验收：`pnpm test:e2e` 上述三场景通过；真机安装包一条龙（出包 → 安装 → 唤起 → 更新检查占位）。
@@ -232,7 +273,7 @@ graph LR
 - [x] P3 新增 22 个组件，补齐到 40 个（清单见 `architecture.md` §27.6）：icon-button、link、radio、radio-group、slider、label、toast、progress、skeleton、error-state、stack、grid、divider、toolbar、breadcrumb、menu、sidebar、popover、dropdown、data-grid、list、tree。
 - [ ] 响应式能力：容器查询、断点白名单、320–1440 视口与容器宽度用例，无横向溢出。
 - [ ] 设计语言落地：语义 token 补全、Stylelint 禁止项、`UButton` 样板与密度迁移。
-- [ ] Launcher/Admin 全量切到 `@uilo/kit`，`grep` 审计无重复实现。
+- [ ] Launcher/Admin 全量切到 `@uilo/kit`：转 M12。
 
 - 当前验证：40 个组件全部构建通过；43 个测试文件 / 97 项通过；`docs:gen` 无翻译缺失；`docs:build` 通过；`@uilo/kit` typecheck/build 通过。
 - 验收：40 个组件仓 CI 全绿；父站 `docs:gen` 两次无 diff、`docs:build` 通过；组件文档 + 关键截图入库；独立组件仓可 `pnpm ci` 并发布；响应式与 token 检查通过。
@@ -240,7 +281,7 @@ graph LR
 
 ## M10 发布门禁与首次真包
 
-目标：一切可发布，可回滚。
+目标：一切可发布，可回滚。依赖 M11（UI 与安全基线）与 M12（组件发布与应用接入）。
 
 - [ ] `scripts/release-gate.mjs` 从占位_refs 变强制：Launcher 安装、resources 更新、补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布全量通过。
 - [ ] Docker Compose 上最新 Hub → Admin → Postgres → Redis → Nginx，本地部署验收。
@@ -254,23 +295,103 @@ graph LR
 - 验收：`pnpm test:release:gate` 全绿；tag 与产物一一对应；演示可复现。
 - 先读：`发布与更新.md`、`发布前必测.md`、`安全与签名.md`。
 
+## M11 Launcher UI 与运行时体验
+
+目标：Launcher 首先是 Electron 运行时入口，UI 是轻量启动器；应用管理与市场降权、可隐藏。
+
+**窗口与托盘**
+
+- [ ] 主窗口 560×420，无边框、可拖动、置顶；失焦隐藏，但二级页、确认框、下载中不隐藏。
+- [ ] 托盘常驻：左键切换显示；右键菜单「显示启动器 / 设置 / 检查更新 / 退出」；不做全局快捷键。
+- [ ] 关闭 = 隐藏到托盘；退出只从托盘或设置页触发。
+
+**首页（已安装应用）**
+
+- [ ] 4 列格子、图标 56、最近启动优先；iconUrl 安装时缓存到应用目录，缺失或加载失败用名称首字母色块。
+- [ ] 单击启动；右键「启动 / 详情 / 打开目录」；搜索只过滤已安装。
+- [ ] 有更新时显示小圆点与底部一行「N 个更新 · 全部更新」，不弹窗打扰。
+
+**应用市场（二级页）**
+
+- [ ] 右上角入口打开；顶部搜索 + 分类筛选；每页 20，滚动到底加载。
+- [ ] 列表显示安装状态，可直接安装；点击列表项进入详情；安装后留在市场并标记已安装。
+- [ ] `--hide-market` 或 `UILO_LAUNCHER_HIDE_MARKET=1` 隐藏入口；隐藏后保留已安装详情与后台更新。
+
+**应用详情（独立窗口）**
+
+- [ ] 按 appId 单例；展示图标、名称、版本、简介、标签、截图、大小、来源与运营字段（评分/评论/版本历史依赖 Hub 接口，见悬而未决）。
+- [ ] 已安装显示启动、更新（有更新时）、卸载；未安装显示安装。
+- [ ] 更新/卸载成功后同步主窗口与市场列表。
+
+**更新**
+
+- [ ] 底部队列；并发默认 2、可配置（1–3）；支持单个更新与全部更新。
+- [ ] 进度、失败重试、断点续传与回滚沿用 M7 能力。
+- [ ] 检查频率：启动时 + 每 6 小时 + 设置页手动。
+
+**设置**
+
+- [ ] 语言与主题跟随系统（语言无匹配回退 zh-CN）；开机自启。
+- [ ] 启动器更新策略 auto/notify/manual；子应用自动检查开关。
+- [ ] 遥测开关、清空队列、隐私政策；版本、检查更新、日志目录、数据目录、配置目录。
+
+**账号**
+
+- [ ] 登录（邮箱 + 密码 + TOTP）、注册（邮箱 + 密码 + 验证码）、找回密码（邮箱 + 验证码 + 新密码）、退出。
+- [ ] 验证码通过后自动登录；开发环境 devCode 显示在表单；不强制登录。
+
+**启动器自身更新**
+
+- [ ] GitHub Release + 内置公钥验签；macOS / Windows 首批；下载、校验、外部进程替换、重启、失败回滚。
+- [ ] 设置页与托盘菜单共用同一条检查与安装链路。
+
+**安全基线**
+
+- [ ] CSP、`will-navigate` / `setWindowOpenHandler` 拦截、权限拒绝、IPC Zod 校验。
+
+**验收**
+
+- [ ] 主进程单测 + 渲染组件测试 + E2E（启动、安装、更新、登录、设置、隐藏市场）。
+- [ ] 入口/过程/结果截图与 HTML 报告；`pnpm --filter @uilo/launcher test`、`test:e2e`、`test:rules` 通过。
+- 先读：`前端样式规范.md`、`页面拆分规范.md`、`测试环境与纪律.md`、`安全基线.md`。
+
+## M12 组件发布与应用接入
+
+目标：内部包可发布，40 个组件仓可独立安装，launcher/admin 真正使用 kit。
+
+- [ ] Verdaccio：启动、权限、备份、健康检查写入运维专题；CI 用 secret 注入。
+- [ ] `uilo-publish`：按 tokens → config/overlay/hooks → 组件 → kit 顺序发布，发布后更新父仓指针；支持同版本覆盖内容指纹。
+- [ ] 40 个组件仓补 `pnpm-lock.yaml`，脱离 workspace 安装并连续两次 `pnpm run ci` 通过。
+- [ ] launcher/admin 接 kit：按需引入组件样式，替换 BaseDialog / LoginDialog / ConsentDialog / StatusBadge。
+- [ ] API 客户端类型从 OpenAPI 生成，删除 launcher/admin 手写 `as unknown as` 断言。
+- [ ] 组件 a11y 自动检查（axe）与响应式/token 收口（从 M9 移入）。
+- 验收：空目录 clone 组件仓可安装、构建、测试；应用无重复对话框/表单实现；`pnpm check:api` 通过。
+- 先读：`架构与仓库.md`、`发布与更新.md`、`组件文档与示例.md`、`测试框架.md`。
+
 ---
 
 ## 悬而未决（进入对应阶段前先决策）
 
-| 决策                                                | 所属阶段 | 产出                                                          |
-| --------------------------------------------------- | -------- | ------------------------------------------------------------- |
-| 自签证书生成与分发                                  | M3       | `docs/uilo-rules/release/发布与更新.md` 扩展章节              |
-| macOS 正式证书与公证的采购与流程                    | M10      | `docs/uilo-rules/security/安全与签名.md` 更新                 |
-| 邮件服务凭据（SMTP/API key）                        | M2       | 由项目负责人提供，配置到本地 `packages/hub/server/.env.local` |
-| 本地 CI 与服务器就绪时间                            | M1/M10   | 本地脚本先行；Actions/部署后接                                |
-| 子仓升级策略（submodule --remote）                  | M1       | `架构与仓库.md` 补充                                          |
-| electron-updater 是否直接承载 launcher-full（评估） | M7       | `docs/uilo-rules/release/发布与更新.md`                       |
-| RPAT2 旧 asar 保留与按需生成策略                    | M7       | 最近 N 个活跃构建 + LRU；无基准回落 asar/full                 |
-| GitHub/Gitee Release 凭据与应用仓库绑定             | M10      | 发布者授权后存服务端密钥，不入库                              |
-| custom 源域名白名单与所有权验证流程                 | M10      | `发布与更新.md` 补充                                          |
-| test-utils 对外发布方式（npm / 公开仓库）           | 待确认   | 确认后调整仓库可见性与发布流水线                              |
-| 订阅/支付与自动扩容                                 | 远期     | `应用与账号生命周期.md` 扩展                                  |
-| RTL 与多语言增量生成工具链                          | 远期     | `国际化.md` 扩展                                              |
+| 决策                                                       | 所属阶段 | 产出                                                          |
+| ---------------------------------------------------------- | -------- | ------------------------------------------------------------- |
+| 自签证书生成与分发                                         | M3       | `docs/uilo-rules/release/发布与更新.md` 扩展章节              |
+| macOS 正式证书与公证的采购与流程                           | M10      | `docs/uilo-rules/security/安全与签名.md` 更新                 |
+| 邮件服务凭据（SMTP/API key）                               | M2       | 由项目负责人提供，配置到本地 `packages/hub/server/.env.local` |
+| 本地 CI 与服务器就绪时间                                   | M1/M10   | 本地脚本先行；Actions/部署后接                                |
+| 子仓升级策略（submodule --remote）                         | M1       | `架构与仓库.md` 补充                                          |
+| electron-updater 是否直接承载 launcher-full（评估）        | M7       | `docs/uilo-rules/release/发布与更新.md`                       |
+| RPAT2 旧 asar 保留与按需生成策略                           | M7       | 最近 N 个活跃构建 + LRU；无基准回落 asar/full                 |
+| GitHub/Gitee Release 凭据与应用仓库绑定                    | M10      | 发布者授权后存服务端密钥，不入库                              |
+| custom 源域名白名单与所有权验证流程                        | M10      | `发布与更新.md` 补充                                          |
+| test-utils 对外发布方式（npm / 公开仓库）                  | 待确认   | 确认后调整仓库可见性与发布流水线                              |
+| electron-updater 的 GitHub provider 与内置公钥验签接入方式 | M11/M7   | 复用 generic provider 形态；确认公钥内置位置与轮换流程        |
+| Launcher 详情页运营字段（评分/评论/版本历史）后端支持      | M11/M2   | 决定补 Hub 模型与公开接口，或首批只展示已有字段               |
+| 托盘与安装包图标资源                                       | M11/M10  | 设计提供 png / ico / icns，随安装包构建接入                   |
+| 更新并发上限的配置范围                                     | M11      | 默认 2，允许 1–3                                              |
+| IPC Zod 校验与 preload 类型共享方式                        | M11      | schema 放 main，类型从 schema 推导                            |
+| 订阅/支付与自动扩容                                        | 远期     | `应用与账号生命周期.md` 扩展                                  |
+| RTL 与多语言增量生成工具链                                 | 远期     | `国际化.md` 扩展                                              |
 
 已定稿（2026-11 主流对齐复核，见 `architecture.md` §26）：补丁算法 RPAT2 主选 + blockmap 兜底；release/manifest Ed25519 签名 + 信任列表 + trusted-comment release 绑定；monorepo pnpm + Turborepo。权限模型、安全基线、隐私保留、账号/审核/协议/配额、版本兼容、桌面壳、国际化见对应专题。
+
+Launcher UI 已定稿（2026-11-08，详见 M11）：560×420 小弹窗、失焦隐藏、托盘常驻且无全局快捷键；首页为已安装应用格子；应用市场是右上角二级页且可通过 `--hide-market` / `UILO_LAUNCHER_HIDE_MARKET` 隐藏；详情为独立窗口；更新用底部队列、并发默认 2 可配置；设置全量；账号含登录/注册/找回密码；启动器自身更新采用 GitHub Release + 内置公钥验签，覆盖 macOS/Windows 并支持完整替换与回滚。
