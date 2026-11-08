@@ -50,3 +50,7 @@
 	path = packages/runtime/shell
 	url = git@github.com:UiloOrg/shell.git
 	branch = main
+[submodule "packages/platform/i18n"]
+	path = packages/platform/i18n
+	url = git@github.com:UiloOrg/i18n.git
+	branch = main

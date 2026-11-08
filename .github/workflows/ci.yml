@@ -44,6 +44,7 @@ jobs:
           - packages/runtime/launcher
           - packages/platform/bridge
           - packages/platform/lint-config
+          - packages/platform/i18n
           - packages/platform/sdk
           - packages/platform/shared
           - packages/platform/tracker
