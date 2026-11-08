@@ -70,7 +70,8 @@ graph LR
 
 1. M12（内部包发布 → 独立安装 → 应用接 kit）→ M10 真包。
 2. M11（Launcher UI + 安全基线 + 自身更新）→ M10 真包。
-3. 横向（CSP/导航/IPC 校验、发布密钥、可观测性、备份）→ M10 门禁。
+3. M13（`@uilo/i18n`、服务端 locale、UA/Client-Type）→ M10 真包。
+4. 横向（CSP/导航/IPC 校验、发布密钥、可观测性、备份）→ M10 门禁。
 
 **当前阻塞（按影响排序）**
 
@@ -80,7 +81,7 @@ graph LR
 4. M5 管理后台功能未实现：第三方发布闭环不成立。
 5. 文档与实现状态不一致：`architecture.md` §1 的完成标记已在本轮修正为「目标 + 当前状态」。
 
-贯穿纪律（每阶段都要遵守）：改动面 → 先读 → 必须跑矩阵见根 `AGENTS.md`；测试/实例隔离见 `docs/uilo-rules/testing/测试环境与纪律.md`；UI 改动必须产出入参对比与关键元素截图；双语言 key 一致性校验随 M1 建立，此后每次文案改动都跑；每个子仓保持可完整运行并通过规范测试（要求见 `docs/uilo-rules/testing/测试框架.md` 的"子仓完整运行与测试要求"）。
+贯穿纪律（每阶段都要遵守）：改动面 → 先读 → 必须跑矩阵见根 `AGENTS.md`；测试/实例隔离见 `docs/uilo-rules/testing/测试环境与纪律.md`；UI 改动必须产出入参对比与关键元素截图；文案改动跑 `uilo-i18n check`（M13 接入后）；每个子仓保持可完整运行并通过规范测试（要求见 `docs/uilo-rules/testing/测试框架.md` 的"子仓完整运行与测试要求"）。
 
 ---
 
@@ -136,7 +137,7 @@ graph LR
 - [ ] 版本与兼容：`/v1` 只增不改、弃用 ≥ 6 个月、三方版本偏斜矩阵。
 - [x] 桌面壳：Launcher 全局单实例、子应用按 appId 单实例、深链、通知、自启已实现。
 - [ ] 托盘：转 M11。
-- [ ] 国际化：key 一致性校验已实现；内置应用 zh-CN 源增量生成与第三方自负责流程未实现。
+- [ ] 国际化：key 一致性校验已有；统一到 `@uilo/i18n`（对象访问、ICU、类型生成）转 M13。
 - 验收：专题登记齐全；权限矩阵/越权 403、协议未签 403、配额超限、遥测同意/删除、单实例/深链用例可执行。
 
 ## M2 Hub 后端最小闭环
@@ -379,14 +380,14 @@ graph LR
 
 目标：运行时多语言统一到 `@uilo/i18n`，对象访问 + ICU + 类型生成；请求带 UA 与客户端类型；服务端按 locale 返回文案。
 
-- [ ] 创建 `packages/platform/i18n` 独立仓（`UiloOrg/i18n`）、规则 submodule、CI 与 README/AGENTS。
+- [ ] 创建 `packages/platform/i18n` 独立仓（`UiloOrg/i18n`）、规则 submodule、CI 与 README/AGENTS；根 CI matrix 加入该包。
 - [ ] 核心：语言包注册、fallback、ICU 格式化缓存、远程语言包加载。
 - [ ] Vue：`createVueI18n` 响应式 Proxy、函数叶子、`setLocale`。
 - [ ] CLI：`uilo-i18n generate/check`，生成 `messages.d.ts`（中文 JSDoc）与目标语言骨架；CI 阻断缺 key。
-- [ ] launcher 迁移试点：删除 `vue-i18n`，语言包改 JSON，模板改对象访问。
+- [ ] launcher 迁移试点：删除 `vue-i18n`，语言包改 JSON，模板改对象访问；launcher `package.json` 版本通过 `app.getVersion()` 注入。
 - [ ] hub-admin 迁移。
 - [ ] Hub Server：独立语言包、错误 message 按 locale 生成，保持 `{ code, message, requestId }`。
-- [ ] 客户端标识：`@uilo/shared` 提供 `buildUserAgent` / `clientHeaders`；launcher、子应用、web、cli、server 接入。
+- [ ] 客户端标识：`@uilo/shared` 提供 `buildUserAgent` / `clientHeaders`；launcher、子应用、web、cli、server 接入；web 只带 `X-Uilo-Client-Type`，不生成 UA。
 - [ ] 服务端解析 UA / `X-Uilo-Client-Type`，写入请求上下文、日志与版本偏斜。
 - [ ] 文档：更新国际化、hub-api、版本兼容与发布前必测。
 - 验收：`uilo-i18n check`、`pnpm typecheck`、语言切换截图、服务端 locale 用例、请求头断言。
