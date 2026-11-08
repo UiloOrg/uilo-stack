@@ -93,7 +93,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter "./packages/kit/packages/commons/*" run build
       - run: pnpm --filter "./packages/kit/packages/hooks/*" run build
-      - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 run ci
+      - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run ci
 
   shell:
     runs-on: ubuntu-latest
