@@ -42,7 +42,7 @@ const COMPONENT_SCRIPTS = [
   'ci',
 ];
 const COMMON_SCRIPTS = ['build', 'typecheck', 'test', 'lint'];
-const INDEPENDENT_TYPES = new Set(['component', 'kit', 'cli-leaf']);
+const STRICT_SUBMODULE_TYPES = new Set(['component', 'kit']);
 const USER_README_PATTERN =
   /^#{1,3} .*(安装|使用|快速开始|接入|usage|install|getting started|quick start)/im;
 
@@ -451,9 +451,8 @@ function readRuleLinks(root) {
 
 function checkRuleMount(root, project, ruleLinks) {
   const declared = gitmodulePaths(project.dir).filter((item) => item.startsWith('docs/agents'));
-  const independent = INDEPENDENT_TYPES.has(project.type);
   const issues = [];
-  if (independent && declared.length === 0) {
+  if (STRICT_SUBMODULE_TYPES.has(project.type) && declared.length === 0) {
     issues.push(
       issue(
         'error',
@@ -463,7 +462,7 @@ function checkRuleMount(root, project, ruleLinks) {
       ),
     );
   }
-  if (independent && declared.some((item) => isSymlink(path.join(project.dir, item)))) {
+  if (declared.some((item) => isSymlink(path.join(project.dir, item)))) {
     issues.push(
       issue(
         'error',
@@ -473,21 +472,11 @@ function checkRuleMount(root, project, ruleLinks) {
       ),
     );
   }
-  if (!independent && declared.length > 0) {
-    issues.push(
-      issue(
-        'error',
-        'rules-mount',
-        `${project.label}: 软链仓仍在 .gitmodules 声明 docs/agents`,
-        '.gitmodules',
-      ),
-    );
-  }
   const agentsDir = path.join(project.dir, 'docs/agents');
   const hasLinks =
     fs.existsSync(agentsDir) &&
     fs.readdirSync(agentsDir).some((name) => isSymlink(path.join(agentsDir, name)));
-  if (!independent && hasLinks && !ruleLinks.has(project.label)) {
+  if (declared.length === 0 && hasLinks && !ruleLinks.has(project.label)) {
     issues.push(issue('warn', 'rules-link', `${project.label}: 软链仓未登记到 RULE_LINKS`));
   }
   return issues;
