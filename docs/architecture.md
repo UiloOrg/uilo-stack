@@ -957,7 +957,7 @@ packages/kit/packages/
 - `commons/*`：放非 hook 的通用库（`@uilo/kit-tokens`、`@uilo/kit-config`、`@uilo/kit-overlay`）。
 - 构建配置不在 kit 仓：统一由 CLI 的 `@uilo/cli-config` 提供，组件 `vite.config.ts` 只写一行导入。
 - `hooks/*` 与 `commons/*` 作为 kit 仓内 workspace 包，按需再独立成仓。
-- 原先的 `core`、`icons`、`utils`、`business` 四个三级包删除：`core` 的 tokens 迁入 `commons/tokens`，其余三个是空壳（单函数/常量），不保留架构占位。GitHub 远端仓保留，需要时再挂回。
+- 原先的 `core`、`icons`、`utils`、`business` 四个三级包删除：`core` 的 tokens 迁入 `commons/tokens`，其余三个是空壳（单函数/常量），不保留架构占位；对应 `ui-*` 远端仓未保留，需要时重新建仓。
 
 ### 27.2 命名
 
@@ -1058,7 +1058,7 @@ commons/tokens  ←  commons/config  ←  components/*  ←  @uilo/kit（聚合�
 - 根仓 clone 必须 `--recurse-submodules`；漏初始化会导致文档缺组件，`rules-check`/`repo-check` 必须显式校验。
 - 独立组件仓的 CI 不能用 workspace 协议，依赖必须走内部 registry；发布顺序错了会装不上。
 - 组件之间禁止互相依赖，否则 40 仓会出现版本环。
-- 删除 `core/icons/utils/business` 前先把 tokens 迁出并验证 18 个组件样式仍加载；远端仓不删除。
+- 删除 `core/icons/utils/business` 前先把 tokens 迁出并验证 18 个组件样式仍加载；远端 `ui-*` 仓未建/未保留。
 
 ## 28. 多语言与客户端标识（2026-11-08 定稿）
 
