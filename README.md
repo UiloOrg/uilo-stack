@@ -20,6 +20,7 @@ packages/
 │   ├── bridge/                # @uilo/bridge
 │   ├── tracker/               # @uilo/tracker
 │   ├── shared/                # @uilo/shared
+│   ├── i18n/                  # @uilo/i18n（对象访问 + ICU + 类型生成）
 │   ├── test-utils/            # @uilo/test-utils
 │   └── lint-config/           # @uilo/lint-config
 ├── hub/
@@ -52,6 +53,15 @@ pnpm typecheck
 
 ```bash
 git submodule update --init --recursive
+```
+
+内部包发布与组件独立验证（需要本地 Verdaccio）：
+
+```bash
+pnpm registry:up          # 启动私有 registry（127.0.0.1:4873）
+pnpm publish:internal     # 预览发布顺序，不写入
+pnpm verify:components    # 40 个组件仓空目录安装 + 连续两次 ci
+pnpm registry:down
 ```
 
 ## 一期范围

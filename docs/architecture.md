@@ -137,7 +137,7 @@ packages:
 - **构建**：根 `turbo run build` 编排 npm 包；`launcher` 用 electron-vite，`hub-server` 用 NestJS，`hub-admin` 用 Vue3，`kit` 用 tsc，`cli` 工具包直接运行 `.mjs` 或用 tsup。`shell` 是 Rust 项目，用 `cargo build`，**不在 turbo 编排内**。
 - **测试**：前端与包用 Vitest，`hub-server` 用 Jest，E2E 用 Playwright（launcher + 40 组件仓），`shell` 用 `cargo test`。
 - **文档**：`kit/docs` 由 `@uilo/cli-docs` 扫描各组件 `src/meta.ts`、`src/*.types.ts`、`examples/*.vue` 生成站点页面与 sidebar（不入库）；组件 `README.md` / `README.en.md` 由子仓生成后提交入库。
-- **发布**：根 Changesets 管理聚合版本；组件独立版本；内部包发布顺序 `kit-tokens` → `kit-config` / `kit-overlay` / hooks → 组件 → `@uilo/kit`。当前内部包发布到本地 Verdaccio。
+- **发布**：根 Changesets 管理聚合版本；组件独立版本；内部包发布顺序 `kit-tokens` → `kit-config` / `kit-overlay` / hooks → 组件 → `@uilo/kit`。当前内部包发布到本地 Verdaccio：`pnpm publish:internal`（预览）/ `pnpm publish:internal:apply`，按依赖拓扑发布并以 npm pack SRI 做同版本覆盖判定；组件仓在空目录安装并连续两次 `ci` 通过（`pnpm verify:components`）。
 - **规则**：`docs/uilo-rules` 为唯一手改来源；子仓 `test:rules` 统一执行 `uilo-rules check`；根 `test:rules` 校验规则仓结构、软链与引用。
 
 ### 3.6 约定
@@ -1007,7 +1007,7 @@ commons/tokens  ←  commons/config  ←  components/*  ←  @uilo/kit（聚合�
 - 中英文规则不变：中文是唯一源，英文只写 `en-US.json`；生成物禁止手改；`docs:gen` 连续两次无 diff。
 - 组件 README 由 `@uilo/cli-docs` 在各组件仓执行 `uilo-docs --root . --standalone` 生成后提交入库，内容自足（安装、样式、用法、API、示例），不维护第二套 API 表，也不依赖父站链接。
 - 测试与文档均由组件仓各自管理；父仓 `@uilo/kit` 只用 `pnpm -r` 聚合调用 `test`、`test:e2e`、`docs:gen`；聚合 `docs:gen` 只生成站点页面与 sidebar，不写子仓 README。
-- 发布：每个组件独立版本（Changesets 或各仓 `pnpm publish`），`@uilo/kit` 用 caret 聚合；`dist` 不入库。
+- 发布：每个组件独立版本（Changesets 或各仓 `pnpm publish`），`@uilo/kit` 用 caret 聚合；`dist` 不入库；每个组件仓提交 `pnpm-lock.yaml`，保证脱离 workspace 可复现安装。
 - 独立仓 CI 依赖内部 registry（Verdaccio 或 GitHub Packages），发布顺序：`kit-tokens` → `cli-config`/`kit-config`/`kit-overlay`/`use-*` → 组件 → `@uilo/kit`。
 
 ### 27.5.1 浮层挂载

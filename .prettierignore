@@ -7,3 +7,5 @@ packages
 **/.gitmodules
 tests/artifacts
 docs/uilo-rules
+infra/registry/data
+infra/registry/backups

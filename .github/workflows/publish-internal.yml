@@ -1,0 +1,44 @@
+name: Publish internal packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: dist-tag
+        required: false
+        default: latest
+
+concurrency:
+  group: publish-internal
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ${{ vars.UILO_PUBLISH_RUNNER || 'self-hosted' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.UILO_RULES_TOKEN }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: 校验发布凭据
+        env:
+          UILO_REGISTRY_URL: ${{ vars.UILO_REGISTRY_URL }}
+          UILO_REGISTRY_TOKEN: ${{ secrets.UILO_REGISTRY_TOKEN }}
+        run: |
+          if [ -z "$UILO_REGISTRY_URL" ]; then echo "缺少仓库变量 UILO_REGISTRY_URL"; exit 1; fi
+          if [ -z "$UILO_REGISTRY_TOKEN" ]; then echo "缺少仓库密钥 UILO_REGISTRY_TOKEN"; exit 1; fi
+      - name: 按依赖顺序发布
+        env:
+          UILO_REGISTRY_URL: ${{ vars.UILO_REGISTRY_URL }}
+          UILO_REGISTRY_TOKEN: ${{ secrets.UILO_REGISTRY_TOKEN }}
+        run: node scripts/publish-internal.mjs --apply --registry "$UILO_REGISTRY_URL" --tag "${{ inputs.tag }}"
