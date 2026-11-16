@@ -9,7 +9,7 @@
 1. **语言**：全仓 TypeScript 5.x，不写 JS 源码；脚本可用 `.mjs`。
 2. **运行时校验**：统一 Zod；HTTP、IPC、环境变量、manifest 边界都必须显式校验。
 3. **更新**：asar 增量补丁 + resources 整包；发布后锁定；同版本覆盖重发用内容指纹判定。
-4. **测试**：前端与包用 Vitest，`hub/server` 用 Jest，E2E 用 Playwright；测试数据不明文入库。
+4. **测试**：前端与包用 Vitest Browser Mode（Playwright Chromium，headless；禁止新增 jsdom），`hub/server` 用 Jest，E2E 用 Playwright；测试数据不明文入库。
 5. **安装**：per-user，Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`。
 6. **仓库**：三级子仓；父仓只做索引，子仓各自规则以子仓为准。
 7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
