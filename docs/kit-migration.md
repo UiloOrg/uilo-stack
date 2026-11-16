@@ -1,0 +1,488 @@
+# Kit 迁移方案：base-vue → @uilo/kit
+
+> 状态：执行中（2026-11-16 制定）
+> 适用：`packages/kit` 的组件子库新增、功能补齐与 base-vue 能力判定
+> 依据：`docs/architecture.md` §27、`docs/uilo-rules/frontend/`
+> 原则：架构不变——每个组件 = 独立 npm 包 + 独立 Git 仓 + kit submodule；未发布，不做兼容。
+
+## 1. 目标与非目标
+
+**目标**
+
+- 把 base-vue 中仍适用于桌面 Launcher/Admin 的**通用 UI 能力**迁入 kit。
+- 补齐 §27.9 列出的真实缺口：Tabs 高级能力、Avatar、Steps、Stepper、Upload、Image/Viewer、Carousel、Countdown、Sticky、Loading。
+- 每个迁移项都有明确的 API、a11y、测试、文档与独立仓落地路径。
+
+**非目标**
+
+- 不做 base-vue 全量对齐。
+- 不迁移动端专属交互（下拉刷新、无限滚动、索引列表、瀑布流、触屏 mixin）。
+- 不把请求、定位、埋点、用户、微信、加密、播放器等平台能力放进 kit。
+- 不保留 Vue 2 / rem / fastclick / `$on` / 过滤器 / icon font 的旧机制。
+- 不做兼容层；旧 API 直接按新设计重写。
+
+## 2. 判定规则
+
+按顺序判断，命中即停止：
+
+1. **不是 UI 能力** → `@uilo/shared` / `@uilo/sdk` / `@uilo/tracker` 或业务应用。
+2. **只服务单一业务**（商城、红包、直播、佣金、店铺等级）→ 业务应用，不进 kit。
+3. **只服务移动端交互**（触屏、下拉刷新、无限滚动、返回拦截、底部 tab）→ 不迁 kit。
+4. **Vue 2 或旧移动端基建**（fastclick、flexible、mixins、过滤器、icon font、better-scroll）→ 用 Vue 3/浏览器原生等价物替代。
+5. **现有 kit 组件可扩展或组合** → 扩展现有组件，禁止新增重复组件。
+6. **其余通用 UI** → 进入迁移批次。
+
+## 3. 源清单与目标映射
+
+### 3.1 已覆盖（不再迁移）
+
+| base-vue                                                               | kit 对应                                                                                       | 备注                                           |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| button                                                                 | `UButton`                                                                                      | 另补 loading 颜色/尺寸                         |
+| dialog / popup / overlay / toast / action-sheet                        | `UDialog` / `UPopup` / `kit-overlay` / `UToast` / `UActionSheet`                               | 行为已覆盖                                     |
+| wradio / ww-switch / WSwitch                                           | `URadio` / `URadioGroup` / `USwitch`                                                           | 图片单选/开关按语义化重写                      |
+| empty                                                                  | `UEmpty`                                                                                       | 缺 loading/image/button，见 5.12               |
+| occupying                                                              | `UStack` gap / `UDivider`                                                                      | 不单独建组件                                   |
+| load-dialog                                                            | `UDialog` + `USpinner` + `UImage`                                                              | 保存/二维码属业务，不迁                        |
+| loading（旋转器）                                                      | `USpinner`                                                                                     | 缺 point 形态/自定义色，见 5.12                |
+| tabs（基础切换）                                                       | `UTabs`                                                                                        | 高级能力见 B1                                  |
+| badge                                                                  | `UBadge`                                                                                       | 计数/状态已覆盖；角标/图片徽标待独立包源码确认 |
+| lazy-component / wrapper / event-utils / getCompDefaultOptions / style | `defineAsyncComponent` / `UStack`+`UCard` / Vue 3 props / `createOverlay` / `@uilo/kit-tokens` | 旧机制替代                                     |
+| base-vue-tips                                                          | `UTooltip`                                                                                     | 独立包，无本地源码                             |
+
+### 3.2 应补（迁移目标）
+
+| 优先级 | 能力                                   | 目标包                   | 类型                  | 来源                                                                        |
+| ------ | -------------------------------------- | ------------------------ | --------------------- | --------------------------------------------------------------------------- |
+| P1     | Tabs 高级能力                          | `@uilo/kit-tabs`         | 功能补齐              | base-vue tabs                                                               |
+| P1     | Avatar                                 | `@uilo/kit-avatar`       | 新组件                | base-vue avatar 包                                                          |
+| P1     | Steps / Step                           | `@uilo/kit-steps`        | 新组件                | base-vue Steps                                                              |
+| P1     | Stepper                                | `@uilo/kit-stepper`      | 新组件                | base-vue stepper                                                            |
+| P1     | Upload                                 | `@uilo/kit-upload`       | 新组件                | base-vue file-upload                                                        |
+| P1     | Image                                  | `@uilo/kit-image`        | 新组件                | base-vue WImage                                                             |
+| P1     | ImageViewer                            | `@uilo/kit-image-viewer` | 新组件                | base-vue ViewImages                                                         |
+| P1     | LoadingPage（全屏加载）                | `@uilo/kit-loading`      | 新组件                | base-vue LoadingPage                                                        |
+| P1     | LoadingToast（居中加载）               | `@uilo/kit-loading`      | 同一组件的 toast 模式 | base-vue LoadingToast                                                       |
+| P1     | RouterLink（vue-router）               | `@uilo/kit-router-link`  | 新组件                | base-vue LocationLink                                                       |
+| P1     | Location 核心                          | `@uilo/location`         | 新平台包              | base-vue w-location / through-params（location-replace 方案保留、暂不实现） |
+| P1     | Sticky / Affix                         | `@uilo/kit-sticky`       | 新组件                | base-vue sticky-top                                                         |
+| P2     | Carousel                               | `@uilo/kit-carousel`     | 新组件                | base-vue swipe                                                              |
+| P2     | Countdown                              | `@uilo/kit-countdown`    | 新组件                | base-vue countdown                                                          |
+| P2     | List / Cell 语义增强                   | `@uilo/kit-list`         | 扩展                  | base-vue cell                                                               |
+| P2     | Button / Switch / Spinner / Empty 细节 | 现有包                   | 扩展 props            | base-vue 对应组件                                                           |
+
+### 3.3 明确不迁
+
+| 类别            | 能力                                                                                                                                                                                                                                                | 去向                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| 平台 / SDK      | request/httpRequest、user、logger、uaParse、envUtils、injectScript、externals、wxSdk、imSdk、imEncryption、player、resourceCenter、base-mall/mallConfig、canvas2image、copyText、errorClassify、addAppHeader、baseShare、getWxQr、crypto、num-utils | `@uilo/shared` / `@uilo/sdk` / `@uilo/tracker` / 业务应用 |
+| location 三件套 | w-location 核心重写为 `@uilo/location`；透传插件内置；四端跳转（location-replace）只保留策略扩展点，暂不实现                                                                                                                                        | 迁移，见 §5.14                                            |
+| 旧基建          | event-utils、fastclick、flexible、vueRuntimeHelpers、iconFont/wIconfont、numToRem、touch/preventBack mixin、lazy-component、better-scroll、wrapper                                                                                                  | 删除；用 Vue 3/浏览器原生替代                             |
+| 移动端交互      | refresh、scroll、index-list、wall、tabs-bar、touch                                                                                                                                                                                                  | 业务应用按需实现                                          |
+| 业务组件        | shop-level、commission-tag、live-small-card、red-bag-img、banner-resource、bottom-x、FixedBuoy、share-dialog、hdp、content、callapp                                                                                                                 | 业务应用                                                  |
+| 媒体            | video、player                                                                                                                                                                                                                                       | 平台媒体能力或第三方库                                    |
+
+### 3.4 全量组件逐项判定
+
+> 覆盖 `packages/components` 与 `packages/material` 的全部组件。没有本地源码的独立包在 3.5 单独列出。
+
+| 组件                    | 能力要点                                                                                                 | 判定           | 去向 / 原因                                        |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------- |
+| LoadingPage             | 全屏 fixed 加载、`bgColor`、`loadingText`、spinner `size/loadType`、单例、destroy/deactivated 时 closeFn | **P1**         | `ULoading` fullscreen 模式                         |
+| LoadingToast            | 居中深色加载块、文字、spinner、单例、无遮罩                                                              | **P1**         | `ULoading` toast 模式                              |
+| loading                 | `line/point`、`color`、`size`                                                                            | 已覆盖         | `USpinner`；point/color 见 5.12                    |
+| Steps / Step            | `active`/`activeColor`、title/icon 插槽、完成态线条                                                      | **P1**         | `USteps`/`UStep`，补 direction/status/click        |
+| stepper                 | 数量步进、min/max/step、disabled                                                                         | **P1**         | `UStepper`                                         |
+| file-upload             | 图片/视频选择、校验、文件项、SDK 上传入口                                                                | **P1**         | `UUpload`（不内置上传请求）                        |
+| ViewImages              | 全屏黑底、swipe 翻页、point/number 指示、保存按钮、水印、微信 preview                                    | **P1（核心）** | `UImageViewer`；保存/水印/微信分支不迁             |
+| WImage                  | 懒加载、aspectFill/aspectFit、宽高 rem、alt                                                              | **P1**         | `UImage`                                           |
+| cell                    | 标题/标签/值/箭头/图标/跳转                                                                              | **P2**         | 扩展 `UList`，不新增 Cell                          |
+| swipe                   | banner 轮播、autoplay、indicators                                                                        | **P2**         | `UCarousel`                                        |
+| countdown               | 倒计时、格式化                                                                                           | **P2**         | `UCountdown`                                       |
+| tabs                    | sticky、scrollspy、showAll、animated、fillScreen、card/icon、自定义样式                                  | **P1**         | 扩展现有 `UTabs`                                   |
+| WSwitch / ww-switch     | `value`、`disabled`、`activeColor`、`inactiveColor`、`size`                                              | 已覆盖         | `USwitch`；颜色只接 token                          |
+| wradio                  | 图片单选/复选                                                                                            | 已覆盖         | `URadio` / `URadioGroup`                           |
+| button                  | `text/icon/loading/customStyle/touchstart`                                                               | 已覆盖         | `UButton`，小 props 见 5.12                        |
+| dialog                  | v-model、beforeClose、按钮色、offsetTop                                                                  | 已覆盖         | `UDialog`；颜色/位置不保留任意值                   |
+| popup                   | 遮罩、position、过渡、滚动锁、点击遮罩                                                                   | 已覆盖         | `UPopup`                                           |
+| overlay                 | 遮罩层                                                                                                   | 已覆盖         | `UPopup` / `kit-overlay`                           |
+| toast                   | 轻提示、callback、自定义样式                                                                             | 已覆盖         | `UToast`                                           |
+| action-sheet            | 底部动作列表                                                                                             | 已覆盖         | `UActionSheet`                                     |
+| empty                   | loadingStatus、image、buttonText、desc                                                                   | 已覆盖         | `UEmpty`，小 props 见 5.12                         |
+| load-dialog             | 图片加载、保存、二维码业务                                                                               | 不迁           | Dialog+Image+业务逻辑组合                          |
+| occupying               | 固定高度占位                                                                                             | 不迁           | Stack gap / Divider / 页面布局                     |
+| wrapper                 | 页面包裹                                                                                                 | 不迁           | 由页面布局与 Card/Stack 承担                       |
+| lazy-component          | 异步组件包装                                                                                             | 不迁           | `defineAsyncComponent`                             |
+| better-scroll           | 滚动库封装                                                                                               | 不迁           | 原生滚动 / overlay                                 |
+| FixedBuoy               | 可拖拽浮标、安全距离、滚动容器                                                                           | 不迁           | 移动端/业务交互                                    |
+| LocationLink            | router push/replace 包装                                                                                 | **P1**         | `URouterLink`（kit）+ `@uilo/location`（导航核心） |
+| refresh                 | 下拉刷新                                                                                                 | 不迁           | 移动端交互                                         |
+| scroll                  | 无限滚动                                                                                                 | 不迁           | 移动端交互                                         |
+| index-list              | 索引列表                                                                                                 | 不迁           | 移动端交互                                         |
+| wall                    | 瀑布流                                                                                                   | 不迁           | 移动端/业务                                        |
+| share-dialog            | 分享面板                                                                                                 | 不迁           | 业务                                               |
+| shop-level              | 店铺等级                                                                                                 | 不迁           | 业务                                               |
+| video                   | 视频播放                                                                                                 | 不迁           | 平台媒体/第三方                                    |
+| hdp / content / callapp | 海报、内容、唤起                                                                                         | 不迁           | 业务/平台                                          |
+
+### 3.5 独立包（无本地源码）
+
+| 包                                                        | 判定   | 说明                                                                                |
+| --------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------- |
+| `@wanwu/base-vue-avatar`                                  | **P1** | 迁为 `UAvatar`；本地无源码，按通用头像能力设计                                      |
+| `@wanwu/base-vue-badge`                                   | 待核对 | kit `UBadge` 覆盖计数/状态；若旧包是角标/图片徽标，再补 `UAvatar` 角标或 Badge 变体 |
+| `@wanwu/bus-vue-input-group`                              | 不迁   | 待源码核对；通用前后缀输入组用 `UInput`+`UFormField` 组合                           |
+| `@wanwu/base-vue-tabs-bar`                                | 不迁   | 移动端底部 tab                                                                      |
+| `@wanwu/base-vue-banner-resource`                         | 不迁   | 运营位业务                                                                          |
+| `@wanwu/base-vue-bottom-x`                                | 不迁   | 底部运营位                                                                          |
+| `@wanwu/base-vue-commission-tag`                          | 不迁   | 佣金业务                                                                            |
+| `@wanwu/base-vue-live-small-card`                         | 不迁   | 直播业务                                                                            |
+| `@wanwu/base-vue-red-bag-img`                             | 不迁   | 红包业务                                                                            |
+| `@wanwu/base-vue-tips`                                    | 已覆盖 | `UTooltip`                                                                          |
+| `@wanwu/base-sdk-func-call-comp`                          | 已覆盖 | `createOverlay` 控制器                                                              |
+| `@wanwu/hdp`                                              | 不迁   | 海报业务                                                                            |
+| `@wanwu/base-fn` / `base-logger` / `node-resource-center` | 不迁   | 平台工具/埋点/服务端                                                                |
+
+## 4. 迁移批次
+
+| 批次          | 内容                                                             | 依赖                             | 验收                                  |
+| ------------- | ---------------------------------------------------------------- | -------------------------------- | ------------------------------------- |
+| B0 结构收口   | ButtonGroup 上下文下沉；新子库独立 CI；`.gitmodules` 白名单校验  | 无                               | `pnpm test:rules`、4 个新仓 `pnpm ci` |
+| B1 Tabs       | sticky、scrollspy、showAll、animated、fillScreen、card/icon 形态 | B0                               | 现有 `UTabs` 升级，旧示例全绿         |
+| B2 基础与导航 | Avatar、Steps、Stepper、RouterLink                               | B0                               | 4 个新仓 + 文档 + 截图                |
+| B3 数据录入   | Upload、Image、ImageViewer、Loading                              | B0、`UPopup`、overlay controller | 4 个新仓 + 文件/图片场景 E2E          |
+| B4 交互增强   | Carousel、Countdown、Sticky                                      | B1–B3                            | 3 个新仓 + reduced-motion/键盘        |
+| B5 细节补齐   | List/Cell、Button、Switch、Empty                                 | B2–B4                            | 现有包 props 扩展，无新组件           |
+| B6 收口       | 文档、演练场、截图、独立 CI、父仓指针                            | 全部                             | 全量门禁 + 文档 43→53 页              |
+
+每批 3–4 个组件，禁止并发跨批次；同一时刻只跑一个组件的 E2E。
+
+## 5. 组件迁移规格
+
+### 5.1 Tabs 高级能力（扩展现有）
+
+- 新增 props：`type: 'line' | 'card' | 'icon'`、`sticky`、`stickyOffset`、`showAll`、`animated`、`fillScreen`、`scrollspy`、`tabAutoWidth`、`duration`。
+- `swipeable` 首期不实现、不暴露 prop，避免留下无效 API。
+- 新增 slots：`line`、`icon`、`show-all`；事件：`scroll`、`show-all-change`。
+- 键盘：左右方向键切换、Home/End、`aria-selected`、`role=tablist/tab/tabpanel`。
+- 移动端手势不迁；需要滑动切换时由业务层用 Carousel/手势库组合。
+- 验收：sticky 吸顶、超出数量 showAll、滚动导航、减少动画偏好。
+
+### 5.2 Avatar
+
+- Props：`src`、`alt`、`name`、`size: sm/md/lg/number`、`shape: circle/square`、`status?: online/offline/busy`、`fit`。
+- 失败回退：首字母/姓名后两字；`alt` 为空时 `aria-hidden`；有 `alt` 时 `role=img`。
+- 插槽：默认（自定义内容）、`fallback`、`status`。
+- 验收：图片失败、无图、深色、状态点、尺寸。
+
+### 5.3 Steps / Step
+
+- `USteps` props：`active`、`direction: horizontal/vertical`、`status: wait/process/finish/error`、`clickable`、`labelPlacement`。
+- 旧 `activeColor` 不保留任意色值，改用 `--uilo-color-action-primary` 或 CSS 变量覆盖。
+- `UStep` props：`title`、`description`、`status`、`icon`、`disabled`；支持 `items` 数据模式或子组件模式二选一（默认子组件）。
+- a11y：`role=list`，当前项 `aria-current=step`；键盘可聚焦时支持 Enter/Space。
+- 验收：状态矩阵、横向/纵向、点击切换、窄屏换行。
+
+### 5.4 Stepper
+
+- Props：`modelValue`、`min`、`max`、`step`、`precision`、`disabled`、`readonly`、`size`、`controls`。
+- 事件：`update:modelValue`、`change`、`overlimit`；长按连续增减。
+- a11y：`role=spinbutton`，`aria-valuemin/max/now`，上下方向键。
+- 验收：边界、精度、禁用、键盘、输入非法值回退。
+
+### 5.5 Upload
+
+- Props：`accept`、`multiple`、`maxCount`、`maxSize`、`disabled`、`autoUpload=false`、`fileList`、`drag`。
+- 事件：`select`、`remove`、`exceed`、`change`；不内置上传请求，上传函数由调用方提供。
+- 插槽：默认触发区、`file` 自定义文件项、`tip`。
+- a11y：原生 `input[type=file]` 隐藏但可聚焦，拖拽区键盘可触发。
+- 验收：类型/大小/数量拦截、拖拽、键盘、文件列表回显。
+
+### 5.6 Image / ImageViewer
+
+- `UImage`：`src`、`alt`、`fit: cover/contain/fill/none`、`lazy`、`placeholder`、`error`、`preview`；对应旧 `WImage` 的 `lazyLoad`、`mode=aspectFill/aspectFit`、`width/height`、`alt`；加载失败显示占位并保留 alt。
+- `UImageViewer`：`images`、`index`、`open`、`zoom`、`rotate`、`indicators: point/number/none`、`closeOnBackdrop`；基于 `UPopup`，复用焦点陷阱与滚动锁。
+- 旧 `ViewImages` 的 `currentImg`、全屏黑底、swipe 翻页、point/number 指示迁入；`showSaveBtn`、`watermark`、微信 `previewImage` 分支不迁，分别归业务下载、业务水印、平台能力。
+- 键盘：Esc 关闭、左右切换、+/- 缩放；减少动画偏好下禁用过渡。
+- 验收：单图/多图、失败、缩放、焦点恢复、移动端 320px 不溢出。
+
+### 5.7 Loading
+
+- `ULoading` 一个组件覆盖旧 `LoadingPage` 与 `LoadingToast` 两种形态：
+  - `variant: 'page' | 'toast' | 'inline'`；
+  - `open`、`text`、`spinnerType: line/point`、`spinnerSize`、`mask`、`background`、`delay`、`minDuration`；
+  - `LoadingPage` → `variant='page'`、`mask=true`、`background=bgColor`、`text=loadingText`；
+  - `LoadingToast` → `variant='toast'`、`mask=false`、居中深色块。
+- `showLoading(options)` 基于 `createOverlay` 返回 `{ update, close, destroy }`；需要旧库单例语义时用 `createOverlay({ destroyOnClose: false })` 自行持有实例，不内置全局单例。
+- 旧 `closeFn`（destroy/deactivated 时关闭）由调用方在路由/组件卸载时调用 `close()`，组件同时发 `closed` 事件。
+- 延迟显示避免闪烁；最短展示时间避免闪断；关闭后清理 timer。
+- a11y：`role=status`、`aria-live=polite`，不抢焦点。
+- 验收：page/toast/inline 三形态、延迟/最短时长、并发调用、关闭清理、全屏滚动锁。
+
+### 5.8 Sticky
+
+- Props：`offsetTop`、`target`、`zIndex`、`disabled`；事件：`change`。
+- 使用 `IntersectionObserver` + `ResizeObserver`，避免 scroll 监听抖动；SSR 下静态渲染。
+- 验收：吸顶/释放、容器边界、窗口缩放、嵌套滚动。
+
+### 5.9 Carousel
+
+- Props：`items`、`autoplay`、`interval`、`loop`、`indicators`、`arrows`、`pauseOnHover`。
+- 键盘左右切换；`aria-roledescription=carousel`；减少动画偏好时停止自动播放。
+- 验收：自动播放、循环、悬停暂停、指示器、键盘、窄屏。
+
+### 5.10 Countdown
+
+- Props：`target`（时间戳/Date）、`format`、`interval=1000`、`autoStart`；事件：`finish`、`change`。
+- 使用时间差计算而非累加，避免后台标签页漂移；插槽暴露 `days/hours/minutes/seconds`。
+- 验收：跨天、结束、暂停/继续、时区、减少更新频率。
+
+### 5.11 List / Cell 增强
+
+- `ListItem` 扩展：`title`、`value`、`icon`、`arrow`、`href`、`description`、`disabled`、`extra`。
+- 插槽：`prefix`、`suffix`、`value`；事件：`select`、`click`。
+- 不新增 `UCello`，避免与 List 重复；移动端 cell 语义用 List 组合。
+
+### 5.12 小 props 补齐
+
+- `UButton`：`loadingSize`、`loadingColor`（仅 token/语义值）、`nativeType` 已存在则校验。
+- `USwitch`：`onColor`/`offColor` 仅接受 token 变量，不接受任意色值；旧 `size` 数字改为 `sm/md/lg` 档位。
+- `USpinner`：补 `variant: line/point`、`color`（仅 token）、`size` 数字/档位；对应旧 `loading` 的 `loadType/color/size`。
+- `UEmpty`：`loading`、`image`、`actionText`、`onAction`；图片失败回退图标。
+
+### 5.13 RouterLink（基于 vue-router）
+
+- 定位：`ULink` 的路由扩展，不重复实现链接视觉；允许单向依赖 `@uilo/kit-link`。
+- 包：`@uilo/kit-router-link`，组件 `URouterLink`，分类 `navigation`，路径 `packages/navigation/router-link`。
+- Props：
+  - `to: RouteLocationRaw`（内部路由）；`href?: string`（外部链接回退）；
+  - `replace?: boolean`；`target?: '_self' | '_blank'`；`rel?`；
+  - `variant?`、`underline?`、`disabled?`；
+  - `activeClass?`、`exactActiveClass?`、`ariaCurrentValue?`；
+  - `router?: Router`（默认 `useRouter()`，支持多 router/测试注入）；
+  - `beforeNavigate?: (to, event) => boolean | Promise<boolean>`（返回 false 阻止导航）；
+  - `openExternal?: (url: string, target?: string) => void`（Electron/bridge 打开外部链接）；
+  - `custom?: boolean`（renderless，插槽暴露 `href/isActive/isExactActive/navigate`）。
+- 行为：
+  - 有 `to` → 用 `vue-router` 的 `RouterLink` renderless 模式，内部渲染 `ULink`；
+  - 有 `href` → 外部链接，按协议交给 `openExternal` 或默认 `window.open`；
+  - 点击先走 `beforeNavigate`，阻止时 `preventDefault`；允许时调用 `navigate`；
+  - `disabled` 阻止导航并设置 `aria-disabled`；
+  - 路由激活态通过 `activeClass`/`exactActiveClass` 与 `aria-current` 暴露。
+- 扩展点：
+  - `router` 注入、`beforeNavigate` 异步守卫、`openExternal` 平台适配、`custom` 插槽自定义渲染；
+  - 不内置权限判断/埋点，调用方在 `beforeNavigate` 或 `navigate` 事件中组合。
+- 依赖：`@uilo/kit-link`；`vue-router@^4.5.0` 作为 peerDependency，未使用路由的应用不安装。
+- a11y：保持 `<a>` 语义、焦点环、`aria-current`；禁用时不可键盘激活。
+- 验收：内部跳转、`replace`、active/exactActive、异步守卫阻止、外部链接 hook、禁用、键盘、注入 router、320px 不溢出。
+
+### 5.14 Location（`@uilo/location`）
+
+- 定位：base-vue `w-location` + `location-plugin-through-params` 的 Vue 3 / TS 全量重写；`location-replace` 四端跳转**方案保留、暂不实现**，只落策略扩展点。
+- 与 `URouterLink` 的关系：URouterLink 的 `beforeNavigate` / `openExternal` 扩展点与 location 的插件管道、跳转策略一一对应；应用启用 location 时，可把 location 的插件判定包进 URouterLink 的 `beforeNavigate`，两层各自独立、不互相依赖。
+- 仓库：独立仓 `UiloOrg/location`，包 `@uilo/location`，路径 `packages/platform/location`；规则挂三件套 submodule。
+- 依赖：`vue`（peer，仅 provide/useLocation 需要）；**核心零 vue-router 依赖**（路由是策略之一，`createRouterStrategy({ router })` 显式接入，类型用 duck-type `RouterLike`）；不依赖 ua/hdp/wxSdk/resource-center/callapp。
+
+#### 5.14.1 核心 API（对齐 w-location 全量）
+
+| 旧 API                                                                           | 新 API                                                                                            |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `wLocation.push(path, { isTrottle })`                                            | `location.push(to, { throttle?: number \| false })`，默认 300ms                                   |
+| `wLocation.replace(path, options)`                                               | `location.replace(to, options)`                                                                   |
+| `go(n)` / `back()` / `forward()`                                                 | 同名，router 存在走 router，否则走 history                                                        |
+| `pushState(url, state)` / `replaceState(url)`                                    | 同名；保留 sessionStorage 去重 + popstate 清理                                                    |
+| `use(plugin)`                                                                    | `location.use(plugin)`                                                                            |
+| `beforeNavigate(fn)`                                                             | `location.beforeNavigate(fn)`；新增 `offBeforeNavigate(fn)`                                       |
+| `setConfig({router,timeKey,historyKey,errorCallback,whiteOriginReg,catBaseReg})` | `createLocation(options)` / `location.setConfig(partial)`                                         |
+| `install(Vue, options)` → `Vue.prototype.$location`                              | `app.provide(LOCATION_KEY, location)` + `app.config.globalProperties.$location` + `useLocation()` |
+| 插件 `(to, from, prevent, eventCenter, options, method)`                         | `(to, from, ctx)`；`ctx.prevent(reason, { throw })`、`ctx.event`                                  |
+| 默认给 URL 加时间戳 `timeKey`                                                    | 默认加，`options.keepState` 跳过；key 可配                                                        |
+| body 上默认劫持全部 `<a>`                                                        | **默认关闭**；`attachLinkHijack(root, { ignoreAttribute })` 显式开启，推荐用 `URouterLink`        |
+
+- `resolve(to)`（旧 `pathMaker`）：字符串/对象 → `{ path, query, hash, origin, base, name?, params? }`；外链按 `whiteOriginReg` 归一 origin、按 `catBaseReg` 截 base；内部路径无 origin 时补 `router.history.base` 与当前 origin。
+- 跳转分流（旧 `jump`）：策略数组逐个 `match`，第一个命中者执行；默认仅 `externalStrategy`（外部 → `location.href/replace`，可注入 `openExternal` 适配 Electron/bridge）；用 router 时显式组装 `createRouterStrategy({ router })`，同源同 base 或按 `name` → `router.push/replace`。
+- `go/back/forward`：默认 `history.go`；`historyDriver` 注入 router 等执行端。
+- 实例 `base`：内部路径归属判定与外链 base 截取的对照值（旧库从 `router.history.base` 读，现改为实例配置，核心不碰 router）。
+- `errorCallback` → `onError(fn)`（可叠加多个），`prevent` 错误统一带 `type: 'prevent'`。
+
+#### 5.14.2 透传插件（内置，对齐 through-params）
+
+- `createThroughParamsPlugin(options)`：默认白名单（token、inviteCode、__env、shareUserId 等），跳转时把 `from` 的白名单参数合并进 `to.query`。
+- 配套工具：`getThroughParams()` / `addThroughParams(key)` / `removeThroughParams(keys)` / `getRouteQuery(to, from)` / `getRouteLocation(url, params)`。
+- 旧 `inviteCode` 数组取首个的特例，泛化为插件配置 `firstOnly: string[]`。
+
+#### 5.14.3 location-replace：方案保留，暂不实现
+
+- 只在包内落类型与扩展点，不实现规则表、ua 判断、hdp、wxSdk、callapp：
+  - `interface NavigationStrategy { match(to, ctx): boolean; navigate(to, ctx): Promise<void> }`；
+  - `interface NavigationRule { match(to, ctx): boolean; rewrite?(to, ctx): ResolvedLocation; prevent?: PreventReason }`；
+  - `createRuleRouter({ rules, loader? })` 设计稿：规则支持本地数组与远程 loader（带缓存与失败回退）、版本区间谓词、query 映射（`queryRule`/`queryValueMap`）——**接口保留，函数体只抛“未实现”占位或暂不导出**。
+- 将来对应平台需要时：桌面 deep-link / App bridge / 小程序导航由平台包或业务注入策略与规则，不改核心。
+
+#### 5.14.4 验收
+
+- 单测：resolve（字符串/对象/外链/base/timeKey）、插件链顺序与 prevent（同步/异步/throw）、节流开关、pushState 去重与 popstate 清理、策略分流（router 命中/外部/注入策略/target=_blank）、透传合并、beforeNavigate 添加与解绑、a 劫持显式开关；当前 34 项已通过。
+- 迁移对照：§5.14.1 表全量覆盖；旧业务里的 `$location.push/replace` 通过 `globalProperties.$location` 无缝可用。
+- 文档：包内 README + 类型 TSDoc（中文唯一源），示例覆盖 router / 外链 / 插件 / 劫持四场景。
+
+## 6. 非组件迁移
+
+| base-vue                                                                             | 去向                                                           | 处理              |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ----------------- |
+| request / httpRequest                                                                | `@uilo/shared` ApiClient                                       | 不迁 kit          |
+| logger / mallLogger                                                                  | `@uilo/tracker`                                                | 不迁 kit          |
+| user / location* / envUtils / wxSdk / imSdk / imEncryption / player / resourceCenter | `@uilo/sdk` 或业务应用                                         | 不迁 kit          |
+| copyText / canvas2image                                                              | `@uilo/shared` 浏览器工具                                      | 不迁 kit          |
+| errorClassify / addAppHeader / baseShare / getWxQr                                   | 业务应用或平台                                                 | 不迁 kit          |
+| scrollUtils                                                                          | `@uilo/kit-overlay` 只保留 scroll lock；其他滚动工具按需进业务 | 部分迁            |
+| directives lazyload / log                                                            | 原生 `loading=lazy` + IntersectionObserver / tracker           | 不迁 kit          |
+| mixins / filters / iconFont / fastclick / flexible / vueRuntimeHelpers               | 删除                                                           | 用 Vue 3/原生替代 |
+| getCompDefaultOptions / style                                                        | 已由 `createOverlay` 与 tokens 覆盖                            | 已完成            |
+
+## 7. 独立仓落地流程
+
+每个迁移项按 §27.3 执行：
+
+1. 建 `UiloOrg/kit-<name>`，初始提交含源码、示例、测试、`AGENTS.md`、3 个规则 submodule、`pnpm-lock.yaml`。
+2. 父仓 `git submodule add` 到 `packages/<category>/<name>`。
+3. 更新父仓 `package.json`、`src/index.ts`、`.gitmodules`。
+4. `pnpm docs:gen` 生成文档、sidebar、演练场、README。
+5. 新仓 `pnpm ci`；父仓 `pnpm components:build`、`components:test`、`docs:build`。
+6. 提交推送子仓，再更新父仓指针。
+
+命名与路径固定：`packages/<category>/<name>` / `UiloOrg/kit-<name>` / `@uilo/kit-<name>` / `U<Name>` / `u-<name>` / `/components/<name>`。
+
+## 8. 验收矩阵
+
+每个组件必须逐项通过：
+
+| 维度   | 要求                                                                                  | 证据            |
+| ------ | ------------------------------------------------------------------------------------- | --------------- |
+| API    | props / emits / slots 有 TSDoc、i18n、文档表格                                        | 文档页          |
+| 状态   | default / hover / focus / active / disabled / loading / error / dark / reduced-motion | 单元测试 + 截图 |
+| a11y   | 角色、名称、键盘、焦点顺序、焦点恢复                                                  | 测试断言        |
+| 响应式 | 320 / 768 / 1440 无横向溢出                                                           | E2E 度量        |
+| 测试   | 单测覆盖主要分支；E2E 入口→过程→结果                                                  | 报告路径        |
+| 独立仓 | `pnpm ci` 通过；lockfile 非 workspace                                                 | CI 日志         |
+| 父仓   | `components:build`、`components:test`、`docs:build`、`test:rules`、`test:repo`        | 命令输出        |
+| 依赖   | 不依赖其他业务组件；只依赖 commons/hooks/popup                                        | 代码检查        |
+
+截图按项目规则：统一视口与高亮、一图一要点、入口/过程/结果三张，输出到 `packages/kit/docs/screenshots/docs-site/`。
+
+## 9. 风险与决策
+
+| 风险                       | 决策                                                       |
+| -------------------------- | ---------------------------------------------------------- |
+| Tabs 功能面过大            | 先迁 sticky/showAll/animated/scrollspy；滑动切换不进 kit   |
+| Upload 网络行为差异        | 组件不内置上传，只负责选择/校验/列表，上传由调用方注入     |
+| ImageViewer 手势与桌面冲突 | 首期只做缩放/旋转/键盘，不做移动端捏合                     |
+| Loading 并发与单例         | 每次调用独立实例；`showLoading()` 返回句柄，不维护全局单例 |
+| 自定义颜色破坏 token       | Button/Switch 只接受语义 token，不接受任意色值             |
+| Sticky/Countdown 性能      | 用 Observer + 时间差计算，避免 scroll 监听与累加漂移       |
+| 组件间依赖                 | 共享上下文/逻辑一律下沉 commons；ButtonGroup 待收口        |
+
+## 10. 进度清单
+
+- [x] 43 个组件/基元已完成并通过 174 项测试。
+- [x] IconButton 删除；Icon/ButtonGroup/Popup/ActionSheet 子库建立。
+- [ ] B0：ButtonGroup 上下文下沉；4 个新子库独立 CI；`.gitmodules` 白名单校验。
+- [ ] B1：Tabs 高级能力。
+- [ ] B2：Avatar、Steps、Stepper、RouterLink。
+- [ ] B3：Upload、Image、ImageViewer、Loading（覆盖 LoadingPage/LoadingToast）。
+- [ ] BL0：`@uilo/location` 核心仓 + 透传插件；location-replace 仅落策略接口定义，不实现。
+- [ ] B4：Carousel、Countdown、Sticky。
+- [ ] B5：List/Cell、Button、Switch、Spinner、Empty 细节。
+- [ ] B6：文档、截图、父仓指针、全量门禁。
+
+## 12. 响应式方案（替代 rem）
+
+**结论**：不再使用 `flexible.js` + 动态根字号 + rem 的运行时缩放方案；改用 **token + clamp/min/max + 容器查询 + 媒体查询 + 视口单位 + 安全区**。rem 只保留给字号（尊重用户字体设置），不用于整体布局缩放。
+
+### 12.1 分层策略
+
+| 层级       | 方案                                                                         |
+| ---------- | ---------------------------------------------------------------------------- |
+| 页面断点   | `@media (width <= 480px / 768px / 1024px / 1280px)`，只做页面级布局切换      |
+| 组件自适应 | `container-type: inline-size` + `@container`，组件按自身宽度变形，不依赖视口 |
+| 流体尺寸   | `clamp(min, preferred, max)`；preferred 用 `rem + vw`，必须有上下限          |
+| 全屏高度   | `100dvh` / `100svh`，避免移动端 `100vh` 地址栏问题                           |
+| 安全区     | `env(safe-area-inset-top/right/bottom/left)`，配合 `viewport-fit=cover`      |
+| 宽高约束   | `min()/max()`、`aspect-ratio`、`object-fit`、`srcset/sizes`                  |
+| 间距/圆角  | 只消费 `--uilo-*` token；断点内覆盖 token，而不是逐个组件改 px               |
+
+### 12.2 推荐写法
+
+```css
+:root {
+  --uilo-font-size-14: 0.875rem;
+  --uilo-space-4: 16px;
+  --uilo-page-max: 1440px;
+}
+
+/* 页面容器：不写死宽度 */
+.page {
+  width: min(100% - 2 * var(--uilo-space-4), var(--uilo-page-max));
+  margin-inline: auto;
+  padding-block: clamp(var(--uilo-space-4), 4vw, var(--uilo-space-8));
+}
+
+/* 组件按容器宽度变形 */
+.card {
+  container-type: inline-size;
+}
+
+@container (width < 360px) {
+  .card__actions {
+    flex-direction: column;
+  }
+}
+
+/* 全屏与安全区 */
+.sheet {
+  min-height: 100dvh;
+  padding-block-end: max(var(--uilo-space-4), env(safe-area-inset-bottom));
+}
+
+/* 字号：rem + clamp，不用纯 vw */
+.title {
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.375rem);
+}
+```
+
+### 12.3 rem 迁移规则
+
+1. 根字号固定 `16px`，不再由 JS 监听 resize 改写。
+2. 布局尺寸从 rem 改为 px token 或 `clamp()`；字号 token 可用 rem。
+3. 750 设计稿的纯移动 H5：在该应用的构建层用 `postcss-px-to-viewport`（`viewportWidth: 750`）转 vw；kit 本身不内置这种缩放，避免桌面端被误转。
+4. 需要按设计宽度等比缩放的页面，用 `min(100%, <design-width>px)` + `clamp()`，不要用整体 `transform: scale()`。
+5. 1px 边框保持 `1px` + 颜色 token，不用 rem 小数模拟。
+
+### 12.4 禁止项
+
+- 禁止 `flexible.js` / 运行时动态根字号 / `document.documentElement.style.fontSize`。
+- 禁止用 `vw` 单独设置字号（大屏会失控）；必须 `clamp` 上下限。
+- 禁止固定 `750px` 宽度或固定 `.container { width: 750px }`。
+- 禁止移动端 `height: 100vh`；用 `100dvh`/`100svh`。
+- 禁止用 `transform: scale()` 做整页适配。
+- 禁止组件内部硬编码断点数值；断点与 token 由 `@uilo/kit-tokens` 统一提供。
+
+### 12.5 Electron / 桌面
+
+桌面 Launcher/Admin 不采用流体缩放：固定 token + 容器查询 + 页面断点即可；只有大屏留白用 `min()/max()`，避免字体随窗口无限放大。
+
+### 12.6 验收
+
+- 320 / 375 / 768 / 1024 / 1440 视口无横向溢出。
+- 组件在不同容器宽度（240 / 320 / 480）下按容器查询变形。
+- `100dvh` 页面在移动端地址栏伸缩时不跳动。
+- 安全区在 iPhone 刘海/底部手势区不被遮挡。
+- 字号 200% 或用户字体放大时布局不重叠。
+
+## 11. 相关文档
+
+- 架构与子库归档：`docs/architecture.md` §27
+- 执行计划：`docs/execution-plan.md` M9
+- 组件规范：`docs/uilo-rules/frontend/组件规范.md`
+- 样式规范：`docs/uilo-rules/frontend/前端样式规范.md`
+- 文档与示例：`docs/uilo-rules/frontend/组件文档与示例.md`
+- 测试纪律：`docs/uilo-rules/testing/测试环境与纪律.md`

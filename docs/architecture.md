@@ -931,134 +931,195 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 依据链接：electron-builder signed manifests `website/docs/features/signed-update-manifests.md`、PR #9877；Tauri updater v2 文档与 tauri-updater-delta-core 研究（F4/F27）；MCP transports 规范（2026-07-28 stdio）；Shared Pair 仓库说明；releases.electronjs.org。
 
-## 27. 前端基础库方案（base-vue，2026-11-07 定稿）
+## 27. 前端基础库（kit）目录与子库归档（2026-11-16 梳理）
 
-目标：`@uilo/kit` 作为 Uilo 前端基础库，覆盖 Vue 组件、组合式函数、纯函数与基础设施；每个子库是独立 Git 仓 + 独立 npm 包 + 独立测试与发布，文档只在父级聚合站生成。
+> 架构不变：每个组件 = 独立 npm 包 + 独立 Git 仓 + kit submodule。
+> 本章只梳理目录、命名、基础库边界与子库归档规则，不改变拆仓方案。
 
-### 27.1 目录与分类
+### 27.1 分层
 
-`packages/kit/packages/` 一级是分类目录，二级是具体子库；分类与组件 `meta.category` 一一对应，文档分组直接复用。
+| 层             | 组成                                                              | 仓库形态                    | 说明                                                            |
+| -------------- | ----------------------------------------------------------------- | --------------------------- | --------------------------------------------------------------- |
+| 组件子库（43） | basic / form / feedback / layout / navigation / overlay / data    | **独立 Git 仓 + submodule** | 每个组件一个包、一个仓、一套测试与文档                          |
+| 基础库（5）    | `tokens`、`config`、`overlay`、`use-id`、`use-controllable-state` | **kit 仓内独立 npm 包**     | 被组件共享的基础能力，不拆 submodule，避免组件仓依赖版本环      |
+| 基础子库（1）  | `popup`                                                           | **独立 Git 仓 + submodule** | dialog/drawer/toast/action-sheet 的公共弹层基元；文档归入“浮层” |
+| 父 kit         | 聚合导出、文档站、脚本、`.gitmodules`、3 个规则 submodule         | 单一父仓                    | 不存放任何组件实现；必须可独立克隆开发                          |
 
-```text
-packages/kit/packages/
-├── basic/        # button、icon-button、link、badge
-├── form/         # input、textarea、select、checkbox、radio、radio-group、switch、slider、form-field、label
-├── feedback/     # alert、toast、progress、spinner、skeleton、empty、error-state
-├── layout/       # card、tabs、stack、grid、divider、toolbar
-├── navigation/   # pagination、breadcrumb、menu、sidebar
-├── overlay/      # dialog、drawer、tooltip、popover、dropdown
-├── data/         # table、data-grid、list、tree
-├── hooks/        # 纯 hooks：use-id、use-controllable-state
-└── commons/      # 非 hook 的其他通用库：tokens、config、overlay
-```
+`commons` 与 `hooks` 是基础层的固定分类，不再新增其他顶层分类；组件只允许放在七个组件分类下。
 
-- 组件子库：`packages/<category>/<name>`，在 kit 仓中是指向 `UiloOrg/kit-<name>` 的 submodule。
-- `hooks/*`：只放 `use-*` 组合式函数（`@uilo/kit-use-*`）。
-- `commons/*`：放非 hook 的通用库（`@uilo/kit-tokens`、`@uilo/kit-config`、`@uilo/kit-overlay`）。
-- 构建配置不在 kit 仓：统一由 CLI 的 `@uilo/cli-config` 提供，组件 `vite.config.ts` 只写一行导入。
-- `hooks/*` 与 `commons/*` 作为 kit 仓内 workspace 包，按需再独立成仓。
-- 原先的 `core`、`icons`、`utils`、`business` 四个三级包删除：`core` 的 tokens 迁入 `commons/tokens`，其余三个是空壳（单函数/常量），不保留架构占位；对应 `ui-*` 远端仓未保留，需要时重新建仓。
-
-### 27.2 命名
-
-| 维度      | 规则               | 示例                  |
-| --------- | ------------------ | --------------------- |
-| npm 包    | `@uilo/kit-<name>` | `@uilo/kit-button`    |
-| 组件      | `U<Name>`          | `UButton`、`UTooltip` |
-| 文件      | `U<Name>.vue`      | `UButton.vue`         |
-| CSS       | `u-<name>`         | `u-button__label`     |
-| Git 仓    | `kit-<name>`       | `UiloOrg/kit-button`  |
-| 文档 slug | `<name>`           | `button`              |
-
-`base-vue` 只作为产品名出现在文档站标题，不再进入包名、组件名或目录。规则专题 `组件规范.md` 的 `U` 前缀要求由此生效，不再保留 `Base`/`Common` 例外。
-
-### 27.3 依赖方向
+### 27.2 目录
 
 ```text
-commons/tokens  ←  commons/config  ←  components/*  ←  @uilo/kit（聚合）
-                                        ↑
-                                   hooks/use-*
-@uilo/cli-config（构建期，来自 CLI 仓）→ 所有组件的 vite/vitest 配置
+packages/kit/
+├── packages/
+│   ├── basic/                    # 5 个组件子库（独立仓）
+│   ├── form/                     # 10 个
+│   ├── feedback/                 # 7 个
+│   ├── layout/                   # 6 个
+│   ├── navigation/               # 4 个
+│   ├── overlay/                  # 7 个
+│   ├── data/                     # 4 个
+│   ├── commons/                  # 基础库（kit 仓内包，不拆仓）
+│   │   ├── tokens/               # @uilo/kit-tokens
+│   │   ├── config/               # @uilo/kit-config
+│   │   └── overlay/              # @uilo/kit-overlay
+│   └── hooks/                    # 基础库（kit 仓内包，不拆仓）
+│       ├── use-id/               # @uilo/kit-use-id
+│       └── use-controllable-state/
+├── docs/                         # 唯一文档站
+├── scripts/                      # 构建/文档/校验脚本
+├── src/                          # 父仓聚合导出
+├── package.json
+└── .gitmodules                   # 43 个组件子库 + 3 个规则 submodule
 ```
 
-- 组件只依赖 `vue`（peer）、`@uilo/kit-tokens`（dev/test）、`@uilo/kit-use-*` 与 `@uilo/kit-config`。
-- 组件之间不互相依赖；跨组件组合放业务仓或页面层。
-- `@uilo/kit` 只做 re-export 与聚合发布，不承载实现。
+组件子库目录固定为：
 
-### 27.4 独立组件仓的必备内容
-
-每个 `kit-<name>` 仓必须自带：
-
-- `package.json`（`name: @uilo/kit-<name>`、`packageManager`、`engines.node >=24`、`peerDependencies.vue`）。
-- `src/U<Name>.vue`、`src/<name>.types.ts`（TSDoc 中文）、`src/meta.ts`、`src/i18n/en-US.json`、`src/index.ts`。
-- `examples/`（`*.vue` + `*.en-US.vue`）、`tests/`、`README.md` / `README.en.md`（生成后提交入库，供仓库首页与 npm 页面展示）。
-- 组件级 E2E：`tests/e2e/<name>.spec.ts`、`playwright.config.ts`、fixture（Vite build + preview）；`test:e2e` 可在组件仓独立执行。
-- `vite.config.ts`（用 `@uilo/cli-config`）、`tsconfig.json`（extends `@uilo/lint-config/tsconfig`）、`eslint.config.mjs`、`stylelint.config.mjs`、`lint-staged.config.mjs`。
-- `.nvmrc`、`.editorconfig`、`.gitattributes`、`.prettierignore`、`.npmrc`、`pnpm-lock.yaml`。
-- `AGENTS.md`；`ci` 与 `test:rules` 分别由 `@uilo/cli-config` 的 `uilo-ci`、`@uilo/cli-rules` 的 `uilo-rules` 提供，不在子仓复制脚本。
-- 规则 submodule：`docs/agents/core`、`docs/agents/testing`、`docs/agents/frontend`。
-- 不包含独立 VitePress 站；文档由父仓生成。
-
-### 27.5 文档与发布
-
-- 唯一文档站：`packages/kit/docs`，由 CLI 的 `@uilo/cli-docs` 扫描各组件 submodule 的 `src/*.types.ts`、`src/meta.ts`、`examples/*.vue`、`src/i18n/en-US.json` 生成。
-- 文档生成脚本属于 CLI（`@uilo/cli-docs`），组件仓可 `uilo-docs --root . --standalone` 独立生成 README，不依赖父仓。
-- 规则校验属于 CLI（`@uilo/cli-rules`）：各仓 `test:rules` 统一执行 `uilo-rules check`，不再复制 `scripts/rules-check.mjs`。
-- 中英文规则不变：中文是唯一源，英文只写 `en-US.json`；生成物禁止手改；`docs:gen` 连续两次无 diff。
-- 组件 README 由 `@uilo/cli-docs` 在各组件仓执行 `uilo-docs --root . --standalone` 生成后提交入库，内容自足（安装、样式、用法、API、示例），不维护第二套 API 表，也不依赖父站链接。
-- 测试与文档均由组件仓各自管理；父仓 `@uilo/kit` 只用 `pnpm -r` 聚合调用 `test`、`test:e2e`、`docs:gen`；聚合 `docs:gen` 只生成站点页面与 sidebar，不写子仓 README。
-- 发布：每个组件独立版本（Changesets 或各仓 `pnpm publish`），`@uilo/kit` 用 caret 聚合；`dist` 不入库；每个组件仓提交 `pnpm-lock.yaml`，保证脱离 workspace 可复现安装。
-- 独立仓 CI 依赖内部 registry（Verdaccio 或 GitHub Packages），发布顺序：`kit-tokens` → `cli-config`/`kit-config`/`kit-overlay`/`use-*` → 组件 → `@uilo/kit`。
-
-### 27.5.1 浮层挂载
-
-所有浮层（dialog、drawer、toast、popover、dropdown、tooltip）默认挂到 `document.body` 下按类型创建的容器；容器由 `@uilo/kit-overlay` 内部管理，同类复用、懒创建：
-
-```html
-<body>
-  <div class="uilo-overlay-root" data-uilo-overlay-root>
-    <div class="uilo-overlay-container uilo-overlay-container--dialog" data-uilo-overlay="dialog">
-      <div class="u-dialog">…</div>
-    </div>
-  </div>
-</body>
+```text
+packages/<category>/<name>/
+├── src/
+│   ├── U<Name>.vue
+│   ├── <name>.types.ts
+│   ├── index.ts
+│   ├── meta.ts
+│   └── i18n/en-US.json
+├── examples/                     # 中英成对示例 + gallery/
+├── tests/                        # 单元测试 + e2e/
+├── docs/agents/                  # 3 个规则 submodule
+├── AGENTS.md
+├── package.json
+├── vite.config.ts
+├── tsconfig.json
+├── playwright.config.ts
+└── pnpm-lock.yaml
 ```
 
-- 浮层全部关闭后，空容器与根节点自动移除。
-- 函数式调用：`openOverlay({ component, props, events, slots, appendTo, kind })`；dialog 提供 `openDialog`、`alert`、`confirm`（Promise），完整保留 message / props / events / slots。
-- 全局默认位置：`setDefaultOverlayContainer('#app')`；传 `null` 恢复默认容器。
-- 单次位置：组件 `append-to="#app"`，或 `resolveOverlayContainer('dialog', target)`。
-- SSR 下返回 `body`，由 Teleport 处理；不访问 `document`。
+### 27.3 命名与归档公式
 
-- `@uilo/kit-config` 是运行时全局配置：`UiloConfigProvider` + `useUiloConfig`，默认 `locale: 'zh-CN'`、`size: 'md'`；组件默认尺寸优先取 props，其次全局配置。
+| 项        | 规则                         | 示例                          |
+| --------- | ---------------------------- | ----------------------------- |
+| 目录      | `packages/<category>/<name>` | `packages/basic/button-group` |
+| Git 仓    | `UiloOrg/kit-<name>`         | `UiloOrg/kit-button-group`    |
+| npm 包    | `@uilo/kit-<name>`           | `@uilo/kit-button-group`      |
+| 组件名    | `U<PascalName>`              | `UButtonGroup`                |
+| CSS 前缀  | `u-<name>`                   | `u-button-group`              |
+| 文档 slug | `<name>`                     | `/components/button-group`    |
 
-### 27.6 40 个组件与分批
+新增组件顺序固定：
 
-| 分类            | 组件                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------- |
-| basic（4）      | button、icon-button、link、badge                                                         |
-| form（10）      | input、textarea、select、checkbox、radio、radio-group、switch、slider、form-field、label |
-| feedback（7）   | alert、toast、progress、spinner、skeleton、empty、error-state                            |
-| layout（6）     | card、tabs、stack、grid、divider、toolbar                                                |
-| navigation（4） | pagination、breadcrumb、menu、sidebar                                                    |
-| overlay（5）    | dialog、drawer、tooltip、popover、dropdown                                               |
-| data（4）       | table、data-grid、list、tree                                                             |
+1. 建远端仓 `UiloOrg/kit-<name>`，初始提交包含源码、示例、测试、`AGENTS.md`、3 个规则 submodule、`pnpm-lock.yaml`。
+2. 父仓 `git submodule add` 到 `packages/<category>/<name>`。
+3. 父仓更新 `package.json`、`src/index.ts`、`.gitmodules`。
+4. 运行 `pnpm docs:gen` 生成文档、sidebar、演练场与 README。
+5. 新仓单独跑 `pnpm ci`，再回父仓跑 `pnpm components:build` 与 `components:test`。
 
-分批：
+下线组件顺序固定：
 
-1. **P0 结构收口**：删四个空壳包、tokens 迁 `commons/tokens`、共享配置迁 `commons/config`、18 个现有组件按分类归位、改名 `@uilo/kit-*`/`U*`、父站文档改造。
-2. **P1 拆仓验证**：button、input、checkbox、tooltip、dialog 五个仓拆成独立 Git 仓 + submodule，跑通独立 CI 与发布。
-3. **P2 存量拆仓**：其余 13 个现有组件拆仓。
-4. **P3 新增 22 个**：按分类补齐到 40 个，每批 4–6 个。
-5. **P4 收口**：40 仓 CI、文档、发布矩阵全绿。
+1. 父仓移除文档、依赖、导出与 submodule。
+2. 远端仓 archive 为只读，不打 tag、不保留空目录。
+3. 清理 `.git/modules` 与本地目录。
+4. 历史版本以 tag/commit 为准，不做兼容层。
 
-### 27.7 风险与约束
+### 27.4 依赖方向
 
-- 40 个组件仓 = 40 个 gitlink + 每个仓 3 个规则 submodule；规则或 tokens 变更需脚本批量 bump，禁止手工逐仓改。
-- 根仓 clone 必须 `--recurse-submodules`；漏初始化会导致文档缺组件，`rules-check`/`repo-check` 必须显式校验。
-- 独立组件仓的 CI 不能用 workspace 协议，依赖必须走内部 registry；发布顺序错了会装不上。
-- 组件之间禁止互相依赖，否则 40 仓会出现版本环。
-- 删除 `core/icons/utils/business` 前先把 tokens 迁出并验证 18 个组件样式仍加载；远端 `ui-*` 仓未建/未保留。
+```text
+commons / hooks（基础库）
+        ↑
+组件子库（七个分类）
+        ↑
+父 kit 聚合与文档
+```
+
+- 组件可以依赖 `@uilo/kit-config`、`@uilo/kit-overlay`、`@uilo/kit-use-*` 与 `@uilo/kit-popup`；不得依赖另一个业务组件包。
+- 组件之间共享的上下文/逻辑必须下沉到 `commons` 或 `hooks`。
+- **待收口**：`UButtonGroup` 目前从 `@uilo/kit-button` 导入 `BUTTON_GROUP_KEY`，属于组件间依赖；应把该上下文移到 `commons/config` 或新增 `commons/group`，之后再移除该依赖。
+- 基础库不得反向依赖任何组件。
+
+### 27.5 基础库清单
+
+| 包                                 | 分类    | 仓库形态                    | 职责                                               |
+| ---------------------------------- | ------- | --------------------------- | -------------------------------------------------- |
+| `@uilo/kit-tokens`                 | commons | kit 仓内                    | CSS 变量、dark/brand、语义 token                   |
+| `@uilo/kit-config`                 | commons | kit 仓内                    | `UiloConfigProvider`、`useUiloConfig`、尺寸解析    |
+| `@uilo/kit-overlay`                | commons | kit 仓内                    | 容器管理、`createOverlay`、滚动锁、anchor、dismiss |
+| `@uilo/kit-use-id`                 | hooks   | kit 仓内                    | 稳定 id                                            |
+| `@uilo/kit-use-controllable-state` | hooks   | kit 仓内                    | 受控/非受控状态                                    |
+| `@uilo/kit-popup`                  | overlay | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                    |
+
+基础库是 kit 仓内包，不登记到 `.gitmodules`；发布时与组件包独立发版，依赖用 semver，禁止 `workspace:*` 只做唯一来源。
+
+### 27.6 组件子库清单（43）
+
+| 分类       | 数量 | 子库                                                                                     |
+| ---------- | ---- | ---------------------------------------------------------------------------------------- |
+| basic      | 5    | badge、button、button-group、icon、link                                                  |
+| form       | 10   | checkbox、form-field、input、label、radio、radio-group、select、slider、switch、textarea |
+| feedback   | 7    | alert、empty、error-state、progress、skeleton、spinner、toast                            |
+| layout     | 6    | card、divider、grid、stack、tabs、toolbar                                                |
+| navigation | 4    | breadcrumb、menu、pagination、sidebar                                                    |
+| overlay    | 7    | action-sheet、dialog、drawer、dropdown、popover、popup*、tooltip                         |
+| data       | 4    | data-grid、list、table、tree                                                             |
+
+每个子库的仓库名、包名、路径按 §27.3 公式推导，不再单独维护映射表；文档 slug 与目录名一致。`*` `popup` 是基础子库，仍按独立仓/独立包归档，文档与业务组件同列。
+
+### 27.7 与 2026-11-07 方案的差异
+
+| 变更             | 说明                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| 删除 IconButton  | 组件与 `UiloOrg/kit-icon-button` 远端仓已删除；图标统一用 `UIcon` + `UButton circle` |
+| 新增 Icon        | `packages/basic/icon`，`@uilo/kit-icon`                                              |
+| 新增 ButtonGroup | `packages/basic/button-group`，`@uilo/kit-button-group`                              |
+| 新增 Popup       | `packages/overlay/popup`，`@uilo/kit-popup`，作为 dialog/drawer/toast 的公共基元     |
+| 新增 ActionSheet | `packages/overlay/action-sheet`，`@uilo/kit-action-sheet`                            |
+| 组件总数         | 40 → 43                                                                              |
+
+### 27.8 归档校验
+
+- `.gitmodules` 只允许两类条目：
+  - `packages/<category>/<name>`（七个组件分类，含基础子库 `overlay/popup`）；
+  - `docs/agents/{core,testing,frontend}`（3 个规则 submodule）。
+- `commons`/`hooks` 不得成为 submodule。
+- 父 kit 必须可单独 `git clone --recurse-submodules` 后独立开发；提交结构固定为规则 submodule。
+- 在完整 `uilo-stack` 内本地开发时，可用 `pnpm rules:link` 把规则目录临时替换为相对软链；软链不提交，提交与发布始终以 submodule 结构为准（见 §25.1.1）。
+- 每个组件目录必须是独立 Git 仓；`commons`/`hooks` 必须是 kit 仓内包。
+- 组件 `package.json` 的 `repository` 必须指向 `UiloOrg/kit-<name>`，包名必须为 `@uilo/kit-<name>`。
+- 父仓文档、侧边栏、演练场必须来自同一份子库扫描结果。
+- 下线组件不得在父仓残留目录、依赖、导出或文档。
+
+### 27.9 与 base-vue 的能力缺口
+
+迁移目标不是「base-vue 全量对齐」，而是「桌面端 Launcher/Admin + Element Plus 对齐 + 已有 18 个组件」。因此 base-vue 的移动端、业务与 SDK 能力默认不进入 kit。
+
+**应补但此前未列入（通用 UI 缺口）**
+
+| 能力                     | 现状                                                                                                                   | 建议                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Tabs 高级能力            | kit 仅 `tabs/modelValue/size`；base-vue 有 sticky、scrollspy、swipeable、showAll、animated、fillScreen、card/icon 形态 | 补进 `@uilo/kit-tabs`，优先级最高                             |
+| Avatar                   | 无                                                                                                                     | 新增 `UAvatar`（basic）                                       |
+| Steps                    | 无                                                                                                                     | 新增 `USteps`/`UStep`（navigation）                           |
+| Stepper / InputNumber    | 无                                                                                                                     | 新增 `UStepper` 或 `UInputNumber`（form）                     |
+| Upload                   | 无                                                                                                                     | 新增 `UUpload`（form）                                        |
+| Image / ImageViewer      | 无                                                                                                                     | 新增 `UImage` + `UImageViewer`（data/overlay）                |
+| Carousel                 | 无                                                                                                                     | 新增 `UCarousel`（data）                                      |
+| Countdown                | 无                                                                                                                     | 新增 `UCountdown`（data）                                     |
+| Sticky/Affix             | 无                                                                                                                     | 新增 `USticky`（layout）                                      |
+| 全屏/遮罩加载            | 仅 Spinner/Toast                                                                                                       | 新增 `ULoading` 或 `showLoading()`（基于 overlay controller） |
+| List/Cell 语义           | List 仅 label/description                                                                                              | 扩展 title/value/icon/arrow/click，避免新增重复组件           |
+| Button/Switch/Empty 细节 | 缺少 loading 颜色/尺寸、开关自定义色、Empty 加载/图片/按钮                                                             | 按需补 props，不新增组件                                      |
+
+**明确不迁**
+
+| 类别                 | 代表能力                                                                                                                                                                                                                                    | 原因                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Vue 2 / 旧移动端基建 | event-utils、fastclick、flexible、vueRuntimeHelpers、iconFont/wIconfont、numToRem、mixins/touch、preventBack、lazy-component、better-scroll、occupying、load-dialog、wrapper                                                                | Vue 3 / 现代浏览器已有替代；保留会造成双套机制                            |
+| 平台/SDK 能力        | request/httpRequest、user、location*、logger、uaParse、envUtils、injectScript、externals、wxSdk、imSdk、imEncryption、player、resourceCenter、base-mall/mallConfig、canvas2image、copyText、errorClassify、addAppHeader、baseShare、getWxQr | 归属 `@uilo/shared`/`@uilo/sdk`/`@uilo/tracker` 或业务应用，不属于 UI kit |
+| 移动端交互           | refresh、scroll、index-list、wall、tabs-bar、touch                                                                                                                                                                                          | 桌面 Launcher/Admin 不使用；需要时按产品单独实现                          |
+| 业务组件             | shop-level、commission-tag、live-small-card、red-bag-img、banner-resource、bottom-x、FixedBuoy、LocationLink、share-dialog                                                                                                                  | 单一业务语义，复用价值低                                                  |
+| 媒体                 | video                                                                                                                                                                                                                                       | 播放器属于平台媒体能力或第三方库，不放进基础 UI                           |
+
+**遗漏原因**：22 个新增组件按 Element Plus 清单与桌面产品需要选取，未以 base-vue 清单为基线；上表第一组是真实缺口，列入发布前 backlog，其余按上述边界不迁。
+
+迁移批次、组件 API 规格、验收矩阵与进度清单见 `docs/kit-migration.md`。
 
 ## 28. 多语言与客户端标识（2026-11-08 定稿）
 

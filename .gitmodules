@@ -54,3 +54,6 @@
 	path = packages/platform/i18n
 	url = git@github.com:UiloOrg/i18n.git
 	branch = main
+[submodule "packages/platform/location"]
+	path = packages/platform/location
+	url = git@github.com:UiloOrg/location.git

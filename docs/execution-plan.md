@@ -40,7 +40,7 @@ graph LR
 | M6   | Launcher 最小闭环                                                                            | §22.3                 |
 | M7   | 更新链路与可靠性                                                                             | §22.5、§14            |
 | M8   | 登录与遥测                                                                                   | §22.5、§13、§17       |
-| M9   | 组件库与文档站                                                                               | §22.6                 |
+| M9   | 组件库与文档站                                                                               | §27                   |
 | M10  | 发布门禁接入与首次真包发布                                                                   | §22、`发布前必测.md`  |
 | M11  | Launcher UI 与运行时体验（小弹窗、市场、详情、设置、账号、自身更新）                         | 新增（2026-11）       |
 | M12  | 组件发布与应用接入（Verdaccio、独立安装、kit 落地）                                          | 新增（2026-11）       |
@@ -252,38 +252,26 @@ graph LR
 
 ## M9 组件库与文档站
 
-目标：`@uilo/kit` 即 base-vue，40 个基础组件各为独立 Git 仓 + 独立 npm 包；只保留父级聚合文档站。方案见 `architecture.md` §27。
+目标：`@uilo/kit` 维持「组件 = 独立 Git 仓 + 独立 npm 包」；本次只收口目录、命名、基础库边界与子库归档。结构见 `architecture.md` §27。
 
-**已完成（待按新结构迁移）**
+**已完成**
 
-- [x] 18 个基础组件的实现与测试：Button/Input/Textarea/Select/Checkbox/Switch/FormField/Card/Alert/Badge/Spinner/Empty/Table/Tabs/Pagination/Dialog/Drawer/Tooltip；每个已有 TSDoc、meta、i18n、中英文示例与测试。
-- [x] 非组件通用包：`use-id`、`use-controllable-state`。
-- [x] VitePress 文档生成器：扫描 TSDoc + meta + 示例，产出中英双语页面、sidebar、总览与 README；中文唯一源，示例按 `.vue` / `.en-US.vue` 分语言。
-- [x] Dark/system/brand token 与 OKLCH 基础 token 已写入 `tokens.css`。
+- [x] 43 个组件子库：basic 5、form 10、feedback 7、layout 6、navigation 4、overlay 7、data 4。
+- [x] 基础库 5 个（kit 仓内包）：tokens、config、overlay、use-id、use-controllable-state。
+- [x] 删除 IconButton；新增 Icon、ButtonGroup、Popup、ActionSheet 子库并推送远端。
+- [x] 文档生成器：TSDoc + meta + 示例 + i18n → 中英页面、sidebar、总览、README。
+- [x] 测试：50 个文件 / 174 项通过；全量组件构建、`docs:build`、`test:rules`、`test:repo` 通过。
 
-**P0 结构收口**
+**待收口**
 
-- [x] 删除 `core/icons/utils/business` 四个三级包：tokens 迁入 `packages/commons/tokens`（`@uilo/kit-tokens`），其余三个空壳解除 submodule（远端仓保留）。
-- [x] 分类目录：`packages/kit/packages/{basic,form,feedback,layout,navigation,overlay,data,hooks,commons}`；组件按 `meta.category` 归位。
-- [x] 命名统一：`@uilo/base-*` → `@uilo/kit-*`，`Base*` → `U*`，文件改 `U*.vue`；meta、示例、文档、测试同步。
-- [x] 清理分类目录 `node_modules` 残留；workspace 改为 `packages/*/*`。
-- [x] 父站生成器改为扫描分类目录并按 category 分组；删除组件内独立 VitePress 站。
-- [x] 构建配置上移 CLI：`@uilo/cli-config` 提供 `defineComponentConfig`，组件 `vite.config.ts` 只导入一行。
-- [x] 全局前端配置：`@uilo/kit-config` 提供 `UiloConfigProvider`、`useUiloConfig`、`useUiloLocale`，默认语言 `zh-CN`、默认尺寸 `md`；有 size 的组件接入全局默认值。
-- [x] 浮层复用：`@uilo/kit-overlay` 提供 `useAnchorStyle` 与 `useDismiss`，popover/dropdown 共用。
+- [ ] ButtonGroup → Button 的 `BUTTON_GROUP_KEY` 依赖下沉到 `commons`，消除组件间依赖。
+- [ ] 4 个新子库（icon、button-group、popup、action-sheet）补齐独立 `pnpm ci` 验证与父仓指针确认。
+- [ ] 父仓文档、sidebar、演练场继续按组件目录统一生成；新增/下线按 §27.3 流程执行。
+- [ ] 归档校验加入 `rules-check`：`.gitmodules` 只允许七类组件路径，commons/hooks 不得成为 submodule。
+- [ ] 响应式能力与 token 收口沿用原 M9 尾项。
 
-**P1–P4 拆仓与补齐**
-
-- [ ] P1 拆仓验证：40 个组件已全部拆为独立 Git 仓 + submodule，`AGENTS.md` 与规则 submodule 已落；`pnpm-lock.yaml`、脱离 workspace 的独立安装与发布待内部包发布后补验。
-- [x] P2 存量拆仓：其余组件全部拆仓并推送，当前共 40 个 `kit-*` 独立仓（与 P1 范围合并完成）。
-- [x] P3 新增 22 个组件，补齐到 40 个（清单见 `architecture.md` §27.6）：icon-button、link、radio、radio-group、slider、label、toast、progress、skeleton、error-state、stack、grid、divider、toolbar、breadcrumb、menu、sidebar、popover、dropdown、data-grid、list、tree。
-- [ ] 响应式能力：容器查询、断点白名单、320–1440 视口与容器宽度用例，无横向溢出。
-- [ ] 设计语言落地：语义 token 补全、Stylelint 禁止项、`UButton` 样板与密度迁移。
-- [ ] Launcher/Admin 全量切到 `@uilo/kit`：转 M12。
-
-- 当前验证：40 个组件全部构建通过；43 个测试文件 / 97 项通过；`docs:gen` 无翻译缺失；`docs:build` 通过；`@uilo/kit` typecheck/build 通过。
-- 验收：40 个组件仓 CI 全绿；父站 `docs:gen` 两次无 diff、`docs:build` 通过；组件文档 + 关键截图入库；独立组件仓可 `pnpm ci` 并发布；响应式与 token 检查通过。
-- 先读：`组件规范.md`、`前端样式规范.md`、`页面拆分规范.md`、`组件文档与示例.md`。
+- 验收：43 个子库各自可独立 `pnpm ci`；父仓 `components:build` / `components:test` / `docs:build` 全绿；文档与演练场无漂移；组件间无相互依赖。
+- 先读：`docs/agents/frontend/组件规范.md`、`前端样式规范.md`、`组件文档与示例.md`、`docs/kit-migration.md`。
 
 ## M10 发布门禁与首次真包
 
