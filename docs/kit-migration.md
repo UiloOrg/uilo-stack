@@ -408,7 +408,7 @@
 
 ## 10. 进度清单
 
-- [x] 54 个组件 + 3 个 commons + 2 个 hooks 已完成，浏览器模式 264 项测试通过。
+- [x] 54 个组件 + 3 个 commons + 2 个 hooks 已完成，浏览器模式 267 项测试通过。
 - [x] IconButton 删除；Icon/ButtonGroup/Popup/ActionSheet/Avatar/Steps/Stepper/RouterLink 子库建立并发布 0.1.1。
 - [x] B0：`BUTTON_GROUP_KEY` 与 `ButtonGroupContext` 已下沉 `@uilo/kit-config`（`Symbol.for` 跨实例一致），button-group 不再运行时依赖 button；`.gitmodules` 白名单校验完成；新子库独立 ci 由本机 packages 脚本覆盖。
 - [x] B1：Tabs 高级能力（line/card/icon、sticky、showAll、animated、fillScreen、tabAutoWidth、scrollspy、键盘与 a11y）。
@@ -417,7 +417,7 @@
 - [x] B3-2：Image（`@uilo/kit-image`，8 项测试 + E2E + README，已发布 0.1.1）。
 - [x] B3-3：ImageViewer（`@uilo/kit-image-viewer`，6 项测试 + E2E，已发布 0.1.1）。
 - [x] B3-4：`ULoadingOverlay` / `ULoadingBlock`（`@uilo/kit-loading`，6 项测试 + E2E + 命令式 API，已发布 0.1.1）。
-- [ ] BL0：`@uilo/location` 核心仓 + 透传插件；location-replace 仅落策略接口定义，不实现。
+- [x] BL0：`@uilo/location` 核心仓 + 透传插件（34 项测试 + README 场景说明）；location-replace 仅保留策略接口。
 - [x] B4：Carousel（6 项）、Countdown（5 项）、Sticky（3 项），各自独立仓 + E2E，已发布 0.1.1。
 - [x] B5：List/Cell（title/value/icon/arrow/href/extra + 插槽/事件）、Button（loadingSize/loadingColor）、Switch（lg/onColor/offColor）、Spinner（line/point、token 色、像素尺寸）、Empty（loading/image/actionText/onAction）。
 - [ ] B6：文档、截图、父仓指针、全量门禁。
