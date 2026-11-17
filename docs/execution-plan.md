@@ -264,7 +264,7 @@ graph LR
 
 **待收口**
 
-- [ ] ButtonGroup → Button 的 `BUTTON_GROUP_KEY` 依赖下沉到 `commons`，消除组件间依赖。
+- [x] ButtonGroup → Button 的 `BUTTON_GROUP_KEY` 依赖已下沉到 `@uilo/kit-config`（`Symbol.for`），组件间无运行时依赖。
 - [ ] 4 个新子库（icon、button-group、popup、action-sheet）补齐独立 `pnpm ci` 验证与父仓指针确认。
 - [ ] 父仓文档、sidebar、演练场继续按组件目录统一生成；新增/下线按 §27.3 流程执行。
 - [ ] 归档校验加入 `rules-check`：`.gitmodules` 只允许七类组件路径，commons/hooks 不得成为 submodule。
