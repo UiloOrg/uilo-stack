@@ -472,6 +472,16 @@ function checkRuleMount(root, project, ruleLinks) {
       ),
     );
   }
+  if (declared.length > 0 && !fs.existsSync(path.join(project.dir, 'docs/agents/AGENTS.md'))) {
+    issues.push(
+      issue(
+        'error',
+        'rules-mount',
+        `${project.label}: 规则 submodule 声明存在但 docs/agents/AGENTS.md 缺失`,
+        'docs/agents/AGENTS.md',
+      ),
+    );
+  }
   const agentsDir = path.join(project.dir, 'docs/agents');
   const hasLinks =
     fs.existsSync(agentsDir) &&

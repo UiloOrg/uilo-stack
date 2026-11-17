@@ -39,12 +39,12 @@ test('发现组件时跳过非目录与无 package.json 的目录', async () => 
 
 test('真实仓库组件可被发现且按名称排序', async () => {
   const found = await discoverComponents();
-  assert.ok(found.length >= 40);
+  assert.ok(found.length >= 50);
   const names = found.map((item) => item.name);
   assert.deepEqual([...names].sort(), names);
   assert.ok(names.includes('button'));
-  assert.ok(!names.includes('tokens'));
-  assert.ok(!names.includes('config'));
+  assert.ok(names.includes('tokens'));
+  assert.ok(names.includes('use-id'));
 });
 
 test('npmrc 覆盖 localhost 与 127.0.0.1', () => {

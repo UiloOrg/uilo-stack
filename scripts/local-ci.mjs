@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { createWriteStream, existsSync, mkdirSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const runId =
@@ -14,6 +14,22 @@ const STEP_TIMEOUT_MS = 10 * 60 * 1000;
 const TOTAL_TIMEOUT_MS = 90 * 60 * 1000;
 const root = process.cwd();
 
+const skippedRepos = [];
+
+const hasCiScript = (dir) => {
+  try {
+    return Boolean(JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).scripts?.ci);
+  } catch {
+    return false;
+  }
+};
+
+const addRepo = (repos, label, dir) => {
+  if (!existsSync(join(dir, 'package.json'))) return;
+  if (hasCiScript(dir)) repos.push({ label, dir });
+  else skippedRepos.push(label);
+};
+
 const listSubRepos = () => {
   const repos = [];
   const gitmodules = join(root, '.gitmodules');
@@ -27,7 +43,7 @@ const listSubRepos = () => {
     .map((line) => line.split(' ')[1]);
   for (const sub of paths) {
     const dir = join(root, sub);
-    if (existsSync(join(dir, 'package.json'))) repos.push({ label: sub, dir });
+    addRepo(repos, sub, dir);
     const nested = join(dir, '.gitmodules');
     if (!existsSync(nested)) continue;
     const children = execFileSync('git', ['config', '--file', nested, '--get-regexp', 'path'], {
@@ -38,9 +54,7 @@ const listSubRepos = () => {
       .split('\n')
       .map((line) => line.split(' ')[1]);
     for (const child of children) {
-      const childDir = join(dir, child);
-      if (existsSync(join(childDir, 'package.json')))
-        repos.push({ label: `${sub}/${child}`, dir: childDir });
+      addRepo(repos, `${sub}/${child}`, join(dir, child));
     }
   }
   return repos;
@@ -52,7 +66,7 @@ const steps = [
   ...listSubRepos().map((repo) => ({
     name: repo.label,
     command: pnpm,
-    args: ['ci'],
+    args: ['run', 'ci'],
     cwd: repo.dir,
   })),
   { name: 'test:deploy', command: pnpm, args: ['test:deploy'] },
@@ -131,6 +145,9 @@ const last = results[results.length - 1];
 write('\n================ 本地 CI 结果 ================\n');
 write(`结论：${ok ? '通过' : '失败'}\n`);
 write(`阶段：通过 ${passed}/${steps.length}，失败 ${failed}\n`);
+if (skippedRepos.length) {
+  write(`跳过（无 ci 脚本）：${skippedRepos.join(', ')}\n`);
+}
 if (!ok && last) {
   write(`首个失败：${last.name}（退出码 ${last.code}${last.timedOut ? '，超时' : ''}）\n`);
 }
@@ -139,4 +156,4 @@ write(`日志：${logPath}\n`);
 write(`退出码：${ok ? 0 : 1}\n`);
 write('==============================================\n');
 log.end();
-process.exit(ok ? 0 : 1);
+process.exitCode = ok ? 0 : 1;

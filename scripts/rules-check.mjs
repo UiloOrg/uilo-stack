@@ -61,6 +61,71 @@ function checkLinks(file, label) {
   }
 }
 
+const KIT_ALLOWED_PATHS = [
+  /^packages\/(basic|form|feedback|layout|navigation|overlay|data)\/[^/]+$/,
+  /^packages\/(commons|hooks|functions)\/[^/]+$/,
+  /^docs\/agents\/(core|testing|frontend)$/,
+];
+
+function checkKitPackageName(kitDir, rel) {
+  const abs = path.join(kitDir, rel);
+  if (!fs.existsSync(abs)) {
+    fail(`kit submodule 目录不存在：${rel}`);
+    return;
+  }
+  if (!rel.startsWith('packages/')) return;
+  const pkgFile = path.join(abs, 'package.json');
+  if (!fs.existsSync(pkgFile)) {
+    fail(`${rel} 缺少 package.json`);
+    return;
+  }
+  let name;
+  try {
+    name = JSON.parse(read(pkgFile)).name;
+  } catch {
+    fail(`${rel} package.json 无法解析`);
+    return;
+  }
+  if (!name?.startsWith('@uilo/kit-')) fail(`${rel} 包名不是 @uilo/kit-*：${String(name)}`);
+}
+
+function checkKitModulePath(kitDir, rel, seen) {
+  if (seen.has(rel)) fail(`kit .gitmodules 重复条目：${rel}`);
+  seen.add(rel);
+  if (!KIT_ALLOWED_PATHS.some((re) => re.test(rel))) fail(`kit .gitmodules 非法路径：${rel}`);
+  checkKitPackageName(kitDir, rel);
+}
+
+function checkKitRegistered(kitDir, seen) {
+  const packagesDir = path.join(kitDir, 'packages');
+  for (const group of fs.readdirSync(packagesDir)) {
+    const groupDir = path.join(packagesDir, group);
+    if (!fs.statSync(groupDir).isDirectory()) continue;
+    for (const name of fs.readdirSync(groupDir)) {
+      if (!fs.statSync(path.join(groupDir, name)).isDirectory()) continue;
+      const rel = `packages/${group}/${name}`;
+      if (!seen.has(rel)) fail(`kit 子库未登记 submodule：${rel}`);
+    }
+  }
+}
+
+function checkKitSubmodules() {
+  const kitDir = path.join(root, 'packages', 'kit');
+  const modulesFile = path.join(kitDir, '.gitmodules');
+  if (!fs.existsSync(kitDir)) {
+    warn('packages/kit 不存在，跳过前端 kit 子库校验');
+    return;
+  }
+  if (!fs.existsSync(modulesFile)) {
+    fail('packages/kit/.gitmodules 不存在');
+    return;
+  }
+  const paths = [...read(modulesFile).matchAll(/^\s*path\s*=\s*(.+)$/gm)].map((m) => m[1].trim());
+  const seen = new Set();
+  for (const rel of paths) checkKitModulePath(kitDir, rel, seen);
+  checkKitRegistered(kitDir, seen);
+}
+
 const agents = path.join(root, 'AGENTS.md');
 const rulesDir = path.join(root, 'docs', 'uilo-rules');
 
@@ -88,6 +153,8 @@ function checkTheme(theme, files) {
     checkSize(target, `${theme}/${file}`, 25 * 1024);
   }
 }
+
+checkKitSubmodules();
 
 if (!fs.existsSync(path.join(rulesDir, 'README.md'))) {
   fail('docs/uilo-rules 未初始化（执行 git submodule update --init --recursive docs/uilo-rules）');

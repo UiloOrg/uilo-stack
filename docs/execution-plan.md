@@ -17,7 +17,7 @@ graph LR
   M3 --> M6
   M6 --> M7[M7 更新链路]
   M6 --> M8[M8 登录与遥测]
-  M1 --> M9[M9 组件库与文档站]
+  M1 --> M9[M9 前端 kit 与文档站]
   M9 --> M12[M12 组件发布与应用接入]
   M6 --> M11[M11 Launcher UI 与体验]
   M7 --> M11
@@ -40,7 +40,7 @@ graph LR
 | M6   | Launcher 最小闭环                                                                            | §22.3                 |
 | M7   | 更新链路与可靠性                                                                             | §22.5、§14            |
 | M8   | 登录与遥测                                                                                   | §22.5、§13、§17       |
-| M9   | 组件库与文档站                                                                               | §27                   |
+| M9   | 前端 kit 与文档站                                                                            | §27                   |
 | M10  | 发布门禁接入与首次真包发布                                                                   | §22、`发布前必测.md`  |
 | M11  | Launcher UI 与运行时体验（小弹窗、市场、详情、设置、账号、自身更新）                         | 新增（2026-11）       |
 | M12  | 组件发布与应用接入（Verdaccio、独立安装、kit 落地）                                          | 新增（2026-11）       |
@@ -250,9 +250,9 @@ graph LR
 - 验收：E2E auth 通过；Admin 报错大盘见真实错误。
 - 先读：`安全与签名.md`、`组件规范.md`。
 
-## M9 组件库与文档站
+## M9 前端 kit 与文档站
 
-目标：`@uilo/kit` 维持「组件 = 独立 Git 仓 + 独立 npm 包」；本次只收口目录、命名、基础库边界与子库归档。结构见 `architecture.md` §27。
+目标：`@uilo/kit` 是前端能力套件（组件 / hooks / functions / commons），不是纯组件库；组件与 functions 均为「独立 Git 仓 + 独立 npm 包」，本次收口目录、命名、基础库边界与子库归档。结构见 `architecture.md` §27。
 
 **已完成**
 
@@ -268,6 +268,7 @@ graph LR
 - [ ] 4 个新子库（icon、button-group、popup、action-sheet）补齐独立 `pnpm ci` 验证与父仓指针确认。
 - [ ] 父仓文档、sidebar、演练场继续按组件目录统一生成；新增/下线按 §27.3 流程执行。
 - [ ] 归档校验加入 `rules-check`：`.gitmodules` 只允许七类组件路径，commons/hooks 不得成为 submodule。
+- [ ] 新增 functions 子库：`@uilo/kit-clipboard`、`@uilo/kit-canvas`、`@uilo/kit-script`、`@uilo/kit-env`（各自独立仓 + submodule + lockfile），承接 copyText / canvas2image / injectScript / envUtils 的浏览器侧能力；与组件一样独立 `pnpm ci`。
 - [ ] 响应式能力与 token 收口沿用原 M9 尾项。
 
 - 验收：43 个子库各自可独立 `pnpm ci`；父仓 `components:build` / `components:test` / `docs:build` 全绿；文档与演练场无漂移；组件间无相互依赖。
