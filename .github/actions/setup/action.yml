@@ -6,10 +6,6 @@ inputs:
     description: Node 版本文件
     required: false
     default: .nvmrc
-  playwright-version:
-    description: Playwright 版本
-    required: false
-    default: 1.65.1
   install-browser:
     description: 是否安装浏览器
     required: false
@@ -29,4 +25,4 @@ runs:
       run: pnpm install --frozen-lockfile
     - if: inputs.install-browser == 'true'
       shell: bash
-      run: npx --yes playwright@${{ inputs.playwright-version }} install --with-deps chromium
+      run: pnpm exec playwright install --with-deps chromium chromium-headless-shell

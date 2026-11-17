@@ -69,6 +69,7 @@ jobs:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN }}
       - uses: ./.github/actions/setup
+      - run: pnpm --filter "@uilo/cli-config..." --if-present run build
       - run: pnpm --filter "./packages/kit/packages/commons/*" run build
       - run: pnpm --filter "./packages/kit/packages/hooks/*" run build
       - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run ci
@@ -78,6 +79,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.UILO_RULES_TOKEN }}
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --manifest-path packages/runtime/shell/Cargo.toml
       - run: cargo build --manifest-path packages/runtime/shell/Cargo.toml
