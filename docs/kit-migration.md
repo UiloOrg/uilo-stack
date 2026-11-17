@@ -412,7 +412,7 @@
 - [x] IconButton 删除；Icon/ButtonGroup/Popup/ActionSheet/Avatar/Steps/Stepper/RouterLink 子库建立并发布 0.1.1。
 - [x] B0：`BUTTON_GROUP_KEY` 与 `ButtonGroupContext` 已下沉 `@uilo/kit-config`（`Symbol.for` 跨实例一致），button-group 不再运行时依赖 button；`.gitmodules` 白名单校验完成；新子库独立 ci 由本机 packages 脚本覆盖。
 - [x] B1：Tabs 高级能力（line/card/icon、sticky、showAll、animated、fillScreen、tabAutoWidth、scrollspy、键盘与 a11y）。
-- [x] B2：Avatar、Steps、Stepper、RouterLink（独立仓 + README + E2E 已通过；文档站截图待补）。
+- [x] B2：Avatar、Steps、Stepper、RouterLink（独立仓 + README + E2E + 文档站截图 avatar/steps/stepper/router-link 各 2 张）。
 - [ ] B3：Upload、Image、ImageViewer、`ULoadingOverlay` / `ULoadingBlock`。
 - [ ] BL0：`@uilo/location` 核心仓 + 透传插件；location-replace 仅落策略接口定义，不实现。
 - [ ] B4：Carousel、Countdown、Sticky。
