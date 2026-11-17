@@ -1100,20 +1100,20 @@ commons / hooks（基础库）
 
 **应补但此前未列入（通用 UI 缺口）**
 
-| 能力                     | 现状                                                                                                                   | 建议                                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Tabs 高级能力            | kit 仅 `tabs/modelValue/size`；base-vue 有 sticky、scrollspy、swipeable、showAll、animated、fillScreen、card/icon 形态 | 补进 `@uilo/kit-tabs`，优先级最高                                                       |
-| Avatar                   | 无                                                                                                                     | 新增 `UAvatar`（basic）                                                                 |
-| Steps                    | 无                                                                                                                     | 新增 `USteps`/`UStep`（navigation）                                                     |
-| Stepper / InputNumber    | 无                                                                                                                     | 新增 `UStepper` 或 `UInputNumber`（form）                                               |
-| Upload                   | 无                                                                                                                     | 已完成：`UUpload`（form，`@uilo/kit-upload`）                                           |
-| Image / ImageViewer      | 无                                                                                                                     | 已完成：`UImage`（data）+ `UImageViewer`（overlay）                                     |
-| Carousel                 | 无                                                                                                                     | 新增 `UCarousel`（data）                                                                |
-| Countdown                | 无                                                                                                                     | 新增 `UCountdown`（data）                                                               |
-| Sticky/Affix             | 无                                                                                                                     | 新增 `USticky`（layout）                                                                |
-| 全屏/遮罩加载            | 仅 Spinner/Toast                                                                                                       | 新增 `ULoadingOverlay` / `ULoadingBlock`（基于 overlay controller），不用单组件 variant |
-| List/Cell 语义           | List 仅 label/description                                                                                              | 扩展 title/value/icon/arrow/click，避免新增重复组件                                     |
-| Button/Switch/Empty 细节 | 缺少 loading 颜色/尺寸、开关自定义色、Empty 加载/图片/按钮                                                             | 按需补 props，不新增组件                                                                |
+| 能力                     | 现状                                                                                                                   | 建议                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Tabs 高级能力            | kit 仅 `tabs/modelValue/size`；base-vue 有 sticky、scrollspy、swipeable、showAll、animated、fillScreen、card/icon 形态 | 补进 `@uilo/kit-tabs`，优先级最高                                                |
+| Avatar                   | 无                                                                                                                     | 新增 `UAvatar`（basic）                                                          |
+| Steps                    | 无                                                                                                                     | 新增 `USteps`/`UStep`（navigation）                                              |
+| Stepper / InputNumber    | 无                                                                                                                     | 新增 `UStepper` 或 `UInputNumber`（form）                                        |
+| Upload                   | 无                                                                                                                     | 已完成：`UUpload`（form，`@uilo/kit-upload`）                                    |
+| Image / ImageViewer      | 无                                                                                                                     | 已完成：`UImage`（data）+ `UImageViewer`（overlay）                              |
+| Carousel                 | 无                                                                                                                     | 新增 `UCarousel`（data）                                                         |
+| Countdown                | 无                                                                                                                     | 新增 `UCountdown`（data）                                                        |
+| Sticky/Affix             | 无                                                                                                                     | 新增 `USticky`（layout）                                                         |
+| 全屏/遮罩加载            | 无                                                                                                                     | 已完成：`ULoadingOverlay` / `ULoadingBlock`（`@uilo/kit-loading`，含命令式 API） |
+| List/Cell 语义           | List 仅 label/description                                                                                              | 扩展 title/value/icon/arrow/click，避免新增重复组件                              |
+| Button/Switch/Empty 细节 | 缺少 loading 颜色/尺寸、开关自定义色、Empty 加载/图片/按钮                                                             | 按需补 props，不新增组件                                                         |
 
 **明确不迁**
 
