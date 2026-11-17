@@ -57,7 +57,9 @@ jobs:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN }}
       - uses: ./.github/actions/setup
-      - run: pnpm --filter "@uilo/kit..." --filter "@uilo/i18n..." --filter "@uilo/shared..." --filter "@uilo/tracker..." --filter "@uilo/bridge..." --filter "@uilo/cli-config..." --if-present run build
+      - run: pnpm --filter "@uilo/kit..." --filter "@uilo/i18n..." --filter "@uilo/shared..." --filter "@uilo/tracker..." --filter "@uilo/bridge..." --filter "@uilo/cli-config..." --filter "./packages/cli/packages/*" --if-present run build
+      - if: matrix.package == 'packages/hub/server'
+        run: pnpm --dir packages/hub/server exec prisma generate
       - run: pnpm --dir ${{ matrix.package }} run ci
 
   components:
@@ -70,8 +72,7 @@ jobs:
           token: ${{ secrets.UILO_RULES_TOKEN }}
       - uses: ./.github/actions/setup
       - run: pnpm --filter "@uilo/cli-config..." --if-present run build
-      - run: pnpm --filter "./packages/kit/packages/commons/*" run build
-      - run: pnpm --filter "./packages/kit/packages/hooks/*" run build
+      - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run build
       - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run ci
 
   shell:
