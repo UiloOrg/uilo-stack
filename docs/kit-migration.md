@@ -408,14 +408,15 @@
 
 ## 10. 进度清单
 
-- [x] 49 个组件 + 3 个 commons + 2 个 hooks 已完成，浏览器模式 227 项测试通过。
+- [x] 50 个组件 + 3 个 commons + 2 个 hooks 已完成，浏览器模式 233 项测试通过。
 - [x] IconButton 删除；Icon/ButtonGroup/Popup/ActionSheet/Avatar/Steps/Stepper/RouterLink 子库建立并发布 0.1.1。
 - [x] B0：`BUTTON_GROUP_KEY` 与 `ButtonGroupContext` 已下沉 `@uilo/kit-config`（`Symbol.for` 跨实例一致），button-group 不再运行时依赖 button；`.gitmodules` 白名单校验完成；新子库独立 ci 由本机 packages 脚本覆盖。
 - [x] B1：Tabs 高级能力（line/card/icon、sticky、showAll、animated、fillScreen、tabAutoWidth、scrollspy、键盘与 a11y）。
 - [x] B2：Avatar、Steps、Stepper、RouterLink（独立仓 + README + E2E + 文档站截图 avatar/steps/stepper/router-link 各 2 张）。
 - [x] B3-1：Upload（`@uilo/kit-upload`，10 项浏览器测试 + E2E + README，已发布 0.1.1）。
 - [x] B3-2：Image（`@uilo/kit-image`，8 项测试 + E2E + README，已发布 0.1.1）。
-- [ ] B3：ImageViewer、`ULoadingOverlay` / `ULoadingBlock`。
+- [x] B3-3：ImageViewer（`@uilo/kit-image-viewer`，6 项测试 + E2E，已发布 0.1.1）。
+- [ ] B3：`ULoadingOverlay` / `ULoadingBlock`。
 - [ ] BL0：`@uilo/location` 核心仓 + 透传插件；location-replace 仅落策略接口定义，不实现。
 - [ ] B4：Carousel、Countdown、Sticky。
 - [ ] B5：List/Cell、Button、Switch、Spinner、Empty 细节。
