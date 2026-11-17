@@ -1,0 +1,32 @@
+name: Uilo Setup
+description: 安装 pnpm、Node、依赖与 Playwright Chromium（父仓内部复用）
+
+inputs:
+  node-version-file:
+    description: Node 版本文件
+    required: false
+    default: .nvmrc
+  playwright-version:
+    description: Playwright 版本
+    required: false
+    default: 1.65.1
+  install-browser:
+    description: 是否安装浏览器
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 9.15.0
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: ${{ inputs.node-version-file }}
+        cache: pnpm
+    - shell: bash
+      run: pnpm install --frozen-lockfile
+    - if: inputs.install-browser == 'true'
+      shell: bash
+      run: npx --yes playwright@${{ inputs.playwright-version }} install --with-deps chromium

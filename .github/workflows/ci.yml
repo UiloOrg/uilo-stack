@@ -10,6 +10,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      packages: ${{ steps.compute.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.UILO_RULES_TOKEN }}
+      - id: compute
+        run: echo "packages=$(node scripts/ci-matrix.mjs packages)" >> "$GITHUB_OUTPUT"
+
   root:
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -18,14 +31,9 @@ jobs:
         with:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN }}
-      - uses: pnpm/action-setup@v4
+      - uses: ./.github/actions/setup
         with:
-          version: 9.15.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          install-browser: 'false'
       - run: pnpm format:check
       - run: pnpm lint:root
       - run: pnpm repo-check
@@ -35,45 +43,19 @@ jobs:
       - run: pnpm test:i18n
 
   packages:
+    needs: matrix
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        package:
-          - packages/runtime/launcher
-          - packages/platform/bridge
-          - packages/platform/lint-config
-          - packages/platform/i18n
-          - packages/platform/sdk
-          - packages/platform/shared
-          - packages/platform/tracker
-          - packages/platform/test-utils
-          - packages/hub/server
-          - packages/hub/admin
-          - packages/kit
-          - packages/cli
-          - packages/cli/packages/create
-          - packages/cli/packages/dev
-          - packages/cli/packages/build
-          - packages/cli/packages/validate
-          - packages/cli/packages/publish
-          - packages/cli/packages/config
-          - packages/cli/packages/docs
-          - packages/cli/packages/rules
+        package: ${{ fromJSON(needs.matrix.outputs.packages) }}
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN }}
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9.15.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm --filter "@uilo/kit..." --filter "@uilo/i18n..." --filter "@uilo/shared..." --filter "@uilo/tracker..." --filter "@uilo/bridge..." --filter "@uilo/cli-config..." --if-present run build
       - run: pnpm --dir ${{ matrix.package }} run ci
 
@@ -85,14 +67,7 @@ jobs:
         with:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN }}
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9.15.0
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm --filter "./packages/kit/packages/commons/*" run build
       - run: pnpm --filter "./packages/kit/packages/hooks/*" run build
       - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run ci
