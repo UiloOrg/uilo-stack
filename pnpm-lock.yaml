@@ -748,10 +748,10 @@ importers:
         version: link:../platform/test-utils
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
-        version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3))
+        version: 5.2.4(vite@5.4.21(@types/node@22.20.5))(vue@3.5.13(typescript@5.9.3))
       '@vitest/browser':
         specifier: 2.1.9
-        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@5.4.21(@types/node@22.20.5))(vitest@2.1.9)
       '@vue/compiler-sfc':
         specifier: 3.5.13
         version: 3.5.13
@@ -942,7 +942,7 @@ importers:
   packages/kit/packages/basic/button:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1014,11 +1014,8 @@ importers:
 
   packages/kit/packages/basic/button-group:
     dependencies:
-      '@uilo/kit-button':
-        specifier: ^0.1.0
-        version: link:../button
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1033,6 +1030,9 @@ importers:
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-button':
+        specifier: ^0.1.0
+        version: link:../button
       '@uilo/lint-config':
         specifier: ^0.1.1
         version: link:../../../../platform/lint-config
@@ -1338,7 +1338,7 @@ importers:
   packages/kit/packages/data/data-grid:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1408,7 +1408,7 @@ importers:
   packages/kit/packages/data/list:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1478,7 +1478,7 @@ importers:
   packages/kit/packages/data/table:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1554,7 +1554,7 @@ importers:
   packages/kit/packages/data/tree:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1697,7 +1697,7 @@ importers:
   packages/kit/packages/feedback/empty:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1773,7 +1773,7 @@ importers:
   packages/kit/packages/feedback/error-state:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1843,7 +1843,7 @@ importers:
   packages/kit/packages/feedback/progress:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -1979,7 +1979,7 @@ importers:
   packages/kit/packages/feedback/spinner:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -2052,7 +2052,7 @@ importers:
   packages/kit/packages/feedback/toast:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
       '@uilo/kit-overlay':
         specifier: ^0.1.0
@@ -2269,7 +2269,7 @@ importers:
   packages/kit/packages/form/input:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -2345,7 +2345,7 @@ importers:
   packages/kit/packages/form/label:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -2547,7 +2547,7 @@ importers:
   packages/kit/packages/form/select:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -2758,7 +2758,7 @@ importers:
   packages/kit/packages/form/switch:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -3233,15 +3233,15 @@ importers:
   packages/kit/packages/layout/tabs:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
       '@uilo/kit-use-controllable-state':
         specifier: ^0.1.0
         version: link:../../hooks/use-controllable-state
     devDependencies:
       '@playwright/test':
-        specifier: ^1.49.1
-        version: 1.64.1
+        specifier: 1.65.1
+        version: 1.65.1
       '@uilo/cli-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
@@ -3510,7 +3510,7 @@ importers:
   packages/kit/packages/navigation/pagination:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
     devDependencies:
       '@playwright/test':
@@ -3794,7 +3794,7 @@ importers:
   packages/kit/packages/overlay/action-sheet:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
       '@uilo/kit-overlay':
         specifier: ^0.1.0
@@ -3876,7 +3876,7 @@ importers:
   packages/kit/packages/overlay/dialog:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
       '@uilo/kit-overlay':
         specifier: ^0.1.0
@@ -3961,7 +3961,7 @@ importers:
   packages/kit/packages/overlay/drawer:
     dependencies:
       '@uilo/kit-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../commons/config
       '@uilo/kit-overlay':
         specifier: ^0.1.0
@@ -6492,6 +6492,11 @@ packages:
 
   '@playwright/test@1.64.1':
     resolution: {integrity: sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  '@playwright/test@1.65.1':
+    resolution: {integrity: sha512-y+NCIRm2LvY4slUVWvGh1nujJ8RF/hEisIsq2mtUPgdQC4L701bq5hZGMhrpeXjACvwvO9tj5dJqhvM6TP9lbw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -13105,6 +13110,10 @@ snapshots:
   '@playwright/test@1.64.1':
     dependencies:
       playwright: 1.64.1
+
+  '@playwright/test@1.65.1':
+    dependencies:
+      playwright: 1.65.1
 
   '@polka/url@1.0.0-next.29': {}
 
