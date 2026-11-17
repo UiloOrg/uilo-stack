@@ -154,7 +154,7 @@
 | B3 数据录入   | Upload、Image、ImageViewer、LoadingOverlay/LoadingBlock          | B0、`UPopup`、overlay controller | 4 个新仓 + 文件/图片场景 E2E          |
 | B4 交互增强   | Carousel、Countdown、Sticky                                      | B1–B3                            | 3 个新仓 + reduced-motion/键盘        |
 | B5 细节补齐   | List/Cell、Button、Switch、Empty                                 | B2–B4                            | 现有包 props 扩展，无新组件           |
-| B6 收口       | 文档、演练场、截图、独立 CI、父仓指针                            | 全部                             | 全量门禁 + 文档 43→53 页              |
+| B6 收口       | 文档、演练场、截图、独立 CI、父仓指针                            | 全部                             | 全量门禁 + 54 个组件文档页            |
 
 每批 3–4 个组件，禁止并发跨批次；同一时刻只跑一个组件的 E2E。
 
@@ -420,7 +420,7 @@
 - [x] BL0：`@uilo/location` 核心仓 + 透传插件（34 项测试 + README 场景说明）；location-replace 仅保留策略接口。
 - [x] B4：Carousel（6 项）、Countdown（5 项）、Sticky（3 项），各自独立仓 + E2E，已发布 0.1.1。
 - [x] B5：List/Cell（title/value/icon/arrow/href/extra + 插槽/事件）、Button（loadingSize/loadingColor）、Switch（lg/onColor/offColor）、Spinner（line/point、token 色、像素尺寸）、Empty（loading/image/actionText/onAction）。
-- [ ] B6：文档、截图、父仓指针、全量门禁。
+- [x] B6：54 个组件中英文文档与演练场、docs:build、父仓指针；本机门禁 `ci:local` 87/87、`ci-packages` 18/18、`repo-check` 0 错误、`test:rules` 通过。
 
 ## 12. 响应式方案（替代 rem）
 
