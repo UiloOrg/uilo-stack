@@ -57,9 +57,9 @@ Uilo 由四部分组成：
 ### 3.1 分层
 
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
-- **L1 领域仓**：`runtime`（launcher、shell）、`platform`（sdk、bridge、tracker、shared、test-utils、lint-config）、`hub`（server、admin）、`kit`（前端能力套件聚合：组件 / hooks / functions / commons）、`cli`（工具链聚合）、`docs/uilo-rules`（规则父仓）。
-- **L2 聚合内三级**：`kit` 下 40 个组件独立仓；`cli` 下 8 个工具包；`docs/uilo-rules` 下 8 个规则主题仓。
-- **规则挂载**：独立仓（kit、40 组件）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/uilo-rules/core/架构与仓库.md`）。
+- **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、lint-config）、`docs/uilo-rules`（规则父仓）。
+- **L2 聚合内三级**：`kit` 下 55 个组件独立仓 + commons/hooks/functions；`cli` 下 10 个工具包；`docs/uilo-rules` 下 8 个规则主题仓。
+- **规则挂载**：独立仓（kit、55 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/uilo-rules/core/架构与仓库.md`）。
 
 ```text
 uilo-stack/
@@ -75,26 +75,24 @@ uilo-stack/
 │   │   ├── launcher/               # @uilo/launcher（Electron，private）
 │   │   └── shell/                  # Rust 原生引导壳（非 npm 包）
 │   ├── platform/
-│   │   ├── i18n/                    # @uilo/i18n
+│   │   ├── i18n/                    # @uilo/i18n（服务端语言包与 CLI；前端运行时见 kit-i18n）
 │   │   ├── sdk/                    # @uilo/sdk
 │   │   ├── bridge/                 # @uilo/bridge
 │   │   ├── tracker/                # @uilo/tracker
-│   │   ├── shared/                 # @uilo/shared
-│   │   ├── test-utils/             # @uilo/test-utils（private）
-│   │   └── lint-config/            # @uilo/lint-config
+│   │   └── shared/                 # @uilo/shared
 │   ├── hub/
 │   │   ├── server/                 # @uilo/hub-server（NestJS + Prisma，private）
 │   │   └── admin/                  # @uilo/hub-admin（Vue3，private）
-│   ├── kit/                        # @uilo/kit 前端能力套件聚合（组件 / hooks / functions / commons）+ 文档站
+│   ├── kit/                        # @uilo/kit 前端库聚合（UI 组件 / hooks / functions / commons）+ 文档站
 │   │   ├── src/index.ts            # re-export
 │   │   ├── docs/                   # VitePress，站点页面构建生成
 │   │   └── packages/
-│   │       ├── <分类>/<名称>/       # 40 个 @uilo/kit-<名称> 独立组件仓（submodule）
-│   │       ├── hooks/              # @uilo/kit-use-id、use-controllable-state
-│   │       ├── commons/            # @uilo/kit-tokens、kit-config、kit-overlay
-│   │       └── functions/          # 前端工具子库（每个独立仓）：clipboard、canvas、script、env
+│   │       ├── <分类>/<名称>/       # 55 个 @uilo/kit-<名称> 独立组件仓（submodule）
+│   │       ├── hooks/              # use-id、use-controllable-state、use-async-action
+│   │       ├── commons/            # kit-tokens、kit-config、kit-overlay
+│   │       └── functions/          # 前端函数/类库：clipboard、canvas、script、env、location、i18n
 │   └── cli/                        # @uilo/cli 聚合
-│       └── packages/               # config、docs、rules、create、dev、build、validate、publish
+│       └── packages/               # config、docs、rules、create、dev、build、validate、publish、test-utils、lint-config
 └── tests/                          # 根级部署、i18n、集成与脚本测试
 ```
 
@@ -118,17 +116,17 @@ packages:
 
 ### 3.3 依赖方向
 
-- **应用层**：`launcher` → `shared` / `tracker` / `kit-tokens` / `i18n`；`hub-admin` → `shared` / `kit` / `kit-tokens` / `i18n`；子应用 → `sdk` → `bridge` / `tracker` / `shared` / `i18n`。
-- **前端 kit 层**：`@uilo/kit`（聚合）→ 组件（UI）/ hooks / functions（浏览器工具）/ commons；组件 → `kit-config` / `kit-overlay` / hooks；functions 不依赖组件，组件可选依赖 functions。
-- **工具层**：`@uilo/cli` → 8 个 `cli-*`；组件仓与各子仓以 devDependency 使用 `cli-config` / `cli-rules` / `cli-docs`。
-- **服务层**：`hub-server` 无内部包依赖，独立部署。
-- **禁止反向**：`platform/*` 不依赖 `kit` 或 `hub/*`；`kit` 不依赖应用层；三级包不反向依赖聚合包。
+- **应用层**：`launcher` → `shared` / `tracker` / `kit-tokens` / `kit-i18n`；`hub-admin` → `shared` / `kit` / `kit-tokens` / `kit-i18n`；子应用 → `sdk` → `bridge` / `tracker` / `shared` / `kit-i18n`。
+- **前端 kit 层**：`@uilo/kit`（聚合）→ 组件（UI）/ hooks / functions（前端函数与类库，含 location、i18n）/ commons；组件 → `kit-config` / `kit-overlay` / hooks；functions 不依赖组件，组件可选依赖 functions。
+- **工具层**：`@uilo/cli` → 10 个 `cli-*`（含 `test-utils`、`lint-config`）；组件仓与各子仓以 devDependency 使用 `cli-config` / `cli-rules` / `cli-docs`。
+- **服务层**：`hub-server` 无内部包依赖，独立部署；平台服务端（`@uilo/i18n`）可依赖 kit 的纯逻辑库（`@uilo/kit-i18n`）以复用格式化核心。
+- **禁止反向**：`platform/*` 不得依赖 kit 的 UI 组件、hooks 与浏览器 DOM 工具（纯逻辑库除外），不得依赖 `hub/*`；`kit` 不依赖应用层；三级包不反向依赖聚合包。
 
 ### 3.4 仓库数量与同步
 
 - 根仓：14 个二级子模块。
-- `kit`：43 个子模块（40 组件 + 3 规则主题）。
-- `cli`：8 个子模块（`create/dev/build/validate/publish/config/docs/rules`）。
+- `kit`：65 个子模块（55 组件 + 3 commons + 3 hooks + 6 functions + 3 规则主题）。
+- `cli`：10 个子模块（`create/dev/build/validate/publish/config/docs/rules/test-utils/lint-config`）。
 - `docs/uilo-rules`：8 个规则主题子模块。
 - 合计约 70 个仓库；数量以各层 `.gitmodules` 与 GitHub API 为准，新增/移除后同步更新本节。
 - 子仓独立 Git、分支 `main`；先提交推送子仓，再更新父仓指针；软链仓不记录指针。
@@ -413,12 +411,12 @@ sequenceDiagram
 
 | 端         | 方案                                                                                                                 |
 | ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| Launcher   | `@uilo/i18n` + JSON 语言包；系统语言检测 + 手动覆盖；持久化设置                                                      |
-| Hub Admin  | `@uilo/i18n` + JSON 语言包；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言                     |
+| Launcher   | `@uilo/kit-i18n` + JSON 语言包；系统语言检测 + 手动覆盖；持久化设置                                                  |
+| Hub Admin  | `@uilo/kit-i18n` + JSON 语言包；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言                 |
 | @uilo/kit  | 组件不硬编码文案；`UiloConfigProvider` 接收 locale、文案字典、theme/brand/token 覆盖；内置 zh-CN/en-US 与 light/dark |
 | Hub 元数据 | `AppTranslation` 按 locale 独立字段，后台按语言 tab 维护                                                             |
 | Hub 接口   | `Accept-Language` 返回本地化 `message`；稳定 `code` 供前端翻译                                                       |
-| 子应用模板 | CLI 模板内置 `@uilo/i18n` + `locales/`；默认取 `AppContext.locale`；开发者自行翻译                                   |
+| 子应用模板 | CLI 模板内置 `@uilo/kit-i18n` + `locales/`；默认取 `AppContext.locale`；开发者自行翻译                               |
 
 ### 10.2 约定
 
@@ -428,7 +426,7 @@ sequenceDiagram
 - key 规范：英文点分层 `domain.component.key`，如 `market.app.install`；中文 JSDoc 由构建生成。
 - 日期、数字、货币、复数使用 ICU 模板或 `Intl`；模板进语言包，格式化由 `intl-messageformat` 完成。
 - 语言包默认随版本内置；远程语言包可选，必须 HTTPS + 签名校验，缺 key 回退 `zh-CN`。CI 校验所有语言 key 一致。
-- 统一使用 `@uilo/i18n` 独立包，禁止各应用重复实现；应用只保留对象访问，不提供 `t('key')`。
+- 统一使用 `@uilo/kit-i18n` 独立包（服务端用 `@uilo/i18n`），禁止各应用重复实现；应用只保留对象访问，不提供 `t('key')`。
 - 责任边界：第三方应用自行负责翻译与语言包；内置自研应用以 `zh-CN` 为源语言，增量生成目标语言并人工校对；平台只提供 key 规范与校验工具。
 
 ### 10.3 Hub 元数据
@@ -449,7 +447,7 @@ AppTranslation(appId, locale, displayName, description, screenshots, tags)
 
 ### 10.5 Launcher 与子应用
 
-- Launcher 用 `app.getLocale()` 检测系统语言，用户选择写入本地设置，`@uilo/i18n` 运行时切换。
+- Launcher 用 `app.getLocale()` 检测系统语言，用户选择写入本地设置，`@uilo/kit-i18n` 运行时切换。
 - `AppContext.locale` 注入 Launcher 当前语言；子应用模板据此初始化，匹配不到回退 `zh-CN`。
 - 子应用可自行提供语言切换，不影响 Launcher；平台不代为翻译子应用文案。
 
@@ -744,12 +742,12 @@ POST /v1/payments/callback                                    -> 远期
 | 包管理     | pnpm + Turborepo + Changesets（2026 monorepo 主流组合）                                                      |
 | 语言       | TypeScript 5.x，Node 24 LTS（开发与 CI 统一）                                                                |
 | 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界）                                                                 |
-| Launcher   | Electron 33.x（当前实现）；目标随 M10 升级到 stable 45.x、electron-vite、Vue3、Pinia、@uilo/i18n             |
+| Launcher   | Electron 33.x（当前实现）；目标随 M10 升级到 stable 45.x、electron-vite、Vue3、Pinia、@uilo/kit-i18n         |
 | Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ、`@fastify/rate-limit`、TOTP、Argon2id          |
 | 邮件       | SMTP / 邮件服务 API（凭据由项目负责人提供）                                                                  |
 | 可观测性   | Pino 结构化日志、指标与告警（OpenTelemetry 后接）                                                            |
-| 多语言     | `@uilo/i18n` + `intl-messageformat`；zh-CN 唯一源，构建生成类型与中文 JSDoc                                  |
-| Hub Admin  | Vue3 + Vite + Pinia + Vue Router + `@uilo/i18n` + `@uilo/kit`                                                |
+| 多语言     | `@uilo/kit-i18n` + `intl-messageformat`；zh-CN 唯一源，构建生成类型与中文 JSDoc                              |
+| Hub Admin  | Vue3 + Vite + Pinia + Vue Router + `@uilo/kit-i18n` + `@uilo/kit`                                            |
 | UI         | Vue3 + Vite + VitePress + Histoire                                                                           |
 | CLI        | TypeScript + tsup + commander                                                                                |
 | 原生壳     | Rust（clap、serde、reqwest、windows-rs、objc2）                                                              |
@@ -939,15 +937,20 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 ### 27.1 分层
 
-| 层             | 组成                                                                       | 仓库形态                        | 说明                                                            |
-| -------------- | -------------------------------------------------------------------------- | ------------------------------- | --------------------------------------------------------------- |
-| 组件子库（47） | basic / form / feedback / layout / navigation / overlay / data             | **独立 Git 仓 + submodule**     | 每个组件一个包、一个仓、一套测试与文档                          |
-| 基础子库（5）  | `commons/{tokens,config,overlay}`、`hooks/{use-id,use-controllable-state}` | **各自独立 Git 仓 + submodule** | 被组件共享的基础能力；每库独立发布与 lockfile                   |
-| 工具子库       | `functions/{clipboard,canvas,script,env}`（按需新增）                      | **各自独立 Git 仓 + submodule** | 浏览器侧工具，每库一个包；不依赖组件                            |
-| 基础子库（1）  | `popup`（overlay/popup）                                                   | **独立 Git 仓 + submodule**     | dialog/drawer/toast/action-sheet 的公共弹层基元；文档归入“浮层” |
-| 父 kit         | 聚合导出、文档站、脚本、`.gitmodules`、3 个规则 submodule                  | 单一父仓                        | 不存放任何组件实现；必须可独立克隆开发                          |
+| 层             | 组成                                                                                        | 仓库形态                        | 说明                                                           |
+| -------------- | ------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
+| 组件子库（55） | basic / form / feedback / layout / navigation / overlay / data                              | **独立 Git 仓 + submodule**     | 每个组件一个包、一个仓、一套测试与文档                         |
+| 基础子库（6）  | `commons/{tokens,config,overlay}`、`hooks/{use-id,use-controllable-state,use-async-action}` | **各自独立 Git 仓 + submodule** | 被组件共享的基础能力；每库独立发布与 lockfile                  |
+| 函数子库（6）  | `functions/{clipboard,canvas,script,env,location,i18n}`                                     | **各自独立 Git 仓 + submodule** | 前端函数与类库（含导航、运行时多语言），每库一个包；不依赖组件 |
+| 父 kit         | 聚合导出、文档站、脚本、`.gitmodules`、3 个规则 submodule                                   | 单一父仓                        | 不存放任何组件实现；必须可独立克隆开发                         |
 
 `commons`、`hooks`、`functions` 是基础层的固定分类；组件只允许放在七个组件分类下。所有子库（组件 / commons / hooks / functions）统一「一库一仓一包」，禁止跨库合并。
+
+**分类定义**：
+
+- **kit（前端库）**：可被任意前端应用（浏览器 / Electron 渲染端）独立安装，不依赖 Node/Electron 特权 API；含 UI 组件、hooks、浏览器 functions、前端基础库（tokens/config/overlay/location/i18n-vue）。
+- **platform（宿主与跨端）**：需要 Node/Electron/服务端能力，或定义跨端协议与宿主通信（shared/bridge/sdk/tracker/i18n-server）。
+- **cli（工具链）**：构建、发布、脚手架、文档生成、规则校验与共享配置（含 test-utils、lint-config）。
 
 ### 27.2 目录
 
@@ -955,24 +958,27 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 packages/kit/
 ├── packages/
 │   ├── basic/                    # 6 个组件子库（独立仓）
-│   ├── form/                     # 11 个
-│   ├── feedback/                 # 7 个
-│   ├── layout/                   # 6 个
+│   ├── form/                     # 12 个
+│   ├── feedback/                 # 9 个
+│   ├── layout/                   # 7 个
 │   ├── navigation/               # 6 个
-│   ├── overlay/                  # 7 个
-│   ├── data/                     # 4 个
+│   ├── overlay/                  # 8 个
+│   ├── data/                     # 7 个
 │   ├── commons/                  # 基础子库（各自独立仓 + submodule）
 │   │   ├── tokens/               # @uilo/kit-tokens
 │   │   ├── config/               # @uilo/kit-config
 │   │   └── overlay/              # @uilo/kit-overlay
 │   ├── hooks/                    # 基础子库（各自独立仓 + submodule）
 │   │   ├── use-id/               # @uilo/kit-use-id
-│   │   └── use-controllable-state/
-│   └── functions/                # 工具子库（各自独立仓 + submodule）
+│   │   ├── use-controllable-state/
+│   │   └── use-async-action/
+│   └── functions/                # 函数/类库子库（各自独立仓 + submodule）
 │       ├── clipboard/            # @uilo/kit-clipboard
 │       ├── canvas/               # @uilo/kit-canvas
 │       ├── script/               # @uilo/kit-script
-│       └── env/                  # @uilo/kit-env
+│       ├── env/                  # @uilo/kit-env
+│       ├── location/             # @uilo/kit-location
+│       └── i18n/                 # @uilo/kit-i18n
 ├── docs/                         # 唯一文档站
 ├── scripts/                      # 构建/文档/校验脚本
 ├── src/                          # 父仓聚合导出
@@ -1030,7 +1036,7 @@ packages/<category>/<name>/
 ### 27.4 依赖方向
 
 ```text
-commons / hooks（基础库）
+commons / hooks / functions（基础与前端类库）
         ↑
 组件子库（七个分类）
         ↑
@@ -1038,36 +1044,39 @@ commons / hooks（基础库）
 ```
 
 - 组件可以依赖 `@uilo/kit-config`、`@uilo/kit-overlay`、`@uilo/kit-use-*` 与 `@uilo/kit-popup`；不得依赖另一个业务组件包。
-- 组件之间共享的上下文/逻辑必须下沉到 `commons` 或 `hooks`。
-- **待收口**：`UButtonGroup` 目前从 `@uilo/kit-button` 导入 `BUTTON_GROUP_KEY`，属于组件间依赖；应把该上下文移到 `commons/config` 或新增 `commons/group`，之后再移除该依赖。
+- 组件之间共享的上下文/逻辑必须下沉到 `commons` 或 `hooks`；`BUTTON_GROUP_KEY` 已下沉 `@uilo/kit-config`。
+- `functions` 子库（clipboard/canvas/script/env/location/i18n）是前端函数与类库，不得依赖任何组件；组件按需依赖 functions。
 - 基础库不得反向依赖任何组件。
 
 ### 27.5 基础库清单
 
-| 包                                 | 分类    | 仓库形态                    | 职责                                               |
-| ---------------------------------- | ------- | --------------------------- | -------------------------------------------------- |
-| `@uilo/kit-tokens`                 | commons | kit 仓内                    | CSS 变量、dark/brand、语义 token                   |
-| `@uilo/kit-config`                 | commons | kit 仓内                    | `UiloConfigProvider`、`useUiloConfig`、尺寸解析    |
-| `@uilo/kit-overlay`                | commons | kit 仓内                    | 容器管理、`createOverlay`、滚动锁、anchor、dismiss |
-| `@uilo/kit-use-id`                 | hooks   | kit 仓内                    | 稳定 id                                            |
-| `@uilo/kit-use-controllable-state` | hooks   | kit 仓内                    | 受控/非受控状态                                    |
-| `@uilo/kit-popup`                  | overlay | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                    |
+| 包                                 | 分类      | 仓库形态                    | 职责                                                 |
+| ---------------------------------- | --------- | --------------------------- | ---------------------------------------------------- |
+| `@uilo/kit-tokens`                 | commons   | kit 仓内                    | CSS 变量、dark/brand、语义 token                     |
+| `@uilo/kit-config`                 | commons   | kit 仓内                    | `UiloConfigProvider`、`useUiloConfig`、尺寸解析      |
+| `@uilo/kit-overlay`                | commons   | kit 仓内                    | 容器管理、`createOverlay`、滚动锁、anchor、dismiss   |
+| `@uilo/kit-use-id`                 | hooks     | kit 仓内                    | 稳定 id                                              |
+| `@uilo/kit-use-controllable-state` | hooks     | kit 仓内                    | 受控/非受控状态                                      |
+| `@uilo/kit-use-async-action`       | hooks     | **独立 Git 仓（基础子库）** | 异步动作并发去重与 loading                           |
+| `@uilo/kit-location`               | functions | **独立 Git 仓（基础子库）** | 导航核心：push/replace、插件管道、跳转策略、透传参数 |
+| `@uilo/kit-i18n`                   | functions | **独立 Git 仓（基础子库）** | 前端运行时多语言：对象访问、ICU、Vue 集成            |
+| `@uilo/kit-popup`                  | overlay   | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                      |
 
-基础库是 kit 仓内包，不登记到 `.gitmodules`；发布时与组件包独立发版，依赖用 semver，禁止 `workspace:*` 只做唯一来源。
+基础库（tokens/config/overlay/use-id/use-controllable-state）是 kit 仓内包，不登记到 `.gitmodules`；hooks/functions 子库与组件一样是独立仓，发布时各自独立发版，依赖用 semver，禁止 `workspace:*` 只做唯一来源。`test-utils` 与 `lint-config` 属工具链，归 `cli/packages/`。
 
-### 27.6 组件子库清单（43）
+### 27.6 组件子库清单（55）
 
-| 分类       | 数量 | 子库                                                                                     |
-| ---------- | ---- | ---------------------------------------------------------------------------------------- |
-| basic      | 5    | badge、button、button-group、icon、link                                                  |
-| form       | 10   | checkbox、form-field、input、label、radio、radio-group、select、slider、switch、textarea |
-| feedback   | 7    | alert、empty、error-state、progress、skeleton、spinner、toast                            |
-| layout     | 6    | card、divider、grid、stack、tabs、toolbar                                                |
-| navigation | 4    | breadcrumb、menu、pagination、sidebar                                                    |
-| overlay    | 7    | action-sheet、dialog、drawer、dropdown、popover、popup*、tooltip                         |
-| data       | 4    | data-grid、list、table、tree                                                             |
+| 分类       | 数量 | 子库                                                                                                      |
+| ---------- | ---- | --------------------------------------------------------------------------------------------------------- |
+| basic      | 6    | avatar、badge、button、button-group、icon、link                                                           |
+| form       | 12   | checkbox、form-field、input、label、radio、radio-group、select、slider、stepper、switch、textarea、upload |
+| feedback   | 9    | alert、async-content、empty、error-state、loading、progress、skeleton、spinner、toast                     |
+| layout     | 7    | card、divider、grid、stack、sticky、tabs、toolbar                                                         |
+| navigation | 6    | breadcrumb、menu、pagination、router-link、sidebar、steps                                                 |
+| overlay    | 8    | action-sheet、dialog、drawer、dropdown、image-viewer、popover、popup*、tooltip                            |
+| data       | 7    | carousel、countdown、data-grid、image、list、table、tree                                                  |
 
-每个子库的仓库名、包名、路径按 §27.3 公式推导，不再单独维护映射表；文档 slug 与目录名一致。`*` `popup` 是基础子库，仍按独立仓/独立包归档，文档与业务组件同列。
+`*` `popup` 虽在 overlay 目录，但作为弹层基元按独立仓/独立包归档。每个子库的仓库名、包名、路径按 §27.3 公式推导，不再单独维护映射表；文档 slug 与目录名一致。
 
 ### 27.7 与 2026-11-07 方案的差异
 
@@ -1084,9 +1093,9 @@ commons / hooks（基础库）
 
 - `.gitmodules` 允许以下条目：
   - `packages/<category>/<name>`（七个组件分类，含基础子库 `overlay/popup`）；
-  - `packages/commons/<name>`、`packages/hooks/<name>`、`packages/functions/<name>`（基础与工具子库）；
+  - `packages/commons/<name>`、`packages/hooks/<name>`、`packages/functions/<name>`（基础与函数子库，含 `functions/location`、`functions/i18n`）；
   - `docs/agents/{core,testing,frontend}`（3 个规则 submodule）。
-- commons/hooks/functions 与组件一样是独立 Git 仓（submodule），不得回退为 kit 仓内包，也不得跨库合并。
+- commons/hooks/functions 与组件一样是独立 Git 仓（submodule），不得回退为 kit 仓内包，也不得跨库合并。`test-utils`、`lint-config` 属工具链，必须在 `cli/packages/`，不得回流 `platform/`。
 - 父 kit 必须可单独 `git clone --recurse-submodules` 后独立开发；提交结构固定为规则 submodule。
 - 在完整 `uilo-stack` 内本地开发时，可用 `pnpm rules:link` 把规则目录临时替换为相对软链；软链不提交，提交与发布始终以 submodule 结构为准（见 §25.1.1）。
 - 每个组件 / 基础 / 工具目录必须是独立 Git 仓，包名遵循 `@uilo/kit-<name>`。
@@ -1117,13 +1126,14 @@ commons / hooks（基础库）
 
 **明确不迁**
 
-| 类别                 | 代表能力                                                                                                                                                                                                                                    | 原因                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Vue 2 / 旧移动端基建 | event-utils、fastclick、flexible、vueRuntimeHelpers、iconFont/wIconfont、numToRem、mixins/touch、preventBack、lazy-component、better-scroll、occupying、load-dialog                                                                         | Vue 3 / 现代浏览器已有替代；保留会造成双套机制（`wrapper` 的三态编排迁为 `UAsyncContent` + `useAsyncAction`） |
-| 平台/SDK 能力        | request/httpRequest、user、location*、logger、uaParse、envUtils、injectScript、externals、wxSdk、imSdk、imEncryption、player、resourceCenter、base-mall/mallConfig、canvas2image、copyText、errorClassify、addAppHeader、baseShare、getWxQr | 归属 `@uilo/shared`/`@uilo/sdk`/`@uilo/tracker` 或业务应用，不属于 UI kit                                     |
-| 移动端交互           | refresh、scroll、index-list、wall、tabs-bar、touch                                                                                                                                                                                          | 桌面 Launcher/Admin 不使用；需要时按产品单独实现                                                              |
-| 业务组件             | shop-level、commission-tag、live-small-card、red-bag-img、banner-resource、bottom-x、FixedBuoy、LocationLink、share-dialog                                                                                                                  | 单一业务语义，复用价值低                                                                                      |
-| 媒体                 | video                                                                                                                                                                                                                                       | 播放器属于平台媒体能力或第三方库，不放进基础 UI                                                               |
+| 类别                    | 代表能力                                                                                                                                                                         | 原因                                                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Vue 2 / 旧移动端基建    | event-utils、fastclick、flexible、vueRuntimeHelpers、iconFont/wIconfont、numToRem、mixins/touch、preventBack、lazy-component、better-scroll、occupying、load-dialog              | Vue 3 / 现代浏览器已有替代；保留会造成双套机制（`wrapper` 的三态编排迁为 `UAsyncContent` + `useAsyncAction`） |
+| 平台/SDK 能力           | request/httpRequest、user、logger、uaParse、externals、wxSdk、imSdk、imEncryption、player、resourceCenter、base-mall/mallConfig、errorClassify、addAppHeader、baseShare、getWxQr | 归属 `@uilo/shared`/`@uilo/sdk`/`@uilo/tracker` 或业务应用                                                    |
+| 前端库（kit functions） | location*、envUtils、injectScript、canvas2image（通用导出）、copyText                                                                                                            | 前端函数/类库，迁 `@uilo/kit-location` / `kit-env` / `kit-script` / `kit-canvas` / `kit-clipboard`            |
+| 移动端交互              | refresh、scroll、index-list、wall、tabs-bar、touch                                                                                                                               | 桌面 Launcher/Admin 不使用；需要时按产品单独实现                                                              |
+| 业务组件                | shop-level、commission-tag、live-small-card、red-bag-img、banner-resource、bottom-x、FixedBuoy、LocationLink、share-dialog                                                       | 单一业务语义，复用价值低                                                                                      |
+| 媒体                    | video                                                                                                                                                                            | 播放器属于平台媒体能力或第三方库，不放进基础 UI                                                               |
 
 **遗漏原因**：22 个新增组件按 Element Plus 清单与桌面产品需要选取，未以 base-vue 清单为基线；上表第一组是真实缺口，列入发布前 backlog，其余按上述边界不迁。
 
@@ -1131,14 +1141,15 @@ commons / hooks（基础库）
 
 ## 28. 多语言与客户端标识（2026-11-08 定稿）
 
-### 28.1 @uilo/i18n
+### 28.1 @uilo/kit-i18n（前端）与 @uilo/i18n（服务端）
 
-- 独立包 `packages/platform/i18n`（`UiloOrg/i18n`），职责：核心格式化、Vue 响应式对象、服务端格式化、类型与语言包生成。
+- 前端运行时：独立包 `packages/kit/packages/functions/i18n`（`@uilo/kit-i18n`，仓库 `UiloOrg/kit-i18n`），职责：核心格式化、Vue 响应式对象、类型访问。
+- 服务端：`packages/platform/i18n`（`@uilo/i18n`，仓库 `UiloOrg/i18n`），职责：服务端格式化、语言包校验与 `uilo-i18n` CLI；复用 `@uilo/kit-i18n` 的纯格式化核心。
 - 语言包 JSON：`zh-CN` 唯一源，`en-US` / `ja-JP` 同 key；ICU MessageFormat，`intl-messageformat` 格式化。
 - 对象访问 `i18n.launcher.auth.title`；英文 key + 生成的中文 JSDoc；带 ICU 参数的叶子是函数。
 - 构建期 `uilo-i18n generate/check` 生成 `messages.d.ts`、目标语言骨架并阻断缺 key。
 - 语言包内置 + 可远程更新；缺失回退 `zh-CN`。
-- 应用（launcher/admin）删除 `vue-i18n`，统一 `@uilo/i18n/vue`；kit 组件不内置文案。
+- 应用（launcher/admin）删除 `vue-i18n`，统一 `@uilo/kit-i18n`；kit 组件不内置文案。
 - 服务端独立语言包，按 locale 返回 `{ code, message }`；前端直接展示 message，仅传输层错误本地兜底。
 - 文档多语言仍由 `@uilo/cli-docs` 构建期生成，不依赖运行时包。
 

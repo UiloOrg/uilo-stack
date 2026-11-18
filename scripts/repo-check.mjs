@@ -90,13 +90,13 @@ function collectCategories(dir, root, projects) {
 }
 
 function collectGroups(dir, root, projects) {
-  for (const group of ['hooks', 'commons']) {
+  for (const group of ['hooks', 'commons', 'functions']) {
     const groupDir = path.join(dir, 'packages', group);
     if (!fs.existsSync(groupDir)) continue;
     for (const name of fs.readdirSync(groupDir)) {
       const child = path.join(groupDir, name);
       if (fs.existsSync(path.join(child, 'package.json'))) {
-        addProject(projects, root, child, { type: 'library', repo: false });
+        addProject(projects, root, child, { type: 'library', repo: group !== 'commons' });
       }
     }
   }
@@ -302,7 +302,7 @@ function checkScripts(ctx, pkg) {
   const scripts = pkg.scripts ?? {};
   const exempt = new Set();
   if (pkg.bin) for (const name of ['build', 'dev', 'typecheck']) exempt.add(name);
-  if (project.label === 'packages/platform/lint-config') {
+  if (project.label === 'packages/cli/packages/lint-config') {
     for (const name of ['build', 'dev', 'typecheck', 'lint']) exempt.add(name);
   }
   if (pkg.name === '@uilo/kit-tokens') for (const name of ['test', 'typecheck']) exempt.add(name);

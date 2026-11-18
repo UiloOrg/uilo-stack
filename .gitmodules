@@ -6,10 +6,6 @@
 	path = packages/platform/bridge
 	url = git@github.com:UiloOrg/bridge.git
 	branch = main
-[submodule "packages/platform/lint-config"]
-	path = packages/platform/lint-config
-	url = git@github.com:UiloOrg/lint-config.git
-	branch = main
 [submodule "packages/platform/sdk"]
 	path = packages/platform/sdk
 	url = git@github.com:UiloOrg/sdk.git
@@ -38,10 +34,6 @@
 	path = packages/cli
 	url = git@github.com:UiloOrg/cli.git
 	branch = main
-[submodule "packages/platform/test-utils"]
-	path = packages/platform/test-utils
-	url = git@github.com:UiloOrg/test-utils.git
-	branch = main
 [submodule "docs/uilo-rules"]
 	path = docs/uilo-rules
 	url = git@github.com:UiloOrg/agent-rules.git
@@ -54,6 +46,3 @@
 	path = packages/platform/i18n
 	url = git@github.com:UiloOrg/i18n.git
 	branch = main
-[submodule "packages/platform/location"]
-	path = packages/platform/location
-	url = git@github.com:UiloOrg/location.git
