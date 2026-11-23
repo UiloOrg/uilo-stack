@@ -381,6 +381,25 @@ importers:
         specifier: ^3.4.2
         version: 3.9.10
 
+  packages/cli/packages/skeleton:
+    dependencies:
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
+    devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.1
+        version: link:../config
+      '@uilo/lint-config':
+        specifier: ^0.1.0
+        version: link:../lint-config
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+
   packages/cli/packages/test-utils:
     devDependencies:
       '@playwright/test':
@@ -458,6 +477,9 @@ importers:
       '@uilo/kit':
         specifier: ^0.1.0
         version: link:../../kit
+      '@uilo/kit-badge':
+        specifier: ^0.1.1
+        version: link:../../kit/packages/basic/badge
       '@uilo/kit-i18n':
         specifier: ^0.1.1
         version: link:../../kit/packages/functions/i18n
@@ -694,15 +716,12 @@ importers:
       '@uilo/kit-dropdown':
         specifier: ^0.1.1
         version: link:packages/overlay/dropdown
-      '@uilo/kit-empty':
-        specifier: ^0.1.1
-        version: link:packages/feedback/empty
       '@uilo/kit-env':
         specifier: ^0.1.1
         version: link:packages/functions/env
-      '@uilo/kit-error-state':
+      '@uilo/kit-form':
         specifier: ^0.1.1
-        version: link:packages/feedback/error-state
+        version: link:packages/form/form
       '@uilo/kit-form-field':
         specifier: ^0.1.1
         version: link:packages/form/form-field
@@ -724,6 +743,9 @@ importers:
       '@uilo/kit-input':
         specifier: ^0.1.1
         version: link:packages/form/input
+      '@uilo/kit-input-number':
+        specifier: ^0.1.1
+        version: link:packages/form/input-number
       '@uilo/kit-label':
         specifier: ^0.1.1
         version: link:packages/form/label
@@ -733,9 +755,12 @@ importers:
       '@uilo/kit-list':
         specifier: ^0.1.1
         version: link:packages/data/list
-      '@uilo/kit-loading':
+      '@uilo/kit-loading-block':
         specifier: ^0.1.1
-        version: link:packages/feedback/loading
+        version: link:packages/feedback/loading-block
+      '@uilo/kit-loading-overlay':
+        specifier: ^0.1.1
+        version: link:packages/feedback/loading-overlay
       '@uilo/kit-location':
         specifier: ^0.1.1
         version: link:packages/functions/location
@@ -763,6 +788,9 @@ importers:
       '@uilo/kit-radio-group':
         specifier: ^0.1.1
         version: link:packages/form/radio-group
+      '@uilo/kit-result':
+        specifier: ^0.1.1
+        version: link:packages/feedback/result
       '@uilo/kit-router-link':
         specifier: ^0.1.1
         version: link:packages/navigation/router-link
@@ -787,15 +815,15 @@ importers:
       '@uilo/kit-stack':
         specifier: ^0.1.1
         version: link:packages/layout/stack
-      '@uilo/kit-stepper':
-        specifier: ^0.1.1
-        version: link:packages/form/stepper
       '@uilo/kit-steps':
         specifier: ^0.1.1
         version: link:packages/navigation/steps
       '@uilo/kit-sticky':
         specifier: ^0.1.1
         version: link:packages/layout/sticky
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:packages/commons/style
       '@uilo/kit-switch':
         specifier: ^0.1.1
         version: link:packages/form/switch
@@ -836,44 +864,29 @@ importers:
         specifier: ^0.1.1
         version: link:packages/hooks/use-id
     devDependencies:
-      '@codemirror/autocomplete':
-        specifier: ^6.18.0
-        version: 6.20.4
-      '@codemirror/commands':
-        specifier: ^6.7.0
-        version: 6.11.1
-      '@codemirror/lang-vue':
-        specifier: ^0.1.3
-        version: 0.1.3
-      '@codemirror/language':
-        specifier: ^6.10.0
-        version: 6.13.1
-      '@codemirror/state':
-        specifier: ^6.5.0
-        version: 6.7.6
-      '@codemirror/theme-one-dark':
-        specifier: ^6.1.3
-        version: 6.1.3
-      '@codemirror/view':
-        specifier: ^6.36.0
-        version: 6.43.15
       '@lezer/highlight':
         specifier: ^1.2.0
         version: 1.2.5
       '@playwright/test':
         specifier: ^1.49.1
         version: 1.64.1
+      '@shikijs/themes':
+        specifier: ^2.5.0
+        version: 2.5.0
       '@uilo/cli-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.11
         version: link:../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../cli/packages/rules
+      '@uilo/cli-skeleton':
+        specifier: ^0.1.3
+        version: link:../cli/packages/skeleton
       '@uilo/lint-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../cli/packages/lint-config
       '@uilo/test-utils':
         specifier: ^0.1.0
@@ -887,12 +900,12 @@ importers:
       '@vue/compiler-sfc':
         specifier: 3.5.13
         version: 3.5.13
+      '@vue/repl':
+        specifier: ^4.7.2
+        version: 4.7.2
       '@vue/test-utils':
         specifier: ^2.4.6
         version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.13(typescript@5.9.3))
-      codemirror:
-        specifier: ^6.0.2
-        version: 6.0.2
       esbuild:
         specifier: ^0.24.2
         version: 0.24.2
@@ -934,6 +947,13 @@ importers:
         version: 4.6.4(vue@3.5.13(typescript@5.9.3))
 
   packages/kit/packages/basic/avatar:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -942,7 +962,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1003,6 +1023,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/basic/badge:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1011,7 +1038,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1076,6 +1103,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1084,11 +1117,14 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-icon':
+        specifier: ^0.1.1
+        version: link:../icon
       '@uilo/lint-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/lint-config
@@ -1149,6 +1185,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1157,7 +1199,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1221,6 +1263,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/basic/icon:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1229,11 +1278,14 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-clipboard':
+        specifier: ^0.1.1
+        version: link:../../functions/clipboard
       '@uilo/lint-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/lint-config
@@ -1290,6 +1342,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/basic/link:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1298,7 +1357,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1360,6 +1419,12 @@ importers:
       '@uilo/kit-overlay':
         specifier: ^0.1.0
         version: link:../overlay
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -1402,6 +1467,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/commons/overlay:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -1440,6 +1512,49 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  packages/kit/packages/commons/style:
+    dependencies:
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../tokens
+    devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/config
+      '@uilo/cli-rules':
+        specifier: ^0.1.0
+        version: link:../../../../cli/packages/rules
+      '@uilo/lint-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/lint-config
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.1
+        version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.44(typescript@5.9.3))
+      '@vitest/browser':
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+      stylelint:
+        specifier: ^16.12.0
+        version: 16.26.1(typescript@5.9.3)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.5
+        version: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
+
   packages/kit/packages/commons/tokens:
     devDependencies:
       '@uilo/cli-config':
@@ -1469,6 +1584,12 @@ importers:
 
   packages/kit/packages/data/carousel:
     dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
       '@uilo/kit-use-controllable-state':
         specifier: ^0.1.1
         version: link:../../hooks/use-controllable-state
@@ -1480,7 +1601,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1541,6 +1662,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/data/countdown:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1549,7 +1677,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1614,6 +1742,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1622,7 +1756,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1684,6 +1818,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1692,7 +1832,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1757,6 +1897,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1765,7 +1911,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1827,6 +1973,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1835,7 +1987,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1903,6 +2055,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1911,7 +2069,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -1973,6 +2131,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -1981,7 +2145,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2043,15 +2207,21 @@ importers:
 
   packages/kit/packages/feedback/async-content:
     dependencies:
-      '@uilo/kit-empty':
+      '@uilo/kit-loading-block':
         specifier: ^0.1.1
-        version: link:../empty
-      '@uilo/kit-loading':
+        version: link:../loading-block
+      '@uilo/kit-loading-overlay':
         specifier: ^0.1.1
-        version: link:../loading
-      '@uilo/kit-spinner':
+        version: link:../loading-overlay
+      '@uilo/kit-result':
         specifier: ^0.1.1
-        version: link:../spinner
+        version: link:../result
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: 1.65.1
@@ -2060,11 +2230,14 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-skeleton':
+        specifier: ^0.1.1
+        version: link:../skeleton
       '@uilo/lint-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/lint-config
@@ -2117,27 +2290,30 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
-  packages/kit/packages/feedback/empty:
+  packages/kit/packages/feedback/loading-block:
     dependencies:
-      '@uilo/kit-config':
+      '@uilo/kit-overlay':
         specifier: ^0.1.1
-        version: link:../../commons/config
+        version: link:../../commons/overlay
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
-        version: 1.64.1
+        version: 1.65.1
       '@uilo/cli-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
-      '@uilo/kit-button':
-        specifier: ^0.1.0
-        version: link:../../basic/button
       '@uilo/lint-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/lint-config
@@ -2193,81 +2369,20 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
-  packages/kit/packages/feedback/error-state:
-    dependencies:
-      '@uilo/kit-config':
-        specifier: ^0.1.1
-        version: link:../../commons/config
-    devDependencies:
-      '@playwright/test':
-        specifier: ^1.49.1
-        version: 1.64.1
-      '@uilo/cli-config':
-        specifier: ^0.1.1
-        version: link:../../../../cli/packages/config
-      '@uilo/cli-docs':
-        specifier: ^0.1.0
-        version: link:../../../../cli/packages/docs
-      '@uilo/cli-rules':
-        specifier: ^0.1.0
-        version: link:../../../../cli/packages/rules
-      '@uilo/lint-config':
-        specifier: ^0.1.1
-        version: link:../../../../cli/packages/lint-config
-      '@uilo/test-utils':
-        specifier: ^0.1.0
-        version: link:../../../../cli/packages/test-utils
-      '@vitejs/plugin-vue':
-        specifier: ^5.2.1
-        version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3))
-      '@vitest/browser':
-        specifier: 2.1.9
-        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
-      '@vitest/coverage-v8':
-        specifier: ^2.1.8
-        version: 2.1.9(@vitest/browser@2.1.9)(vitest@2.1.9)
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.13(typescript@5.9.3))
-      eslint:
-        specifier: ^9.17.0
-        version: 9.39.5(jiti@2.7.0)
-      lint-staged:
-        specifier: ^15.2.11
-        version: 15.5.2
-      playwright:
-        specifier: ^1.65.1
-        version: 1.65.1
-      prettier:
-        specifier: ^3.4.2
-        version: 3.9.10
-      simple-git-hooks:
-        specifier: ^2.11.1
-        version: 2.14.0
-      stylelint:
-        specifier: ^16.12.0
-        version: 16.26.1(typescript@5.9.3)
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      vite:
-        specifier: ^6.0.5
-        version: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
-      vitest:
-        specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
-      vue:
-        specifier: 3.5.13
-        version: 3.5.13(typescript@5.9.3)
-      vue-tsc:
-        specifier: ^2.2.0
-        version: 2.2.12(typescript@5.9.3)
-
-  packages/kit/packages/feedback/loading:
+  packages/kit/packages/feedback/loading-overlay:
     dependencies:
       '@uilo/kit-overlay':
         specifier: ^0.1.1
         version: link:../../commons/overlay
+      '@uilo/kit-spinner':
+        specifier: ^0.1.1
+        version: link:../spinner
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2276,7 +2391,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2341,6 +2456,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2349,7 +2470,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2406,7 +2527,93 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  packages/kit/packages/feedback/result:
+    dependencies:
+      '@uilo/kit-config':
+        specifier: ^0.1.1
+        version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.49.1
+        version: 1.65.1
+      '@uilo/cli-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/config
+      '@uilo/cli-docs':
+        specifier: ^0.1.11
+        version: link:../../../../cli/packages/docs
+      '@uilo/cli-rules':
+        specifier: ^0.1.0
+        version: link:../../../../cli/packages/rules
+      '@uilo/lint-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/lint-config
+      '@uilo/test-utils':
+        specifier: ^0.1.0
+        version: link:../../../../cli/packages/test-utils
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.1
+        version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3))
+      '@vitest/browser':
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(@vitest/browser@2.1.9)(vitest@2.1.9)
+      '@vue/test-utils':
+        specifier: ^2.4.6
+        version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.13(typescript@5.9.3))
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      lint-staged:
+        specifier: ^15.2.11
+        version: 15.5.2
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+      simple-git-hooks:
+        specifier: ^2.11.1
+        version: 2.14.0
+      stylelint:
+        specifier: ^16.12.0
+        version: 16.26.1(typescript@5.9.3)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.5
+        version: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
+      vue:
+        specifier: 3.5.13
+        version: 3.5.13(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
   packages/kit/packages/feedback/skeleton:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2415,7 +2622,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2477,6 +2684,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2485,7 +2698,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2556,6 +2769,12 @@ importers:
       '@uilo/kit-popup':
         specifier: ^0.1.0
         version: link:../../overlay/popup
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2564,7 +2783,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2622,6 +2841,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/form/checkbox:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2630,7 +2856,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2690,7 +2916,129 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  packages/kit/packages/form/form:
+    dependencies:
+      '@uilo/kit-config':
+        specifier: ^0.1.1
+        version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.49.1
+        version: 1.65.1
+      '@uilo/cli-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/config
+      '@uilo/cli-docs':
+        specifier: ^0.1.3
+        version: link:../../../../cli/packages/docs
+      '@uilo/cli-rules':
+        specifier: ^0.1.0
+        version: link:../../../../cli/packages/rules
+      '@uilo/kit-button':
+        specifier: ^0.1.1
+        version: link:../../basic/button
+      '@uilo/kit-checkbox':
+        specifier: ^0.1.1
+        version: link:../checkbox
+      '@uilo/kit-form-field':
+        specifier: ^0.1.1
+        version: link:../form-field
+      '@uilo/kit-icon':
+        specifier: ^0.1.1
+        version: link:../../basic/icon
+      '@uilo/kit-input':
+        specifier: ^0.1.1
+        version: link:../input
+      '@uilo/kit-input-number':
+        specifier: ^0.1.1
+        version: link:../input-number
+      '@uilo/kit-radio-group':
+        specifier: ^0.1.1
+        version: link:../radio-group
+      '@uilo/kit-select':
+        specifier: ^0.1.1
+        version: link:../select
+      '@uilo/kit-slider':
+        specifier: ^0.1.1
+        version: link:../slider
+      '@uilo/kit-switch':
+        specifier: ^0.1.1
+        version: link:../switch
+      '@uilo/kit-textarea':
+        specifier: ^0.1.1
+        version: link:../textarea
+      '@uilo/kit-upload':
+        specifier: ^0.1.1
+        version: link:../upload
+      '@uilo/lint-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/lint-config
+      '@uilo/test-utils':
+        specifier: ^0.1.0
+        version: link:../../../../cli/packages/test-utils
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.1
+        version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3))
+      '@vitest/browser':
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(@vitest/browser@2.1.9)(vitest@2.1.9)
+      '@vue/test-utils':
+        specifier: ^2.4.6
+        version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.13(typescript@5.9.3))
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      lint-staged:
+        specifier: ^15.2.11
+        version: 15.5.2
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+      simple-git-hooks:
+        specifier: ^2.11.1
+        version: 2.14.0
+      stylelint:
+        specifier: ^16.12.0
+        version: 16.26.1(typescript@5.9.3)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.5
+        version: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
+      vue:
+        specifier: 3.5.13
+        version: 3.5.13(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
   packages/kit/packages/form/form-field:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2699,14 +3047,20 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-icon':
+        specifier: ^0.1.1
+        version: link:../../basic/icon
       '@uilo/kit-input':
         specifier: ^0.1.0
         version: link:../input
+      '@uilo/kit-textarea':
+        specifier: ^0.1.1
+        version: link:../textarea
       '@uilo/lint-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/lint-config
@@ -2767,6 +3121,15 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-icon':
+        specifier: ^0.1.1
+        version: link:../../basic/icon
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2775,7 +3138,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2838,11 +3201,99 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  packages/kit/packages/form/input-number:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.49.1
+        version: 1.65.1
+      '@uilo/cli-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/config
+      '@uilo/cli-docs':
+        specifier: ^0.1.2
+        version: link:../../../../cli/packages/docs
+      '@uilo/cli-rules':
+        specifier: ^0.1.0
+        version: link:../../../../cli/packages/rules
+      '@uilo/kit-config':
+        specifier: ^0.1.1
+        version: link:../../commons/config
+      '@uilo/kit-icon':
+        specifier: ^0.1.1
+        version: link:../../basic/icon
+      '@uilo/lint-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/lint-config
+      '@uilo/test-utils':
+        specifier: ^0.1.0
+        version: link:../../../../cli/packages/test-utils
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.1
+        version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3))
+      '@vitest/browser':
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+      '@vitest/coverage-v8':
+        specifier: ^2.1.8
+        version: 2.1.9(@vitest/browser@2.1.9)(vitest@2.1.9)
+      '@vue/test-utils':
+        specifier: ^2.4.6
+        version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.13(typescript@5.9.3))
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      lint-staged:
+        specifier: ^15.2.11
+        version: 15.5.2
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+      simple-git-hooks:
+        specifier: ^2.11.1
+        version: 2.14.0
+      stylelint:
+        specifier: ^16.12.0
+        version: 16.26.1(typescript@5.9.3)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.5
+        version: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
+      vue:
+        specifier: 3.5.13
+        version: 3.5.13(typescript@5.9.3)
+      vue-tsc:
+        specifier: ^2.2.0
+        version: 2.2.12(typescript@5.9.3)
+
   packages/kit/packages/form/label:
     dependencies:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2851,11 +3302,17 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-icon':
+        specifier: ^0.1.1
+        version: link:../../basic/icon
+      '@uilo/kit-input':
+        specifier: ^0.1.1
+        version: link:../input
       '@uilo/lint-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/lint-config
@@ -2909,6 +3366,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/form/radio:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2917,7 +3381,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -2975,6 +3439,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/form/radio-group:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -2983,7 +3454,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -3045,6 +3516,21 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-dropdown':
+        specifier: ^0.1.1
+        version: link:../../overlay/dropdown
+      '@uilo/kit-overlay':
+        specifier: ^0.1.1
+        version: link:../../commons/overlay
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
+      '@uilo/kit-use-id':
+        specifier: ^0.1.1
+        version: link:../../hooks/use-id
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -3053,11 +3539,14 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-button':
+        specifier: ^0.1.1
+        version: link:../../basic/button
       '@uilo/kit-form-field':
         specifier: ^0.1.0
         version: link:../form-field
@@ -3117,6 +3606,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/form/slider:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -3125,7 +3621,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -3172,75 +3668,6 @@ importers:
       vite:
         specifier: ^6.0.5
         version: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
-      vitest:
-        specifier: ^2.1.8
-        version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
-      vue:
-        specifier: 3.5.13
-        version: 3.5.13(typescript@5.9.3)
-      vue-tsc:
-        specifier: ^2.2.0
-        version: 2.2.12(typescript@5.9.3)
-
-  packages/kit/packages/form/stepper:
-    devDependencies:
-      '@playwright/test':
-        specifier: ^1.49.1
-        version: 1.64.1
-      '@uilo/cli-config':
-        specifier: ^0.1.1
-        version: link:../../../../cli/packages/config
-      '@uilo/cli-docs':
-        specifier: ^0.1.0
-        version: link:../../../../cli/packages/docs
-      '@uilo/cli-rules':
-        specifier: ^0.1.0
-        version: link:../../../../cli/packages/rules
-      '@uilo/lint-config':
-        specifier: ^0.1.1
-        version: link:../../../../cli/packages/lint-config
-      '@uilo/test-utils':
-        specifier: ^0.1.0
-        version: link:../../../../cli/packages/test-utils
-      '@vitejs/plugin-vue':
-        specifier: ^5.2.1
-        version: 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3))
-      '@vitest/browser':
-        specifier: 2.1.9
-        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
-      '@vitest/coverage-v8':
-        specifier: ^2.1.8
-        version: 2.1.9(@vitest/browser@2.1.9)(vitest@2.1.9)
-      '@vue/test-utils':
-        specifier: ^2.4.6
-        version: 2.5.1(@vue/compiler-dom@3.5.44)(@vue/server-renderer@3.5.44)(vue@3.5.13(typescript@5.9.3))
-      eslint:
-        specifier: ^9.17.0
-        version: 9.39.5(jiti@2.7.0)
-      lint-staged:
-        specifier: ^15.2.11
-        version: 15.5.2
-      playwright:
-        specifier: ^1.65.1
-        version: 1.65.1
-      prettier:
-        specifier: ^3.4.2
-        version: 3.9.10
-      simple-git-hooks:
-        specifier: ^2.11.1
-        version: 2.14.0
-      stylelint:
-        specifier: ^16.12.0
-        version: 16.26.1(typescript@5.9.3)
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-      vite:
-        specifier: ^6.0.5
-        version: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
-      vitepress:
-        specifier: ^1.6.4
-        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
@@ -3256,6 +3683,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -3264,7 +3697,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -3325,6 +3758,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/form/textarea:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -3333,11 +3773,14 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-button':
+        specifier: ^0.1.1
+        version: link:../../basic/button
       '@uilo/kit-form-field':
         specifier: ^0.1.0
         version: link:../form-field
@@ -3401,6 +3844,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -3409,7 +3858,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -3470,6 +3919,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/functions/canvas:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -3509,6 +3965,13 @@ importers:
         version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
 
   packages/kit/packages/functions/clipboard:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -3548,6 +4011,13 @@ importers:
         version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
 
   packages/kit/packages/functions/env:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -3591,6 +4061,12 @@ importers:
       '@uilo/i18n':
         specifier: ^0.1.2
         version: link:../../../../platform/i18n
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -3630,6 +4106,13 @@ importers:
         version: 3.5.13(typescript@5.9.3)
 
   packages/kit/packages/functions/location:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.0
@@ -3678,6 +4161,13 @@ importers:
         version: 4.6.4(vue@3.5.13(typescript@5.9.3))
 
   packages/kit/packages/functions/script:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -3717,6 +4207,13 @@ importers:
         version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
 
   packages/kit/packages/hooks/use-async-action:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -3759,6 +4256,13 @@ importers:
         version: 3.5.13(typescript@5.9.3)
 
   packages/kit/packages/hooks/use-controllable-state:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -3789,6 +4293,13 @@ importers:
         version: 3.5.13(typescript@5.9.3)
 
   packages/kit/packages/hooks/use-id:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@uilo/cli-config':
         specifier: ^0.1.1
@@ -3819,6 +4330,13 @@ importers:
         version: 3.5.13(typescript@5.9.3)
 
   packages/kit/packages/layout/card:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -3827,7 +4345,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -3891,6 +4409,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/layout/divider:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -3899,7 +4424,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -3957,6 +4482,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/layout/grid:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -3965,7 +4497,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4023,6 +4555,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/layout/stack:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4031,7 +4570,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4089,6 +4628,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/layout/sticky:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4097,7 +4643,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4162,6 +4708,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
       '@uilo/kit-use-controllable-state':
         specifier: ^0.1.0
         version: link:../../hooks/use-controllable-state
@@ -4173,7 +4725,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4234,6 +4786,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/layout/toolbar:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4242,7 +4801,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4303,6 +4862,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/navigation/breadcrumb:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4311,7 +4877,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4369,6 +4935,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/navigation/menu:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4377,7 +4950,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4439,6 +5012,12 @@ importers:
       '@uilo/kit-config':
         specifier: ^0.1.1
         version: link:../../commons/config
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4447,7 +5026,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4512,6 +5091,15 @@ importers:
       '@uilo/kit-link':
         specifier: ^0.1.1
         version: link:../../basic/link
+      '@uilo/kit-location':
+        specifier: ^0.1.1
+        version: link:../../functions/location
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4520,7 +5108,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4584,6 +5172,13 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/navigation/sidebar:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4592,7 +5187,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4650,15 +5245,22 @@ importers:
         version: 2.2.12(typescript@5.9.3)
 
   packages/kit/packages/navigation/steps:
+    dependencies:
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
-        specifier: ^1.49.1
-        version: 1.64.1
+        specifier: ^1.65.1
+        version: 1.65.1
       '@uilo/cli-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4729,6 +5331,12 @@ importers:
       '@uilo/kit-popup':
         specifier: ^0.1.0
         version: link:../popup
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4737,7 +5345,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4811,6 +5419,12 @@ importers:
       '@uilo/kit-popup':
         specifier: ^0.1.0
         version: link:../popup
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
       '@uilo/kit-use-id':
         specifier: ^0.1.0
         version: link:../../hooks/use-id
@@ -4822,7 +5436,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4896,6 +5510,12 @@ importers:
       '@uilo/kit-popup':
         specifier: ^0.1.0
         version: link:../popup
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
       '@uilo/kit-use-id':
         specifier: ^0.1.0
         version: link:../../hooks/use-id
@@ -4907,7 +5527,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -4975,6 +5595,12 @@ importers:
       '@uilo/kit-overlay':
         specifier: ^0.1.0
         version: link:../../commons/overlay
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -4983,7 +5609,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -5051,6 +5677,12 @@ importers:
       '@uilo/kit-overlay':
         specifier: ^0.1.1
         version: link:../../commons/overlay
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
       '@uilo/kit-use-controllable-state':
         specifier: ^0.1.1
         version: link:../../hooks/use-controllable-state
@@ -5062,7 +5694,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -5127,6 +5759,12 @@ importers:
       '@uilo/kit-overlay':
         specifier: ^0.1.0
         version: link:../../commons/overlay
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -5135,7 +5773,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -5200,6 +5838,12 @@ importers:
       '@uilo/kit-overlay':
         specifier: ^0.1.0
         version: link:../../commons/overlay
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
     devDependencies:
       '@playwright/test':
         specifier: ^1.49.1
@@ -5208,7 +5852,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -5276,6 +5920,12 @@ importers:
       '@uilo/kit-overlay':
         specifier: ^0.1.0
         version: link:../../commons/overlay
+      '@uilo/kit-style':
+        specifier: ^0.1.0
+        version: link:../../commons/style
+      '@uilo/kit-tokens':
+        specifier: ^0.1.1
+        version: link:../../commons/tokens
       '@uilo/kit-use-id':
         specifier: ^0.1.0
         version: link:../../hooks/use-id
@@ -5287,7 +5937,7 @@ importers:
         specifier: ^0.1.1
         version: link:../../../../cli/packages/config
       '@uilo/cli-docs':
-        specifier: ^0.1.0
+        specifier: ^0.1.2
         version: link:../../../../cli/packages/docs
       '@uilo/cli-rules':
         specifier: ^0.1.0
@@ -5566,9 +6216,21 @@ importers:
 
   packages/runtime/launcher:
     dependencies:
+      '@uilo/kit-button':
+        specifier: ^0.1.1
+        version: link:../../kit/packages/basic/button
+      '@uilo/kit-dialog':
+        specifier: ^0.1.1
+        version: link:../../kit/packages/overlay/dialog
+      '@uilo/kit-form-field':
+        specifier: ^0.1.1
+        version: link:../../kit/packages/form/form-field
       '@uilo/kit-i18n':
         specifier: ^0.1.1
         version: link:../../kit/packages/functions/i18n
+      '@uilo/kit-input':
+        specifier: ^0.1.1
+        version: link:../../kit/packages/form/input
       '@uilo/kit-tokens':
         specifier: ^0.1.0
         version: link:../../kit/packages/commons/tokens
@@ -6037,45 +6699,6 @@ packages:
 
   '@changesets/write@0.4.0':
     resolution: {integrity: sha512-CdTLvIOPiCNuH71pyDu3rA+Q0n65cmAbXnwWH84rKGiFumFzkmHNT8KHTMEchcxN+Kl8I54xGUhJ7l3E7X396Q==}
-
-  '@codemirror/autocomplete@6.20.4':
-    resolution: {integrity: sha512-yF8RhOf2SXlg00+qtupzLhrglcas61boqaONiNcbPIebHCpJocpqTBA6dyrtUrQO47hqyTdeob/3XnYilT7TaQ==}
-
-  '@codemirror/commands@6.11.1':
-    resolution: {integrity: sha512-O/4hG3SC1YwcmQ0d2UVNDs+AsaNWd1iHVxbTeEBuqH+6bExAiPK3iS/BvpY6rZGURALv4ZD3sIgcCmRvw3ehBg==}
-
-  '@codemirror/lang-css@6.3.1':
-    resolution: {integrity: sha512-kr5fwBGiGtmz6l0LSJIbno9QrifNMUusivHbnA1H6Dmqy4HZFte3UAICix1VuKo0lMPKQr2rqB+0BkKi/S3Ejg==}
-
-  '@codemirror/lang-html@6.4.12':
-    resolution: {integrity: sha512-pw2ReWKUqSkbvh76RAT4NYxiogRu+PWkR2ukAwO9uOgrm8uipkzjtKKtNpyeAQwHOqxEeSvAXZ6vr3AfyB9y/w==}
-
-  '@codemirror/lang-javascript@6.2.5':
-    resolution: {integrity: sha512-zD4e5mS+50htS7F+TYjBPsiIFGanfVqg4HyUz6WNFikgOPf2BgKlx+TQedI1w6n/IqRBVBbBWmGFdLB/7uxO4A==}
-
-  '@codemirror/lang-vue@0.1.3':
-    resolution: {integrity: sha512-QSKdtYTDRhEHCfo5zOShzxCmqKJvgGrZwDQSdbvCRJ5pRLWBS7pD/8e/tH44aVQT6FKm0t6RVNoSUWHOI5vNug==}
-
-  '@codemirror/language@6.13.1':
-    resolution: {integrity: sha512-zfvU2r3TyylQLMj/te+5CnQ0rSqZi8B1oTCBbQkagcLW4Xc6imab6qN+pEJhsuNOLaJqiRyBXp9UhWA1DhVvDw==}
-
-  '@codemirror/lint@6.9.7':
-    resolution: {integrity: sha512-28/+iWLYxKxsvGYhSYL7zaCZqLz5+FFFDq9tVsvGv9kv8RY4fFAchJ5WX9M3YrrRlTIsECjsXPqeNgnSmNP2dg==}
-
-  '@codemirror/search@6.7.2':
-    resolution: {integrity: sha512-gUYkYhT2+n/+VGZ+8EzE5WFkYZUZYm1VOKDudIsNqh42uRVQJ0a6Yss9sdKT3MeOYfuL1N6AZA57oza0Oyr0LA==}
-
-  '@codemirror/state@6.7.6':
-    resolution: {integrity: sha512-kAz+AncRtKuIknedxT1bq4XwXv4UowhbkHU1myPrtVb/jZtImWuV5BXzv5vK6i3kYACsdiZiQKFQQ5Mq7elW8w==}
-
-  '@codemirror/streamparser@6.0.0':
-    resolution: {integrity: sha512-JTFPF6xrfjt0mnfGPgzcLiMwYmvIyNaoizp8BYzv8FE8KrT6GBGDZ190rtt+O7Wke3gG/MFHyiY9YGNeimof4w==}
-
-  '@codemirror/theme-one-dark@6.1.3':
-    resolution: {integrity: sha512-NzBdIvEJmx6fjeremiGp3t/okrLPYT0d9orIc7AFun8oZcRk58aejkqhv6spnz4MLAevrKNPMQYXEWMg4s+sKA==}
-
-  '@codemirror/view@6.43.15':
-    resolution: {integrity: sha512-HHsfpqFeHyXLs983pSRe38Xajs0vFWZQ2BuX0m7Ki8w3jZ5iD8cuR3lBz2/5/X53Dhf32SBHKh6rtSTB6tKeGw==}
 
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
@@ -7055,20 +7678,8 @@ packages:
   '@lezer/common@1.5.5':
     resolution: {integrity: sha512-Pw7PVCndruF1pb3ebCxpSVpkMHSDjwRCLcTRw+RizUKco5QbWylwq2g4lnG/RYN7yTTQDXE9F77MwtkAyphrjg==}
 
-  '@lezer/css@1.3.9':
-    resolution: {integrity: sha512-ZmzgvTOBdJWGIsY/ItAfN7UW8DV802oZG+jeG6E508SwEzz5YhuAajptpWPICvIyqYAD2+VjMdOS40GgGkyEOQ==}
-
   '@lezer/highlight@1.2.5':
     resolution: {integrity: sha512-O1GMVKgtf5YspFaRzpmqkVgMtIk2HG9uMAbH6wdAIdNh3TVzCsch/+cRi+6l2//UGDKe6NB9BW3cvuR5ezMQ0w==}
-
-  '@lezer/html@1.3.13':
-    resolution: {integrity: sha512-oI7n6NJml729m7pjm9lvLvmXbdoMoi2f+1pwSDJkl9d68zGr7a9Btz8NdHTGQZtW2DA25ybeuv/SyDb9D5tseg==}
-
-  '@lezer/javascript@1.5.6':
-    resolution: {integrity: sha512-sEvOqpl4vJQca0NugSQK02vQPbc5KrvoojnYGoqqFgFO0MtcYhwGiHKVEB+LuXYJnfyXo4QPA8ztbrEa4Fw5NA==}
-
-  '@lezer/lr@1.4.12':
-    resolution: {integrity: sha512-On9HU4oMMiHPMkQDgoTnGahjgG5n/MkN38CgG77sMraKLL+3JBbeQNi1FcCXV9QRqwF9/BUXP3caHyJC1fBOTQ==}
 
   '@lukeed/csprng@1.1.0':
     resolution: {integrity: sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA==}
@@ -7083,9 +7694,6 @@ packages:
 
   '@manypkg/get-packages@1.1.3':
     resolution: {integrity: sha512-fo+QhuU3qE/2TQMQmbVMqaQ6EWbMhi4ABWP+O4AM1NqPBuy0OrApV5LO6BrrgnhtAHS2NH6RrVk9OL181tTi8A==}
-
-  '@marijn/find-cluster-break@1.0.4':
-    resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
 
   '@microsoft/tsdoc@0.16.0':
     resolution: {integrity: sha512-xgAyonlVVS+q7Vc7qLW0UrJU7rSFcETRWsqdXZtjzRU8dF+6CkozTK4V4y1LwOX7j8r/vHphjDeMeGI4tNGeGA==}
@@ -8114,6 +8722,9 @@ packages:
   '@vue/reactivity@3.5.44':
     resolution: {integrity: sha512-u+QJdKeBBEADkPdevsL+6E12QlYVfBD8Zcw5qjDQKtamI6l14KyqazJMobhCKelhWN5zpyKUiEDoTyHE93cqWw==}
 
+  '@vue/repl@4.7.2':
+    resolution: {integrity: sha512-6x0hisEd5XRYxhLit3fvPCfeUfXEjB3a8Z2Pl3scVa3kZjck4+ERQF4XCahC7PTabWb3He04u+j8q3MK4WZHrQ==}
+
   '@vue/runtime-core@3.5.13':
     resolution: {integrity: sha512-Fj4YRQ3Az0WTZw1sFe+QDb0aXCerigEpw418pw1HBUKFtnQHWzwojaukAs2X/c9DQz4MQ4bsXTGlcpGxU/RCIw==}
 
@@ -8680,9 +9291,6 @@ packages:
     resolution: {integrity: sha512-QVb0dM5HvG+uaxitm8wONl7jltx8dqhfU33DcqtOZcLSVIKSDDLDi7+0LbAKiyI8hD9u42m2YxXSkMGWThaecQ==}
     engines: {iojs: '>= 1.0.0', node: '>= 0.12.0'}
 
-  codemirror@6.0.2:
-    resolution: {integrity: sha512-VhydHotNW5w1UGK0Qj96BwSk/Zqbp9WbnyK2W/eVMv4QyF41INRGpjUhFJY7/uDNuudSc33a/PKr4iDqRduvHw==}
-
   collect-v8-coverage@1.0.3:
     resolution: {integrity: sha512-1L5aqIkwPfiodaMgQunkF1zRhNqifHBmtbbbxcr6yVxxBnliw4TDOW6NxpO8DJLgJ16OT+Y4ztZqP6p/FtXnAw==}
 
@@ -8810,9 +9418,6 @@ packages:
 
   create-require@1.1.1:
     resolution: {integrity: sha512-dcKFX3jn0MpIaXjisoRvexIJVEKzaq7z2rZKxf+MSr9TkdmHmsU4m2lcLojrj/FHl8mk5VxMmYA+ftRkP/3oKQ==}
-
-  crelt@1.0.7:
-    resolution: {integrity: sha512-aK6BbWfhf4U/wCcLHKPJl/xa6VkVstRaPywWtMKGwuOLc/wZTyQYuoxgvZnNsBvv7Kg3YTBQYYBCggcviQczuA==}
 
   cron-parser@4.9.0:
     resolution: {integrity: sha512-p0SaNjrHOnQeR8/VnfGbmg9te2kfyYSQ7Sc/j/6DtPL3JQvKxmjO9TSjNFpujqV3vEYYBvNNvXSxzyksBWAx1Q==}
@@ -11524,9 +12129,6 @@ packages:
     resolution: {integrity: sha512-iAqrCpp7UXD2FZiHWhLXqdJ6CmNeVzRkkHAyyhhKMVtbVm2KtPX3D/bJNonvtcyLTHS4rwqP2pz9fsjK1K4z0Q==}
     engines: {node: '>=18'}
 
-  style-mod@4.1.4:
-    resolution: {integrity: sha512-XXWIQt633/EpAFx8aZDOTjBzrCaGmhvEQlQo6MVPfa2OzO2cWo+4hV9h+6UkHYlXGfy+ODXKUdP7Pthmcu5ATw==}
-
   stylelint-config-recommended@14.0.1:
     resolution: {integrity: sha512-bLvc1WOz/14aPImu/cufKAZYfXs/A/owZfSMZ4N+16WGXLoX5lOir53M6odBxvhgmgdxCVnNySJmZKx73T93cg==}
     engines: {node: '>=18.12.0'}
@@ -12143,9 +12745,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  w3c-keyname@2.2.8:
-    resolution: {integrity: sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ==}
 
   w3c-xmlserializer@5.0.0:
     resolution: {integrity: sha512-o8qghlI8NZHU1lLPrpi2+Uq7abh4GGPpYANlalzWxyWteJOCsr/P+oPBA49TOLu5FTZO4d3F9MnWJfiMo4BkmA==}
@@ -12815,101 +13414,6 @@ snapshots:
       fs-extra: 7.0.1
       human-id: 4.2.2
       prettier: 2.8.8
-
-  '@codemirror/autocomplete@6.20.4':
-    dependencies:
-      '@codemirror/language': 6.13.1
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
-
-  '@codemirror/commands@6.11.1':
-    dependencies:
-      '@codemirror/language': 6.13.1
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
-
-  '@codemirror/lang-css@6.3.1':
-    dependencies:
-      '@codemirror/autocomplete': 6.20.4
-      '@codemirror/language': 6.13.1
-      '@codemirror/state': 6.7.6
-      '@lezer/common': 1.5.5
-      '@lezer/css': 1.3.9
-
-  '@codemirror/lang-html@6.4.12':
-    dependencies:
-      '@codemirror/autocomplete': 6.20.4
-      '@codemirror/lang-css': 6.3.1
-      '@codemirror/lang-javascript': 6.2.5
-      '@codemirror/language': 6.13.1
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
-      '@lezer/css': 1.3.9
-      '@lezer/html': 1.3.13
-
-  '@codemirror/lang-javascript@6.2.5':
-    dependencies:
-      '@codemirror/autocomplete': 6.20.4
-      '@codemirror/language': 6.13.1
-      '@codemirror/lint': 6.9.7
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
-      '@lezer/javascript': 1.5.6
-
-  '@codemirror/lang-vue@0.1.3':
-    dependencies:
-      '@codemirror/lang-html': 6.4.12
-      '@codemirror/lang-javascript': 6.2.5
-      '@codemirror/language': 6.13.1
-      '@lezer/common': 1.5.5
-      '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.12
-
-  '@codemirror/language@6.13.1':
-    dependencies:
-      '@codemirror/state': 6.7.6
-      '@codemirror/streamparser': 6.0.0
-      '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
-      '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.12
-      style-mod: 4.1.4
-
-  '@codemirror/lint@6.9.7':
-    dependencies:
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-      crelt: 1.0.7
-
-  '@codemirror/search@6.7.2':
-    dependencies:
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-      crelt: 1.0.7
-
-  '@codemirror/state@6.7.6':
-    dependencies:
-      '@marijn/find-cluster-break': 1.0.4
-
-  '@codemirror/streamparser@6.0.0': {}
-
-  '@codemirror/theme-one-dark@6.1.3':
-    dependencies:
-      '@codemirror/language': 6.13.1
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-      '@lezer/highlight': 1.2.5
-
-  '@codemirror/view@6.43.15':
-    dependencies:
-      '@codemirror/state': 6.7.6
-      crelt: 1.0.7
-      style-mod: 4.1.4
-      w3c-keyname: 2.2.8
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -13720,29 +14224,7 @@ snapshots:
 
   '@lezer/common@1.5.5': {}
 
-  '@lezer/css@1.3.9':
-    dependencies:
-      '@lezer/common': 1.5.5
-      '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.12
-
   '@lezer/highlight@1.2.5':
-    dependencies:
-      '@lezer/common': 1.5.5
-
-  '@lezer/html@1.3.13':
-    dependencies:
-      '@lezer/common': 1.5.5
-      '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.12
-
-  '@lezer/javascript@1.5.6':
-    dependencies:
-      '@lezer/common': 1.5.5
-      '@lezer/highlight': 1.2.5
-      '@lezer/lr': 1.4.12
-
-  '@lezer/lr@1.4.12':
     dependencies:
       '@lezer/common': 1.5.5
 
@@ -13765,8 +14247,6 @@ snapshots:
       fs-extra: 8.1.0
       globby: 11.1.0
       read-yaml-file: 1.1.0
-
-  '@marijn/find-cluster-break@1.0.4': {}
 
   '@microsoft/tsdoc@0.16.0': {}
 
@@ -14797,6 +15277,8 @@ snapshots:
     dependencies:
       '@vue/shared': 3.5.44
 
+  '@vue/repl@4.7.2': {}
+
   '@vue/runtime-core@3.5.13':
     dependencies:
       '@vue/reactivity': 3.5.13
@@ -15381,16 +15863,6 @@ snapshots:
 
   co@4.6.0: {}
 
-  codemirror@6.0.2:
-    dependencies:
-      '@codemirror/autocomplete': 6.20.4
-      '@codemirror/commands': 6.11.1
-      '@codemirror/language': 6.13.1
-      '@codemirror/lint': 6.9.7
-      '@codemirror/search': 6.7.2
-      '@codemirror/state': 6.7.6
-      '@codemirror/view': 6.43.15
-
   collect-v8-coverage@1.0.3: {}
 
   color-convert@2.0.1:
@@ -15500,8 +15972,6 @@ snapshots:
       - ts-node
 
   create-require@1.1.1: {}
-
-  crelt@1.0.7: {}
 
   cron-parser@4.9.0:
     dependencies:
@@ -18711,8 +19181,6 @@ snapshots:
     dependencies:
       '@tokenizer/token': 0.3.0
 
-  style-mod@4.1.4: {}
-
   stylelint-config-recommended@14.0.1(stylelint@16.26.1(typescript@5.9.3)):
     dependencies:
       stylelint: 16.26.1(typescript@5.9.3)
@@ -19481,8 +19949,6 @@ snapshots:
       '@vue/shared': 3.5.44
     optionalDependencies:
       typescript: 5.9.3
-
-  w3c-keyname@2.2.8: {}
 
   w3c-xmlserializer@5.0.0:
     dependencies:

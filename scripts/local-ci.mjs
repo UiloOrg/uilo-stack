@@ -71,9 +71,12 @@ const steps = [
   })),
   { name: 'test:deploy', command: pnpm, args: ['test:deploy'] },
   { name: 'test:i18n', command: pnpm, args: ['test:i18n'] },
+  { name: 'test:docs', command: pnpm, args: ['test:docs'] },
+  { name: 'test:tokens', command: pnpm, args: ['test:tokens'] },
   { name: 'test:rules', command: pnpm, args: ['test:rules'] },
   { name: 'repo-check', command: pnpm, args: ['repo-check'] },
   { name: 'test:repo', command: pnpm, args: ['test:repo'] },
+  { name: 'test:ops', command: pnpm, args: ['test:ops'] },
 ];
 
 function write(chunk) {

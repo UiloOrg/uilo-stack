@@ -344,7 +344,28 @@ function checkComponent(ctx, pkg) {
     fail('component-vue', '缺少 src/U*.vue', 'src');
   }
   if (!exists(project.dir, 'examples')) fail('component-examples', '缺少 examples/', 'examples');
+  checkSingleComponent(ctx, pkg);
   checkComponentTests(ctx);
+}
+
+const SINGLE_COMPONENT_EXCEPTIONS = new Set(['@uilo/kit-grid']);
+
+function checkSingleComponent(ctx, pkg) {
+  const indexFile = path.join(ctx.project.dir, 'src/index.ts');
+  if (!exists(ctx.project.dir, 'src/index.ts')) return;
+  const content = fs.readFileSync(indexFile, 'utf8');
+  const components = [...content.matchAll(/export \{ default as (U[A-Za-z]+) \}/g)].map(
+    (match) => match[1],
+  );
+  const childComponents = new Set(['UStep']);
+  const primary = components.filter((name) => !childComponents.has(name));
+  if (primary.length > 1 && !SINGLE_COMPONENT_EXCEPTIONS.has(pkg.name)) {
+    ctx.fail(
+      'component-single',
+      `一个包只能导出一个 UI 组件，发现：${components.join(', ')}`,
+      'src/index.ts',
+    );
+  }
 }
 
 function checkComponentTests(ctx) {
@@ -388,9 +409,6 @@ const TYPE_CHECKS = {
   kit(ctx) {
     for (const file of ['src/index.ts', 'docs/.vitepress/config.mts', 'docs/index.md']) {
       if (!exists(ctx.project.dir, file)) ctx.fail('kit-file', `缺少 ${file}`, file);
-    }
-    if (!exists(ctx.project.dir, 'packages/README.md')) {
-      ctx.warn('kit-overview', '缺少生成后的 packages/README.md', 'packages/README.md');
     }
   },
   'cli-leaf'(ctx, pkg) {

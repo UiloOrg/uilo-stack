@@ -52,13 +52,13 @@ test('未初始化的子仓被跳过', async () => {
 test('创建相对软链并指向根仓规则', async () => {
   await withTemp(async (root) => {
     await writeRules(root, ['core']);
-    await writeSubRepo(root, 'packages/platform/lint-config');
+    await writeSubRepo(root, 'packages/cli/packages/lint-config');
 
     const result = createRulesLinker({ root }).run();
     assert.equal(result.failures.length, 0);
     assert.ok(result.actions.some((action) => action.includes('创建软链')));
 
-    const linkPath = join(root, 'packages/platform/lint-config/docs/agents/core');
+    const linkPath = join(root, 'packages/cli/packages/lint-config/docs/agents/core');
     assert.equal(lstatSync(linkPath).isSymbolicLink(), true);
     assert.equal(realpathSync(linkPath), realpathSync(join(root, 'docs/uilo-rules/core')));
   });
@@ -67,7 +67,7 @@ test('创建相对软链并指向根仓规则', async () => {
 test('重复执行不产生新动作且校验通过', async () => {
   await withTemp(async (root) => {
     await writeRules(root, ['core']);
-    await writeSubRepo(root, 'packages/platform/lint-config');
+    await writeSubRepo(root, 'packages/cli/packages/lint-config');
     createRulesLinker({ root }).run();
 
     const again = createRulesLinker({ root }).run();
@@ -82,10 +82,10 @@ test('重复执行不产生新动作且校验通过', async () => {
 test('校验能发现错误指向与悬空软链', async () => {
   await withTemp(async (root) => {
     await writeRules(root, ['core']);
-    await writeSubRepo(root, 'packages/platform/lint-config');
+    await writeSubRepo(root, 'packages/cli/packages/lint-config');
     await writeRules(root, ['wrong-target']);
-    const linkPath = join(root, 'packages/platform/lint-config/docs/agents/core');
-    await mkdir(join(root, 'packages/platform/lint-config/docs/agents'), { recursive: true });
+    const linkPath = join(root, 'packages/cli/packages/lint-config/docs/agents/core');
+    await mkdir(join(root, 'packages/cli/packages/lint-config/docs/agents'), { recursive: true });
     await symlink(join(root, 'docs/uilo-rules/wrong-target'), linkPath);
 
     const wrong = createRulesLinker({ root, mode: 'check' }).run();
@@ -103,8 +103,8 @@ test('校验能发现错误指向与悬空软链', async () => {
 test('非软链的真实目录不会被覆盖', async () => {
   await withTemp(async (root) => {
     await writeRules(root, ['core']);
-    await writeSubRepo(root, 'packages/platform/lint-config');
-    const realDir = join(root, 'packages/platform/lint-config/docs/agents/core');
+    await writeSubRepo(root, 'packages/cli/packages/lint-config');
+    const realDir = join(root, 'packages/cli/packages/lint-config/docs/agents/core');
     await mkdir(realDir, { recursive: true });
     await writeFile(join(realDir, '手写.md'), '# 手写\n');
 
@@ -118,10 +118,13 @@ test('非软链的真实目录不会被覆盖', async () => {
 test('dry-run 不写入磁盘', async () => {
   await withTemp(async (root) => {
     await writeRules(root, ['core']);
-    await writeSubRepo(root, 'packages/platform/lint-config');
+    await writeSubRepo(root, 'packages/cli/packages/lint-config');
 
     const result = createRulesLinker({ root, dryRun: true }).run();
     assert.ok(result.actions.length > 0);
-    assert.equal(existsSync(join(root, 'packages/platform/lint-config/docs/agents/core')), false);
+    assert.equal(
+      existsSync(join(root, 'packages/cli/packages/lint-config/docs/agents/core')),
+      false,
+    );
   });
 });

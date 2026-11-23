@@ -48,7 +48,10 @@
     "registry:token": "node scripts/registry.mjs token",
     "publish:internal": "node scripts/publish-internal.mjs",
     "publish:internal:apply": "node scripts/publish-internal.mjs --apply",
-    "verify:components": "node scripts/verify-component-install.mjs"
+    "verify:components": "node scripts/verify-component-install.mjs",
+    "test:docs": "node scripts/docs-coverage.mjs --check",
+    "test:ops": "node --test tests/ops/backup.test.mjs",
+    "test:tokens": "node packages/kit/packages/commons/tokens/scripts/generate-token-types.mjs --check && node scripts/check-tokens.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.10",
