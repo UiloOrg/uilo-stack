@@ -14,7 +14,7 @@ uplinks:
 
 packages:
   '@uilo/*':
-    access: $authenticated
+    access: $all
     publish: $authenticated
     unpublish: $authenticated
     proxy: npmjs

@@ -5,6 +5,8 @@ services:
     image: ${UILO_REGISTRY_IMAGE:-docker.m.daocloud.io/verdaccio/verdaccio:5}
     container_name: uilo-registry
     restart: unless-stopped
+    environment:
+      VERDACCIO_PUBLIC_URL: ${UILO_REGISTRY_PUBLIC_URL:-http://127.0.0.1:4873}
     ports:
       - '${UILO_REGISTRY_HOST:-127.0.0.1}:${UILO_REGISTRY_PORT:-4873}:4873'
     volumes:
