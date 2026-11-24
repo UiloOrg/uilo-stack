@@ -316,6 +316,27 @@ function checkScripts(ctx, pkg) {
   }
 }
 
+/** 组件类型既可写在 `src/*.types.ts`，也可写在 SFC 的 `<script>` 块。 */
+function hasComponentTypes(dir) {
+  const srcDir = path.join(dir, 'src');
+  let files = [];
+  try {
+    files = fs.readdirSync(srcDir);
+  } catch {
+    return false;
+  }
+  if (files.some((name) => name.endsWith('.types.ts'))) return true;
+  return files
+    .filter((name) => name.endsWith('.vue'))
+    .some((name) => {
+      const text = fs.readFileSync(path.join(srcDir, name), 'utf8');
+      const scripts = [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+        .map((match) => match[1] ?? '')
+        .join('\n');
+      return /export\s+(?:interface|type)\s+\w+/.test(scripts);
+    });
+}
+
 function checkComponent(ctx, pkg) {
   const { project, fail, warn } = ctx;
   for (const file of COMPONENT_FILES) {
@@ -337,8 +358,8 @@ function checkComponent(ctx, pkg) {
   const src = path.join(project.dir, 'src');
   if (!exists(project.dir, 'src/meta.ts'))
     fail('component-meta', '缺少 src/meta.ts', 'src/meta.ts');
-  if (!fs.readdirSync(src).some((name) => name.endsWith('.types.ts'))) {
-    fail('component-types', '缺少 src/*.types.ts', 'src');
+  if (!hasComponentTypes(project.dir)) {
+    fail('component-types', '缺少类型声明（src/*.types.ts 或 .vue 的 <script> 块）', 'src');
   }
   if (!fs.readdirSync(src).some((name) => /^U.+\.vue$/.test(name))) {
     fail('component-vue', '缺少 src/U*.vue', 'src');
