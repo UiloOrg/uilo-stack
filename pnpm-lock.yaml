@@ -824,6 +824,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:packages/commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:packages/commons/sub-components
       '@uilo/kit-switch':
         specifier: ^0.1.1
         version: link:packages/form/switch
@@ -1555,6 +1558,45 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
 
+  packages/kit/packages/commons/sub-components:
+    devDependencies:
+      '@uilo/cli-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/config
+      '@uilo/cli-rules':
+        specifier: ^0.1.0
+        version: link:../../../../cli/packages/rules
+      '@uilo/lint-config':
+        specifier: ^0.1.1
+        version: link:../../../../cli/packages/lint-config
+      '@vitest/browser':
+        specifier: 2.1.9
+        version: 2.1.9(@types/node@22.20.5)(playwright@1.65.1)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      lint-staged:
+        specifier: ^15.2.11
+        version: 15.5.2
+      playwright:
+        specifier: ^1.65.1
+        version: 1.65.1
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+      simple-git-hooks:
+        specifier: ^2.11.1
+        version: 2.14.0
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.0.5
+        version: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
+
   packages/kit/packages/commons/tokens:
     devDependencies:
       '@uilo/cli-config':
@@ -2219,6 +2261,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:../../commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:../../commons/sub-components
       '@uilo/kit-tokens':
         specifier: ^0.1.1
         version: link:../../commons/tokens
@@ -2380,6 +2425,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:../../commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:../../commons/sub-components
       '@uilo/kit-tokens':
         specifier: ^0.1.1
         version: link:../../commons/tokens
@@ -2772,6 +2820,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:../../commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:../../commons/sub-components
       '@uilo/kit-tokens':
         specifier: ^0.1.1
         version: link:../../commons/tokens
@@ -3525,6 +3576,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:../../commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:../../commons/sub-components
       '@uilo/kit-tokens':
         specifier: ^0.1.1
         version: link:../../commons/tokens
@@ -5325,6 +5379,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:../../commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:../../commons/sub-components
       '@uilo/kit-tokens':
         specifier: ^0.1.1
         version: link:../../commons/tokens
@@ -5562,6 +5619,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:../../commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:../../commons/sub-components
       '@uilo/kit-tokens':
         specifier: ^0.1.1
         version: link:../../commons/tokens
@@ -5650,6 +5710,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:../../commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:../../commons/sub-components
       '@uilo/kit-tokens':
         specifier: ^0.1.1
         version: link:../../commons/tokens
@@ -5741,6 +5804,9 @@ importers:
       '@uilo/kit-style':
         specifier: ^0.1.0
         version: link:../../commons/style
+      '@uilo/kit-sub-components':
+        specifier: ^0.1.0
+        version: link:../../commons/sub-components
       '@uilo/kit-tokens':
         specifier: ^0.1.1
         version: link:../../commons/tokens

@@ -937,12 +937,12 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 ### 27.1 分层
 
-| 层             | 组成                                                                                              | 仓库形态                        | 说明                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
-| 组件子库（57） | basic / form / feedback / layout / navigation / overlay / data                                    | **独立 Git 仓 + submodule**     | 每个组件一个包、一个仓、一套测试与文档                         |
-| 基础子库（7）  | `commons/{tokens,style,config,overlay}`、`hooks/{use-id,use-controllable-state,use-async-action}` | **各自独立 Git 仓 + submodule** | 被组件共享的基础能力；每库独立发布与 lockfile                  |
-| 函数子库（6）  | `functions/{clipboard,canvas,script,env,location,i18n}`                                           | **各自独立 Git 仓 + submodule** | 前端函数与类库（含导航、运行时多语言），每库一个包；不依赖组件 |
-| 父 kit         | 聚合导出、文档站、脚本、`.gitmodules`、3 个规则 submodule                                         | 单一父仓                        | 不存放任何组件实现；必须可独立克隆开发                         |
+| 层             | 组成                                                                                                             | 仓库形态                        | 说明                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
+| 组件子库（57） | basic / form / feedback / layout / navigation / overlay / data                                                   | **独立 Git 仓 + submodule**     | 每个组件一个包、一个仓、一套测试与文档                         |
+| 基础子库（8）  | `commons/{tokens,style,config,overlay,sub-components}`、`hooks/{use-id,use-controllable-state,use-async-action}` | **各自独立 Git 仓 + submodule** | 被组件共享的基础能力；每库独立发布与 lockfile                  |
+| 函数子库（6）  | `functions/{clipboard,canvas,script,env,location,i18n}`                                                          | **各自独立 Git 仓 + submodule** | 前端函数与类库（含导航、运行时多语言），每库一个包；不依赖组件 |
+| 父 kit         | 聚合导出、文档站、脚本、`.gitmodules`、3 个规则 submodule                                                        | 单一父仓                        | 不存放任何组件实现；必须可独立克隆开发                         |
 
 `commons`、`hooks`、`functions` 是基础层的固定分类；组件只允许放在七个组件分类下。所有子库（组件 / commons / hooks / functions）统一「一库一仓一包」，禁止跨库合并。
 
@@ -968,7 +968,8 @@ packages/kit/
 │   │   ├── tokens/               # @uilo/kit-tokens
 │   │   ├── style/                # @uilo/kit-style
 │   │   ├── config/               # @uilo/kit-config
-│   │   └── overlay/              # @uilo/kit-overlay
+│   │   ├── overlay/              # @uilo/kit-overlay
+│   │   └── sub-components/       # @uilo/kit-sub-components
 │   ├── hooks/                    # 基础子库（各自独立仓 + submodule）
 │   │   ├── use-id/               # @uilo/kit-use-id
 │   │   ├── use-controllable-state/
@@ -1057,6 +1058,7 @@ commons / hooks / functions（基础与前端类库）
 | `@uilo/kit-style`                  | commons   | kit 仓内                    | 初始化样式：tokens、reset、基础排版                   |
 | `@uilo/kit-config`                 | commons   | kit 仓内                    | `UiloConfigProvider`、`useUiloConfig`、尺寸解析       |
 | `@uilo/kit-overlay`                | commons   | kit 仓内                    | 容器管理、`createImperative`、滚动锁、anchor、dismiss |
+| `@uilo/kit-sub-components`         | commons   | **独立 Git 仓（基础子库）** | 复合组件透传：子组件 props/events 合并与保护项策略    |
 | `@uilo/kit-use-id`                 | hooks     | kit 仓内                    | 稳定 id                                               |
 | `@uilo/kit-use-controllable-state` | hooks     | kit 仓内                    | 受控/非受控状态                                       |
 | `@uilo/kit-use-async-action`       | hooks     | **独立 Git 仓（基础子库）** | 异步动作并发去重与 loading                            |
