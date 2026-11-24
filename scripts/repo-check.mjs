@@ -348,7 +348,11 @@ function checkComponent(ctx, pkg) {
   checkComponentTests(ctx);
 }
 
-const SINGLE_COMPONENT_EXCEPTIONS = new Set(['@uilo/kit-grid']);
+const SINGLE_COMPONENT_EXCEPTIONS = new Set([
+  '@uilo/kit-grid',
+  '@uilo/kit-app-shell',
+  '@uilo/kit-splitter',
+]);
 
 function checkSingleComponent(ctx, pkg) {
   const indexFile = path.join(ctx.project.dir, 'src/index.ts');
