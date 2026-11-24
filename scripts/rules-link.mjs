@@ -162,8 +162,21 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
 
   // 未在 .gitmodules 声明的规则软链会被 git 视为未跟踪，写本地 info/exclude 消除噪音。
   const excludeFile = (repo) => {
-    const file = run(repo, 'git', ['rev-parse', '--git-path', 'info/exclude']);
-    return path.resolve(repo, file);
+    try {
+      const file = run(repo, 'git', ['rev-parse', '--git-path', 'info/exclude']);
+      return path.resolve(repo, file);
+    } catch {
+      const dotGit = path.join(repo, '.git');
+      try {
+        if (fs.statSync(dotGit).isFile()) {
+          const match = /^gitdir:\s*(.+)$/m.exec(fs.readFileSync(dotGit, 'utf8').trim());
+          if (match?.[1]) return path.resolve(repo, match[1].trim(), 'info', 'exclude');
+        }
+      } catch {
+        // 无 .git 时回退到目录形态
+      }
+      return path.join(dotGit, 'info', 'exclude');
+    }
   };
 
   const excludeEntry = (rel) => `/${rel.split(path.sep).join('/')}`;
@@ -274,7 +287,10 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       fail(`${relOf(linkPath)} 指向不存在`);
       return;
     }
-    if (actual !== resolvePath(target)) fail(`${relOf(linkPath)} 指向错误`);
+    if (actual !== resolvePath(target)) {
+      fail(`${relOf(linkPath)} 指向错误`);
+      return;
+    }
     if (hasSubmoduleDecl(subRepo, rel)) {
       if (ignoreValue(subRepo, rel) !== 'all')
         fail(`${relOf(linkPath)} 未设置 submodule.ignore=all`);
