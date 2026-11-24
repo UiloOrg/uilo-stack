@@ -92,6 +92,119 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     );
   };
 
+  const submoduleName = (subRepo, rel) => {
+    const posixRel = rel.split(path.sep).join('/');
+    try {
+      const output = run(subRepo, 'git', [
+        'config',
+        '-f',
+        '.gitmodules',
+        '--get-regexp',
+        '^submodule\\..*\\.path$',
+      ]);
+      for (const line of output.split('\n')) {
+        const [key, value] = line.trim().split(/\s+/);
+        if (value !== posixRel || !key) continue;
+        return key.replace(/^submodule\./, '').replace(/\.path$/, '');
+      }
+    } catch {
+      // 无 .gitmodules 时回退用路径作为名称
+    }
+    return posixRel;
+  };
+
+  const ignoreValue = (subRepo, rel) => {
+    try {
+      return run(subRepo, 'git', ['config', `submodule.${submoduleName(subRepo, rel)}.ignore`]);
+    } catch {
+      return '';
+    }
+  };
+
+  // submodule 路径被软链占用时 git 会报 "not to be a symbolic link"，
+  // 设为 ignore=all 让 status 跳过该路径的校验（独立 clone 时软链不存在则无影响）。
+  const ensureIgnore = (subRepo, rel) => {
+    if (dryRun || ignoreValue(subRepo, rel) === 'all') return;
+    const linkPath = path.join(subRepo, rel);
+    try {
+      run(subRepo, 'git', ['config', `submodule.${submoduleName(subRepo, rel)}.ignore`, 'all']);
+      actions.push(`设置 submodule.ignore=all ${relOf(linkPath)}`);
+    } catch {
+      fail(`设置 submodule.ignore 失败：${relOf(linkPath)}`);
+    }
+  };
+
+  const clearIgnore = (subRepo, rel) => {
+    if (dryRun || !ignoreValue(subRepo, rel)) return;
+    try {
+      run(subRepo, 'git', ['config', '--unset', `submodule.${submoduleName(subRepo, rel)}.ignore`]);
+      actions.push(`清除 submodule.ignore ${relOf(path.join(subRepo, rel))}`);
+    } catch {
+      // 未设置时忽略
+    }
+  };
+
+  const hasSubmoduleDecl = (subRepo, rel) => {
+    const posixRel = rel.split(path.sep).join('/');
+    try {
+      const output = run(subRepo, 'git', [
+        'config',
+        '-f',
+        '.gitmodules',
+        '--get-regexp',
+        '^submodule\\..*\\.path$',
+      ]);
+      return output.split('\n').some((line) => line.trim().split(/\s+/)[1] === posixRel);
+    } catch {
+      return false;
+    }
+  };
+
+  // 未在 .gitmodules 声明的规则软链会被 git 视为未跟踪，写本地 info/exclude 消除噪音。
+  const excludeFile = (repo) => {
+    const file = run(repo, 'git', ['rev-parse', '--git-path', 'info/exclude']);
+    return path.resolve(repo, file);
+  };
+
+  const excludeEntry = (rel) => `/${rel.split(path.sep).join('/')}`;
+
+  const readExclude = (repo) => {
+    try {
+      return fs.readFileSync(excludeFile(repo), 'utf8');
+    } catch {
+      return '';
+    }
+  };
+
+  const ensureExclude = (subRepo, rel) => {
+    if (dryRun) return;
+    const entry = excludeEntry(rel);
+    const content = readExclude(subRepo);
+    if (content.split('\n').some((line) => line.trim() === entry)) return;
+    const file = excludeFile(subRepo);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.appendFileSync(file, `${content && !content.endsWith('\n') ? '\n' : ''}${entry}\n`);
+    actions.push(`排除未跟踪软链 ${relOf(path.join(subRepo, rel))}`);
+  };
+
+  const clearExclude = (subRepo, rel) => {
+    if (dryRun) return;
+    const entry = excludeEntry(rel);
+    const content = readExclude(subRepo);
+    const lines = content.split('\n');
+    if (!lines.some((line) => line.trim() === entry)) return;
+    fs.writeFileSync(
+      excludeFile(subRepo),
+      lines.filter((line) => line.trim() !== entry).join('\n'),
+    );
+    actions.push(`取消排除软链 ${relOf(path.join(subRepo, rel))}`);
+  };
+
+  const isExcluded = (subRepo, rel) =>
+    readExclude(subRepo)
+      .split('\n')
+      .some((line) => line.trim() === excludeEntry(rel));
+
   const addLink = (subRepo, linkPath, theme) => {
     actions.push(`创建软链 ${relOf(linkPath)}`);
     createLink(subRepo, linkPath, theme);
@@ -141,6 +254,8 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       actions.push(`移除软链 ${relOf(linkPath)}`);
       if (!dryRun) fs.unlinkSync(linkPath);
     }
+    clearIgnore(subRepo, rel);
+    clearExclude(subRepo, rel);
     if (dryRun) return;
     if (isSubmodule(subRepo, rel))
       run(subRepo, 'git', ['submodule', 'update', '--init', '--', rel]);
@@ -160,12 +275,22 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       return;
     }
     if (actual !== resolvePath(target)) fail(`${relOf(linkPath)} 指向错误`);
+    if (hasSubmoduleDecl(subRepo, rel)) {
+      if (ignoreValue(subRepo, rel) !== 'all')
+        fail(`${relOf(linkPath)} 未设置 submodule.ignore=all`);
+    } else if (!isExcluded(subRepo, rel)) {
+      fail(`${relOf(linkPath)} 未加入本地 info/exclude`);
+    }
   };
 
   const applyTheme = (subRepo, theme) => {
     if (mode === 'restore') return restoreOne(subRepo, theme);
     if (mode === 'check') return checkOne(subRepo, theme);
-    return linkOne(subRepo, theme);
+    const rel = path.join('docs', 'agents', theme);
+    linkOne(subRepo, theme);
+    if (!isSymlink(path.join(subRepo, rel))) return;
+    if (hasSubmoduleDecl(subRepo, rel)) ensureIgnore(subRepo, rel);
+    else ensureExclude(subRepo, rel);
   };
 
   const runAll = () => {

@@ -102,4 +102,5 @@
 - 新增专题必须在 `docs/uilo-rules/docs/agents/README.md` 登记类型（必读 / 参考 / 转发）。
 - 方案与决策沉淀：讨论中形成的架构、接口、发布、测试方案与取舍，当轮或下一步写入 `docs/architecture.md` 或 `docs/uilo-rules/`；对话中的表格/结论不得作为唯一来源，结束前声明写入位置。
 - 子仓规则按「规则挂载混用」获取（软链或 submodule）；各仓 `AGENTS.md` 只写定位/命令/矩阵/专属红线，不复制全文。
+- **软链与 submodule 声明共存**：完整根仓为省空间用软链替换规则 submodule，但 `.gitmodules` 声明保留（独立 clone 仍可 init）。软链占位会触发 `expected submodule path ... not to be a symbolic link`，由 `pnpm rules:link` 自动处理：已声明的路径写入本地 `submodule.<name>.ignore=all`，未声明的写入该仓 `.git/info/exclude`；`rules:link --restore` 清理、`--check` 校验。两者都只改本地配置，不入库、不影响他人 clone；`ignore=all` 会隐藏该子模块的状态变更（含指针），恢复子模块前必须先 restore。
 - 本文件超过 16 KB 时继续下沉细节，不保留长期双源。
