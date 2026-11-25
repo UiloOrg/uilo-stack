@@ -63,7 +63,7 @@
 | P1     | ImageViewer                            | `@uilo/kit-image-viewer`    | 新组件                   | base-vue ViewImages                                                         |
 | P1     | LoadingPage（全屏加载）                | `@uilo/kit-loading-overlay` | 新组件 `ULoadingOverlay` | base-vue LoadingPage                                                        |
 | P1     | LoadingToast（居中加载）               | `@uilo/kit-loading-block`   | 新组件 `ULoadingBlock`   | base-vue LoadingToast                                                       |
-| P1     | RouterLink（vue-router）               | `@uilo/kit-router-link`     | 新组件                   | base-vue LocationLink                                                       |
+| P1     | RouterLink（vue-router）               | `@uilo/kit-link`            | 已并入 ULink             | base-vue LocationLink                                                       |
 | P1     | Location 核心                          | `@uilo/kit-location`        | 前端类库（functions）    | base-vue w-location / through-params（location-replace 方案保留、暂不实现） |
 | P1     | i18n 前端运行时（core/vue）            | `@uilo/kit-i18n`            | 拆分迁移（functions）    | 从 `@uilo/i18n` 拆出；服务端/CLI 留 `@uilo/i18n`                            |
 | P1     | Sticky / Affix                         | `@uilo/kit-sticky`          | 新组件                   | base-vue sticky-top                                                         |
@@ -88,44 +88,44 @@
 
 > 覆盖 `packages/components` 与 `packages/material` 的全部组件。没有本地源码的独立包在 3.5 单独列出。
 
-| 组件                    | 能力要点                                                                                                 | 判定           | 去向 / 原因                                            |
-| ----------------------- | -------------------------------------------------------------------------------------------------------- | -------------- | ------------------------------------------------------ |
-| LoadingPage             | 全屏 fixed 加载、`bgColor`、`loadingText`、spinner `size/loadType`、单例、destroy/deactivated 时 closeFn | **P1**         | `ULoadingOverlay`（全屏遮罩 + 滚动锁）                 |
-| LoadingToast            | 居中深色加载块、文字、spinner、单例、无遮罩                                                              | **P1**         | `ULoadingBlock`（居中块，不自动消失、不锁滚动）        |
-| loading                 | `line/point`、`color`、`size`                                                                            | 已覆盖         | `USpinner`；point/color 见 5.12                        |
-| Steps / Step            | `active`/`activeColor`、title/icon 插槽、完成态线条                                                      | **P1**         | `USteps`/`UStep`，补 direction/status/click            |
-| stepper                 | 数量步进、min/max/step、disabled                                                                         | **P1**         | `UStepper`                                             |
-| file-upload             | 图片/视频选择、校验、文件项、SDK 上传入口                                                                | **P1**         | `UUpload`（不内置上传请求）                            |
-| ViewImages              | 全屏黑底、swipe 翻页、point/number 指示、保存按钮、水印、微信 preview                                    | **P1（核心）** | `UImageViewer`；保存/水印/微信分支不迁                 |
-| WImage                  | 懒加载、aspectFill/aspectFit、宽高 rem、alt                                                              | **P1**         | `UImage`                                               |
-| cell                    | 标题/标签/值/箭头/图标/跳转                                                                              | **P2**         | 扩展 `UList`，不新增 Cell                              |
-| swipe                   | banner 轮播、autoplay、indicators                                                                        | **P2**         | `UCarousel`                                            |
-| countdown               | 倒计时、格式化                                                                                           | **P2**         | `UCountdown`                                           |
-| tabs                    | sticky、scrollspy、showAll、animated、fillScreen、card/icon、自定义样式                                  | **P1**         | 扩展现有 `UTabs`                                       |
-| WSwitch / ww-switch     | `value`、`disabled`、`activeColor`、`inactiveColor`、`size`                                              | 已覆盖         | `USwitch`；颜色只接 token                              |
-| wradio                  | 图片单选/复选                                                                                            | 已覆盖         | `URadio` / `URadioGroup`                               |
-| button                  | `text/icon/loading/customStyle/touchstart`                                                               | 已覆盖         | `UButton`，小 props 见 5.12                            |
-| dialog                  | v-model、beforeClose、按钮色、offsetTop                                                                  | 已覆盖         | `UDialog`；颜色/位置不保留任意值                       |
-| popup                   | 遮罩、position、过渡、滚动锁、点击遮罩                                                                   | 已覆盖         | `UPopup`                                               |
-| overlay                 | 遮罩层                                                                                                   | 已覆盖         | `UPopup` / `kit-overlay`                               |
-| toast                   | 轻提示、callback、自定义样式                                                                             | 已覆盖         | `UToast`                                               |
-| action-sheet            | 底部动作列表                                                                                             | 已覆盖         | `UActionSheet`                                         |
-| empty                   | loadingStatus、image、buttonText、desc                                                                   | 已覆盖         | `UResult`，按 `status` 统一四态                        |
-| load-dialog             | 图片加载、保存、二维码业务                                                                               | 不迁           | Dialog+Image+业务逻辑组合                              |
-| occupying               | 固定高度占位                                                                                             | 不迁           | Stack gap / Divider / 页面布局                         |
-| wrapper                 | 异步页面包裹：加载/空/错误三态、统一 loading 与重试入口                                                  | **P1**         | `UAsyncContent`（组件）+ `useAsyncAction`（hooks）     |
-| lazy-component          | 异步组件包装                                                                                             | 不迁           | `defineAsyncComponent`                                 |
-| better-scroll           | 滚动库封装                                                                                               | 不迁           | 原生滚动 / overlay                                     |
-| FixedBuoy               | 可拖拽浮标、安全距离、滚动容器                                                                           | 不迁           | 移动端/业务交互                                        |
-| LocationLink            | router push/replace 包装                                                                                 | **P1**         | `URouterLink`（kit）+ `@uilo/kit-location`（导航核心） |
-| refresh                 | 下拉刷新                                                                                                 | 不迁           | 移动端交互                                             |
-| scroll                  | 无限滚动                                                                                                 | 不迁           | 移动端交互                                             |
-| index-list              | 索引列表                                                                                                 | 不迁           | 移动端交互                                             |
-| wall                    | 瀑布流                                                                                                   | 不迁           | 移动端/业务                                            |
-| share-dialog            | 分享面板                                                                                                 | 不迁           | 业务                                                   |
-| shop-level              | 店铺等级                                                                                                 | 不迁           | 业务                                                   |
-| video                   | 视频播放                                                                                                 | 不迁           | 平台媒体/第三方                                        |
-| hdp / content / callapp | 海报、内容、唤起                                                                                         | 不迁           | 业务/平台                                              |
+| 组件                    | 能力要点                                                                                                 | 判定           | 去向 / 原因                                              |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------- |
+| LoadingPage             | 全屏 fixed 加载、`bgColor`、`loadingText`、spinner `size/loadType`、单例、destroy/deactivated 时 closeFn | **P1**         | `ULoadingOverlay`（全屏遮罩 + 滚动锁）                   |
+| LoadingToast            | 居中深色加载块、文字、spinner、单例、无遮罩                                                              | **P1**         | `ULoadingBlock`（居中块，不自动消失、不锁滚动）          |
+| loading                 | `line/point`、`color`、`size`                                                                            | 已覆盖         | `USpinner`；point/color 见 5.12                          |
+| Steps / Step            | `active`/`activeColor`、title/icon 插槽、完成态线条                                                      | **P1**         | `USteps`/`UStep`，补 direction/status/click              |
+| stepper                 | 数量步进、min/max/step、disabled                                                                         | **P1**         | `UStepper`                                               |
+| file-upload             | 图片/视频选择、校验、文件项、SDK 上传入口                                                                | **P1**         | `UUpload`（不内置上传请求）                              |
+| ViewImages              | 全屏黑底、swipe 翻页、point/number 指示、保存按钮、水印、微信 preview                                    | **P1（核心）** | `UImageViewer`；保存/水印/微信分支不迁                   |
+| WImage                  | 懒加载、aspectFill/aspectFit、宽高 rem、alt                                                              | **P1**         | `UImage`                                                 |
+| cell                    | 标题/标签/值/箭头/图标/跳转                                                                              | **P2**         | 扩展 `UList`，不新增 Cell                                |
+| swipe                   | banner 轮播、autoplay、indicators                                                                        | **P2**         | `UCarousel`                                              |
+| countdown               | 倒计时、格式化                                                                                           | **P2**         | `UCountdown`                                             |
+| tabs                    | sticky、scrollspy、showAll、animated、fillScreen、card/icon、自定义样式                                  | **P1**         | 扩展现有 `UTabs`                                         |
+| WSwitch / ww-switch     | `value`、`disabled`、`activeColor`、`inactiveColor`、`size`                                              | 已覆盖         | `USwitch`；颜色只接 token                                |
+| wradio                  | 图片单选/复选                                                                                            | 已覆盖         | `URadio` / `URadioGroup`                                 |
+| button                  | `text/icon/loading/customStyle/touchstart`                                                               | 已覆盖         | `UButton`，小 props 见 5.12                              |
+| dialog                  | v-model、beforeClose、按钮色、offsetTop                                                                  | 已覆盖         | `UDialog`；颜色/位置不保留任意值                         |
+| popup                   | 遮罩、position、过渡、滚动锁、点击遮罩                                                                   | 已覆盖         | `UPopup`                                                 |
+| overlay                 | 遮罩层                                                                                                   | 已覆盖         | `UPopup` / `kit-overlay`                                 |
+| toast                   | 轻提示、callback、自定义样式                                                                             | 已覆盖         | `UToast`                                                 |
+| action-sheet            | 底部动作列表                                                                                             | 已覆盖         | `UActionSheet`                                           |
+| empty                   | loadingStatus、image、buttonText、desc                                                                   | 已覆盖         | `UResult`，按 `status` 统一四态                          |
+| load-dialog             | 图片加载、保存、二维码业务                                                                               | 不迁           | Dialog+Image+业务逻辑组合                                |
+| occupying               | 固定高度占位                                                                                             | 不迁           | Stack gap / Divider / 页面布局                           |
+| wrapper                 | 异步页面包裹：加载/空/错误三态、统一 loading 与重试入口                                                  | **P1**         | `UAsyncContent`（组件）+ `useAsyncAction`（hooks）       |
+| lazy-component          | 异步组件包装                                                                                             | 不迁           | `defineAsyncComponent`                                   |
+| better-scroll           | 滚动库封装                                                                                               | 不迁           | 原生滚动 / overlay                                       |
+| FixedBuoy               | 可拖拽浮标、安全距离、滚动容器                                                                           | 不迁           | 移动端/业务交互                                          |
+| LocationLink            | router push/replace 包装                                                                                 | **P1**         | `ULink` 的 `to`（kit）+ `@uilo/kit-location`（导航核心） |
+| refresh                 | 下拉刷新                                                                                                 | 不迁           | 移动端交互                                               |
+| scroll                  | 无限滚动                                                                                                 | 不迁           | 移动端交互                                               |
+| index-list              | 索引列表                                                                                                 | 不迁           | 移动端交互                                               |
+| wall                    | 瀑布流                                                                                                   | 不迁           | 移动端/业务                                              |
+| share-dialog            | 分享面板                                                                                                 | 不迁           | 业务                                                     |
+| shop-level              | 店铺等级                                                                                                 | 不迁           | 业务                                                     |
+| video                   | 视频播放                                                                                                 | 不迁           | 平台媒体/第三方                                          |
+| hdp / content / callapp | 海报、内容、唤起                                                                                         | 不迁           | 业务/平台                                                |
 
 ### 3.5 独立包（无本地源码）
 
@@ -256,7 +256,7 @@
 ### 5.13 RouterLink（基于 vue-router）
 
 - 定位：`ULink` 的路由扩展，不重复实现链接视觉；允许单向依赖 `@uilo/kit-link`。
-- 包：`@uilo/kit-router-link`，组件 `URouterLink`，分类 `navigation`，路径 `packages/navigation/router-link`。
+- 已合并：路由链接能力进入 `@uilo/kit-link` 的 `ULink`（`to` / 激活态 / 守卫 / custom），`@uilo/kit-router-link` 与 `URouterLink` 已下线。
 - Props：
   - `to: RouteLocationRaw`（内部路由）；`href?: string`（外部链接回退）；
   - `replace?: boolean`；`target?: '_self' | '_blank'`；`rel?`；
@@ -282,7 +282,7 @@
 ### 5.14 Location（`@uilo/kit-location`）
 
 - 定位：base-vue `w-location` + `location-plugin-through-params` 的 Vue 3 / TS 全量重写；`location-replace` 四端跳转**方案保留、暂不实现**，只落策略扩展点。
-- 与 `URouterLink` 的关系：URouterLink 的 `beforeNavigate` / `openExternal` 扩展点与 location 的插件管道、跳转策略一一对应；应用启用 location 时，可把 location 的插件判定包进 URouterLink 的 `beforeNavigate`，两层各自独立、不互相依赖。
+- 与 `ULink` 的关系：`ULink` 的 `beforeNavigate` / `to` 与 location 的插件管道、跳转策略一一对应；`openExternal` 统一由 location 配置；两层各自独立、不互相依赖。
 - 仓库：独立仓 `UiloOrg/kit-location`，包 `@uilo/kit-location`，路径 `packages/kit/packages/functions/location`；规则挂三件套 submodule。
 - 依赖：`vue`（peer，仅 provide/useLocation 需要）；**核心零 vue-router 依赖**（路由是策略之一，`createRouterStrategy({ router })` 显式接入，类型用 duck-type `RouterLike`）；不依赖 ua/hdp/wxSdk/resource-center/callapp。
 
@@ -300,7 +300,7 @@
 | `install(Vue, options)` → `Vue.prototype.$location`                              | `app.provide(LOCATION_KEY, location)` + `app.config.globalProperties.$location` + `useLocation()` |
 | 插件 `(to, from, prevent, eventCenter, options, method)`                         | `(to, from, ctx)`；`ctx.prevent(reason, { throw })`、`ctx.event`                                  |
 | 默认给 URL 加时间戳 `timeKey`                                                    | 默认加，`options.keepState` 跳过；key 可配                                                        |
-| body 上默认劫持全部 `<a>`                                                        | **默认关闭**；`attachLinkHijack(root, { ignoreAttribute })` 显式开启，推荐用 `URouterLink`        |
+| body 上默认劫持全部 `<a>`                                                        | **默认关闭**；`attachLinkHijack(root, { ignoreAttribute })` 显式开启，推荐用 `ULink`              |
 
 - `resolve(to)`（旧 `pathMaker`）：字符串/对象 → `{ path, query, hash, origin, base, name?, params? }`；外链按 `whiteOriginReg` 归一 origin、按 `catBaseReg` 截 base；内部路径无 origin 时补 `router.history.base` 与当前 origin。
 - 跳转分流（旧 `jump`）：策略数组逐个 `match`，第一个命中者执行；默认仅 `externalStrategy`（外部 → `location.href/replace`，可注入 `openExternal` 适配 Electron/bridge）；用 router 时显式组装 `createRouterStrategy({ router })`，同源同 base 或按 `name` → `router.push/replace`。
@@ -415,7 +415,7 @@
 - [x] IconButton 删除；Icon/ButtonGroup/Popup/ActionSheet/Avatar/Steps/Stepper/RouterLink 子库建立并发布 0.1.1。
 - [x] B0：`BUTTON_GROUP_KEY` 与 `ButtonGroupContext` 已下沉 `@uilo/kit-config`（`Symbol.for` 跨实例一致），button-group 不再运行时依赖 button；`.gitmodules` 白名单校验完成；新子库独立 ci 由本机 packages 脚本覆盖。
 - [x] B1：Tabs 高级能力（line/card/icon、sticky、showAll、animated、fillScreen、tabAutoWidth、scrollspy、键盘与 a11y）。
-- [x] B2：Avatar、Steps、Stepper、RouterLink（独立仓 + README + E2E + 文档站截图 avatar/steps/stepper/router-link 各 2 张）。
+- [x] B2：Avatar、Steps、Stepper、RouterLink（独立仓 + README + E2E + 文档站截图 avatar/steps/stepper/link 各 2 张）。
 - [x] B3-1：Upload（`@uilo/kit-upload`，10 项浏览器测试 + E2E + README，已发布 0.1.1）。
 - [x] B3-2：Image（`@uilo/kit-image`，8 项测试 + E2E + README，已发布 0.1.1）。
 - [x] B3-3：ImageViewer（`@uilo/kit-image-viewer`，6 项测试 + E2E，已发布 0.1.1）。

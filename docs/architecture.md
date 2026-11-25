@@ -87,7 +87,7 @@ uilo-stack/
 │   │   ├── src/index.ts            # re-export
 │   │   ├── docs/                   # VitePress，站点页面构建生成
 │   │   └── packages/
-│   │       ├── <分类>/<名称>/       # 57 个 @uilo/kit-<名称> 独立组件仓（submodule）
+│   │       ├── <分类>/<名称>/       # 56 个 @uilo/kit-<名称> 独立组件仓（submodule）
 │   │       ├── hooks/              # use-id、use-controllable-state、use-async-action
 │   │       ├── commons/            # kit-tokens、kit-style、kit-config、kit-overlay
 │   │       └── functions/          # 前端函数/类库：clipboard、canvas、script、env、location、i18n
@@ -1076,7 +1076,7 @@ commons / hooks / functions（基础与前端类库）
 | form       | 13   | checkbox、form、form-field、input、label、radio、radio-group、select、slider、stepper、switch、textarea、upload |
 | feedback   | 10   | alert、async-content、empty、error-state、loading-block、loading-overlay、progress、skeleton、spinner、toast    |
 | layout     | 7    | card、divider、grid、stack、sticky、tabs、toolbar                                                               |
-| navigation | 6    | breadcrumb、menu、pagination、router-link、sidebar、steps                                                       |
+| navigation | 5    | breadcrumb、menu、pagination、sidebar、steps                                                                    |
 | overlay    | 8    | action-sheet、dialog、drawer、dropdown、image-viewer、popover、popup*、tooltip                                  |
 | data       | 7    | carousel、countdown、data-grid、image、list、table、tree                                                        |
 
