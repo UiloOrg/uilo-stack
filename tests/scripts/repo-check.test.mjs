@@ -133,7 +133,7 @@ test('组件缺少 E2E 与元数据时报错', async () => {
       }),
     );
     await writeFile(join(dir, 'README.md'), '# demo\n\n## 安装\n');
-    await writeFile(join(dir, 'README.en.md'), '# demo\n');
+    await writeFile(join(dir, 'README.zh-CN.md'), '# demo\n');
     await writeFile(join(dir, 'AGENTS.md'), '# demo\n');
     await writeFile(join(dir, '.gitignore'), 'dist/\n');
     await writeFile(join(dir, 'tests/demo.test.ts'), 'test\n');
@@ -174,7 +174,7 @@ test('类型写在 .vue 的 script 块时不再报缺少类型', async () => {
       }),
     );
     await writeFile(join(dir, 'README.md'), '# demo\n\n## 安装\n');
-    await writeFile(join(dir, 'README.en.md'), '# demo\n');
+    await writeFile(join(dir, 'README.zh-CN.md'), '# demo\n');
     await writeFile(join(dir, 'AGENTS.md'), '# demo\n');
     await writeFile(join(dir, '.gitignore'), 'dist/\n');
     await writeFile(join(dir, 'src/meta.ts'), 'export const meta = {};\n');

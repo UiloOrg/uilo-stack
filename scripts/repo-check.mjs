@@ -29,7 +29,7 @@ const COMPONENT_FILES = [
   'lint-staged.config.mjs',
   'AGENTS.md',
   'README.md',
-  'README.en.md',
+  'README.zh-CN.md',
 ];
 const COMPONENT_SCRIPTS = [
   'build',
@@ -317,6 +317,24 @@ function checkScripts(ctx, pkg) {
 }
 
 /** 组件类型既可写在 `src/*.types.ts`，也可写在 SFC 的 `<script>` 块。 */
+/** 组件元数据来源：src/meta.ts、根目录 meta.json，或 package.json 回退。 */
+function hasComponentMeta(dir) {
+  return (
+    exists(dir, 'src/meta.ts') ||
+    exists(dir, 'meta.json') ||
+    hasPackageMeta(path.join(dir, 'package.json'))
+  );
+}
+
+function hasPackageMeta(file) {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return Boolean(pkg.name) && (Boolean(pkg.description) || Boolean(pkg.uilo));
+  } catch {
+    return false;
+  }
+}
+
 function hasComponentTypes(dir) {
   const srcDir = path.join(dir, 'src');
   let files = [];
@@ -356,8 +374,9 @@ function checkComponent(ctx, pkg) {
     fail('component-style', 'package.json 缺少 exports./style.css', 'package.json');
   }
   const src = path.join(project.dir, 'src');
-  if (!exists(project.dir, 'src/meta.ts'))
-    fail('component-meta', '缺少 src/meta.ts', 'src/meta.ts');
+  if (!hasComponentMeta(project.dir)) {
+    fail('component-meta', '缺少组件元数据（src/meta.ts / meta.json / package.json）', 'src');
+  }
   if (!hasComponentTypes(project.dir)) {
     fail('component-types', '缺少类型声明（src/*.types.ts 或 .vue 的 <script> 块）', 'src');
   }
