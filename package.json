@@ -21,7 +21,7 @@
     "rules:link:check": "node scripts/rules-link.mjs --check",
     "ci:local": "node scripts/local-ci.mjs",
     "test:deploy": "node --test tests/deploy/deploy.test.mjs",
-    "test:i18n": "node --test tests/i18n/keys.test.mjs && node scripts/i18n-keys-check.mjs",
+    "test:i18n": "node --test tests/i18n/keys.test.mjs && node scripts/i18n-keys-check.mjs && node packages/cli/packages/rules/src/cli.mjs check-i18n --root .",
     "test:release:gate": "node scripts/release-gate.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version",
