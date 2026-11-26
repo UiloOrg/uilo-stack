@@ -58,7 +58,7 @@ Uilo 由四部分组成：
 
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
 - **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、lint-config）、`docs/uilo-rules`（规则父仓）。
-- **L2 聚合内三级**：`kit` 下 57 个组件独立仓 + commons/hooks/functions；`cli` 下 10 个工具包；`docs/uilo-rules` 下 8 个规则主题仓。
+- **L2 聚合内三级**：`kit` 下 56 个组件独立仓 + commons/hooks/functions；`cli` 下 10 个工具包；`docs/uilo-rules` 下 8 个规则主题仓。
 - **规则挂载**：独立仓（kit、55 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/uilo-rules/core/架构与仓库.md`）。
 
 ```text
@@ -87,7 +87,7 @@ uilo-stack/
 │   │   ├── src/index.ts            # re-export
 │   │   ├── docs/                   # VitePress，站点页面构建生成
 │   │   └── packages/
-│   │       ├── <分类>/<名称>/       # 55 个 @uilo/kit-<名称> 独立组件仓（submodule）
+│   │       ├── <分类>/<名称>/       # 56 个 @uilo/kit-<名称> 独立组件仓（submodule）
 │   │       ├── hooks/              # use-id、use-controllable-state、use-async-action
 │   │       ├── commons/            # kit-tokens、kit-style、kit-config、kit-overlay
 │   │       └── functions/          # 前端函数/类库：clipboard、canvas、script、env、location、i18n
@@ -939,7 +939,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 | 层             | 组成                                                                                                             | 仓库形态                        | 说明                                                           |
 | -------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------- |
-| 组件子库（57） | basic / form / feedback / layout / navigation / overlay / data                                                   | **独立 Git 仓 + submodule**     | 每个组件一个包、一个仓、一套测试与文档                         |
+| 组件子库（56） | basic / form / feedback / layout / navigation / overlay / data                                                   | **独立 Git 仓 + submodule**     | 每个组件一个包、一个仓、一套测试与文档                         |
 | 基础子库（8）  | `commons/{tokens,style,config,overlay,sub-components}`、`hooks/{use-id,use-controllable-state,use-async-action}` | **各自独立 Git 仓 + submodule** | 被组件共享的基础能力；每库独立发布与 lockfile                  |
 | 函数子库（6）  | `functions/{clipboard,canvas,script,env,location,i18n}`                                                          | **各自独立 Git 仓 + submodule** | 前端函数与类库（含导航、运行时多语言），每库一个包；不依赖组件 |
 | 父 kit         | 聚合导出、文档站、脚本、`.gitmodules`、3 个规则 submodule                                                        | 单一父仓                        | 不存放任何组件实现；必须可独立克隆开发                         |
@@ -1077,7 +1077,7 @@ commons / hooks / functions（基础与前端类库）
 | feedback   | 10   | alert、async-content、empty、error-state、loading-block、loading-overlay、progress、skeleton、spinner、toast    |
 | layout     | 7    | card、divider、grid、stack、sticky、tabs、toolbar                                                               |
 | navigation | 4    | breadcrumb、menu、pagination、steps                                                                             |
-| overlay    | 8    | action-sheet、dialog、drawer、dropdown、image-viewer、popover、popup*、tooltip                                  |
+| overlay    | 7    | dialog、drawer、dropdown、image-viewer、popover、popup*、tooltip                                                |
 | data       | 7    | carousel、countdown、data-grid、image、list、table、tree                                                        |
 
 `*` `popup` 虽在 overlay 目录，但作为弹层基元按独立仓/独立包归档。每个子库的仓库名、包名、路径按 §27.3 公式推导，不再单独维护映射表；文档 slug 与目录名一致。
@@ -1090,7 +1090,7 @@ commons / hooks / functions（基础与前端类库）
 | 新增 Icon        | `packages/basic/icon`，`@uilo/kit-icon`                                              |
 | 新增 ButtonGroup | `packages/basic/button-group`，`@uilo/kit-button-group`                              |
 | 新增 Popup       | `packages/overlay/popup`，`@uilo/kit-popup`，作为 dialog/drawer/toast 的公共基元     |
-| 新增 ActionSheet | `packages/overlay/action-sheet`，`@uilo/kit-action-sheet`                            |
+| 删除 ActionSheet | 移动端动作面板改用 `UDrawer` 底部抽屉 + 可点击列表；包与远端仓已删除                 |
 | 组件总数         | 40 → 43                                                                              |
 
 ### 27.8 归档校验

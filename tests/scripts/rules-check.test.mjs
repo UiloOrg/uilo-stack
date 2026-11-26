@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+
+import {
+  checkGithubTokenRule,
+  checkPlaintextTokens,
+  GITHUB_TOKEN_SERVICE,
+} from '../../scripts/rules-check.mjs';
+
+async function withTemp(fn) {
+  const dir = await mkdtemp(join(tmpdir(), 'uilo-rules-check-'));
+  try {
+    await fn(dir);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+const KEYCHAIN_READ = `security find-generic-password -s ${GITHUB_TOKEN_SERVICE} -w`;
+
+async function writeRules(root, { agents, doc }) {
+  await writeFile(join(root, 'AGENTS.md'), agents);
+  const dir = join(root, 'docs', 'uilo-rules', 'security');
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, '凭据与密钥.md'), doc);
+}
+
+function run(check, root) {
+  const failures = [];
+  check(root, (message) => failures.push(message));
+  return failures;
+}
+
+test('根规则与专题都登记 Keychain 获取方式时通过', async () => {
+  await withTemp(async (root) => {
+    await writeRules(root, {
+      agents: `- GitHub 远端操作现取 \`TOK=$(${KEYCHAIN_READ})\`，禁止回显。\n`,
+      doc: `# 凭据\n\n${GITHUB_TOKEN_SERVICE}\n\n需 \`Administration: write\` 权限。\n`,
+    });
+    assert.deepEqual(run(checkGithubTokenRule, root), []);
+  });
+});
+
+test('根规则缺少 Keychain 获取结论时报错', async () => {
+  await withTemp(async (root) => {
+    await writeRules(root, {
+      agents: '- 凭据放 Keychain。\n',
+      doc: `${GITHUB_TOKEN_SERVICE}\nAdministration: write\n`,
+    });
+    const failures = run(checkGithubTokenRule, root);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /AGENTS\.md/);
+  });
+});
+
+test('专题缺少删库权限说明时报错', async () => {
+  await withTemp(async (root) => {
+    await writeRules(root, {
+      agents: KEYCHAIN_READ,
+      doc: `${GITHUB_TOKEN_SERVICE}\n`,
+    });
+    const failures = run(checkGithubTokenRule, root);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /Administration: write/);
+  });
+});
+
+test('扫描到疑似明文 token 时只报位置不回显内容', async () => {
+  await withTemp(async (root) => {
+    const token = `github_pat_${'a'.repeat(40)}`;
+    await mkdir(join(root, 'docs'), { recursive: true });
+    await writeFile(join(root, 'docs', 'leak.md'), `# 示例\n\ntoken: ${token}\n`);
+    const failures = run(checkPlaintextTokens, root);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /docs\/leak\.md:3/);
+    assert.ok(!failures[0].includes(token));
+  });
+});
+
+test('跳过 node_modules 且无明文时不报错', async () => {
+  await withTemp(async (root) => {
+    await mkdir(join(root, 'node_modules', 'pkg'), { recursive: true });
+    await writeFile(
+      join(root, 'node_modules', 'pkg', 'index.js'),
+      `const token = 'github_pat_${'b'.repeat(40)}';\n`,
+    );
+    await writeFile(join(root, 'notes.md'), '按 Keychain 读取，不写明文。\n');
+    assert.deepEqual(run(checkPlaintextTokens, root), []);
+  });
+});

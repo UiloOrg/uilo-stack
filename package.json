@@ -14,7 +14,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:e2e": "pnpm test:e2e:launcher && pnpm test:e2e:kit",
-    "test:rules": "node scripts/rules-check.mjs && node --test tests/scripts/rules-link.test.mjs",
+    "test:rules": "node scripts/rules-check.mjs && node --test tests/scripts/rules-link.test.mjs tests/scripts/rules-check.test.mjs",
     "rules:link": "node scripts/rules-link.mjs",
     "rules:unlink": "node scripts/rules-link.mjs --restore",
     "rules:link:check": "node scripts/rules-link.mjs --check",

@@ -13,7 +13,7 @@
 5. **安装**：per-user，Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`。
 6. **仓库**：三级子仓；父仓只做索引，子仓各自规则以子仓为准。
 7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
-8. **环境变量与凭据**：环境文件就近放在所属服务（后端 `packages/hub/server/`），命名 `.env` / `.env.dev` / `.env.test`，提交版只放非敏感默认值；敏感值优先 macOS Keychain（`uilo-*`），非 macOS/CI 用 `.env*.local`，线上由编排层注入。细则见 `docs/uilo-rules/security/凭据与密钥.md`。
+8. **环境变量与凭据**：环境文件就近放在所属服务（后端 `packages/hub/server/`），命名 `.env` / `.env.dev` / `.env.test`，提交版只放非敏感默认值；敏感值优先 macOS Keychain（`uilo-*`），非 macOS/CI 用 `.env*.local`，线上由编排层注入。GitHub 远端操作（删库、改设置）现取 `TOK=$(security find-generic-password -s uilo-github-mcp -w)`，禁止回显、`set -x`、落文件；失效用 `security add-generic-password -U -s uilo-github-mcp -a "$USER" -w` 重录。细则见 `docs/uilo-rules/security/凭据与密钥.md`。
 
 ## 二、架构原则（强制）
 

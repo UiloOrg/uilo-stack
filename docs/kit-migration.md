@@ -39,7 +39,7 @@
 | base-vue                                                               | kit 对应                                                                                          | 备注                                           |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | button                                                                 | `UButton`                                                                                         | 另补 loading 颜色/尺寸                         |
-| dialog / popup / overlay / toast / action-sheet                        | `UDialog` / `UPopup` / `kit-overlay` / `UToast` / `UActionSheet`                                  | 行为已覆盖                                     |
+| dialog / popup / overlay / toast                                       | `UDialog` / `UPopup` / `kit-overlay` / `UToast`                                                   | 行为已覆盖                                     |
 | wradio / ww-switch / WSwitch                                           | `URadio` / `URadioGroup` / `USwitch`                                                              | 图片单选/开关按语义化重写                      |
 | empty                                                                  | `UResult`                                                                                         | 统一空/错误/成功/加载四态，见 5.12             |
 | occupying                                                              | `UStack` gap / `UDivider`                                                                         | 不单独建组件                                   |
@@ -109,7 +109,7 @@
 | popup                   | 遮罩、position、过渡、滚动锁、点击遮罩                                                                   | 已覆盖         | `UPopup`                                                 |
 | overlay                 | 遮罩层                                                                                                   | 已覆盖         | `UPopup` / `kit-overlay`                                 |
 | toast                   | 轻提示、callback、自定义样式                                                                             | 已覆盖         | `UToast`                                                 |
-| action-sheet            | 底部动作列表                                                                                             | 已覆盖         | `UActionSheet`                                           |
+| action-sheet            | 底部动作列表                                                                                             | 已下线         | 用 `UDrawer` 底部抽屉 + 可点击列表实现                   |
 | empty                   | loadingStatus、image、buttonText、desc                                                                   | 已覆盖         | `UResult`，按 `status` 统一四态                          |
 | load-dialog             | 图片加载、保存、二维码业务                                                                               | 不迁           | Dialog+Image+业务逻辑组合                                |
 | occupying               | 固定高度占位                                                                                             | 不迁           | Stack gap / Divider / 页面布局                           |
@@ -155,7 +155,7 @@
 | B3 数据录入   | Upload、Image、ImageViewer、LoadingOverlay/LoadingBlock          | B0、`UPopup`、overlay controller | 4 个新仓 + 文件/图片场景 E2E          |
 | B4 交互增强   | Carousel、Countdown、Sticky                                      | B1–B3                            | 3 个新仓 + reduced-motion/键盘        |
 | B5 细节补齐   | List/Cell、Button、Switch、Empty                                 | B2–B4                            | 现有包 props 扩展，无新组件           |
-| B6 收口       | 文档、演练场、截图、独立 CI、父仓指针                            | 全部                             | 全量门禁 + 57 个组件文档页            |
+| B6 收口       | 文档、演练场、截图、独立 CI、父仓指针                            | 全部                             | 全量门禁 + 56 个组件文档页            |
 
 每批 3–4 个组件，禁止并发跨批次；同一时刻只跑一个组件的 E2E。
 
@@ -411,7 +411,7 @@
 
 ## 10. 进度清单
 
-- [x] 57 个组件 + 3 个 commons + 3 个 hooks 已完成，浏览器模式 267 项测试通过。
+- [x] 56 个组件 + 3 个 commons + 3 个 hooks 已完成，浏览器模式 267 项测试通过。
 - [x] IconButton 删除；Icon/ButtonGroup/Popup/ActionSheet/Avatar/Steps/Stepper/RouterLink 子库建立并发布 0.1.1。
 - [x] B0：`BUTTON_GROUP_KEY` 与 `ButtonGroupContext` 已下沉 `@uilo/kit-config`（`Symbol.for` 跨实例一致），button-group 不再运行时依赖 button；`.gitmodules` 白名单校验完成；新子库独立 ci 由本机 packages 脚本覆盖。
 - [x] B1：Tabs 高级能力（line/card/icon、sticky、showAll、animated、fillScreen、tabAutoWidth、scrollspy、键盘与 a11y）。
