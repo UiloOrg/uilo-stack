@@ -855,18 +855,18 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 约定：
 
-- 软链只在本机生效，不提交；`scripts/rules-link.mjs` 只做本地目录替换，不写 git 索引内容。
+- 软链只在本机生效，不提交；`scripts/rules-link.mjs` 只做本地目录替换，不写 git 索引内容；`.gitmodules` 注册与 gitlink 始终保留，独立 clone 用 `--recurse-submodules`。
 - 脚本先用 `git update-index --skip-worktree` 抑制状态噪声，避免 `git status` 把 gitlink 变软链当成改动。
 - 子仓有未提交改动时脚本拒绝替换；`--restore` 可恢复 submodule。
 - 软链用相对路径（Windows 用 junction），不写绝对路径。
-- `pnpm rules:link:check` 校验软链指向；迁移期 `docs/uilo-rules` 不存在时自动跳过。
+- `pnpm rules:sync:check` 校验软链指向与子库索引；迁移期 `docs/uilo-rules` 不存在时自动跳过。
 - 提交仍以 submodule 结构为准；完整项目下不提交子仓的软链变更。
 
 > 迁移已完成：根仓不再保留 `docs/agents/*.md` 副本，规则实体在 `docs/uilo-rules` 父仓与 8 个主题子仓；各子仓规则目录由 submodule 或软链提供。
 
-- 每个专题统一文件头：适用 / 必读级别 / 关键结论 / 验证 / 最后更新。
+- 每个专题以 Skill frontmatter（`name` + `description`）开头，首屏保留 `## 关键结论`；校验用 `uilo-rules validate` 与 `uilo-rules check-rules`。
 - `npm run test:rules` 执行校验；未登记或死链视为失败。
-- 改动面 → 先读 → 必须跑矩阵写在根 `AGENTS.md`。
+- 改动面 → 先读 → 必须跑矩阵写在根 `AGENTS.project.md`；`AGENTS.md` 由它 + `AGENTS.local.md` + 规则索引生成并被 git 忽略。
 
 ### 25.2 测试分层
 

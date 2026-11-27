@@ -61,7 +61,7 @@ description: '在新会话开始、规则冲突或修改规则时使用。'
 
 输出稳定：无绝对路径/时间戳；排序 required 优先，scope `public→project→local`，再按 id。
 
-`index --write` 生成 L0 索引：按“始终必读 / 按改动面必读”分组，行格式 `id — description`，路径由 `id` 推导（`docs/agents/<id>.md` 或 `docs/uilo-rules/<id>.md`）；索引块不写绝对路径。
+`index --write` 生成 `AGENTS.md`：`AGENTS.project.md` 正文 + `AGENTS.local.md` 正文 + L0 索引（按“始终必读 / 按改动面必读”分组，行格式 `id — description`，路径由 `id` 推导）；不写绝对路径。
 
 ## 状态与缓存
 
@@ -99,7 +99,7 @@ description: '在新会话开始、规则冲突或修改规则时使用。'
 ## 校验（命令分工）
 
 - `validate`：只校验元数据。`name/description` 必填；name 小写 kebab-case、≤64、唯一；顶层只允许 `name/description/license/compatibility/metadata`；若存在 metadata，其值必须是字符串。其余字段由路径派生，不再必填。
-- `index --check`：只校验索引。`AGENTS.md` 的 `RULES-INDEX` 区块缺失或与规则源不一致即失败，不校验元数据。
+- `index --check`：只校验产物。`AGENTS.md` 与 `AGENTS.project.md` + `AGENTS.local.md` + 规则索引不一致即失败，不校验元数据；产物缺失时提示生成。
 - `check-rules`：规则文件检查。文件头、单文件大小、链接、明文 token、AGENTS 正文大小（`RULES-INDEX` 剔除后计），根仓额外校验 kit 子模块与 Keychain 条目。
 - `uilo-rules agents --check`：子库 `AGENTS.md` 索引缺失/不一致、缺 `@uilo/cli-rules`、缺规则脚本或 `docs/agents/<主题>` 未在 `.gitmodules` 注册时报错；无 lockfile 给警告。
 - `pnpm test:rules` 依次执行 `validate` → `index --check` → `check-rules` → `rules-agents --check` → 测试。
