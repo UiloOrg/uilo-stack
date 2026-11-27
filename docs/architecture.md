@@ -1,7 +1,7 @@
 # Uilo Stack 架构方案
 
 > 状态：一期落地中（完成度见 `docs/execution-plan.md` 当前状态）
-> 更新：2026-11-08
+> 更新：2026-11-27
 > 依据：豆包对话最终方案 + 后续确认决策（isolated 一期、socket 通信、per-user 安装、NestJS 技术栈、多语言、国家/地区）
 > 一句话：Uilo Stack 是一套「Electron 运行时只装一份 + 子应用独立原生入口」的桌面应用平台。
 
@@ -16,30 +16,30 @@ Uilo 由四部分组成：
 
 一期范围（目标与当前状态；完成度以 `docs/execution-plan.md` 的 M 阶段为准）：
 
-| 能力                     | 一期目标 | 当前状态 | 说明                                                      |
-| ------------------------ | -------- | -------- | --------------------------------------------------------- |
-| isolated 独立进程启动    | 是       | 完成     | 唯一实现的进程模式                                        |
-| shared 共享主进程        | 否       | 远期     | schema 保留字段，运行时与 CLI 拒绝                        |
-| 原生引导壳               | 是       | 完成     | Rust shell：检测/安装 Launcher、深链唤起；构建需 cargo    |
-| 应用市场、安装/卸载/更新 | 是       | 完成     | resources 整包覆盖更新与回滚；UI 体验在 M11 重构          |
-| 全局登录会话             | 是       | 完成     | Launcher 托管 refreshToken，子应用只拿短期 token          |
-| 错误/遥测上报            | 是       | 完成     | `@uilo/tracker` 队列与批量入库                            |
-| 多语言 zh-CN / en-US     | 是       | 完成     | Launcher、Admin、组件文档与 Hub 元数据                    |
-| 国家/地区配置            | 是       | 完成     | 应用级可见性 + 版本级可下载范围                           |
-| 发布异步校验             | 是       | 完成     | Redis + BullMQ                                            |
-| 第三方开发者发布         | 是       | 部分     | 审核/协议/配额流程已有模型，M5 管理端功能未实现           |
-| 权限/角色/审计           | 是       | 部分     | 权限模型与守卫已有；管理操作审计随 M5 收尾                |
-| 管理员 2FA               | 是       | 部分     | 登录与 2FA 校验已有；管理员端管理功能未实现               |
-| 2FA 恢复                 | 是       | 完成     | 10 个一次性恢复码 + 超管重置                              |
-| 用户协议/隐私政策        | 是       | 部分     | 同意记录已有；版本化重新同意未实现                        |
-| 投诉/申诉                | 是       | 部分     | 数据模型与接口已有；状态机与 SLA 未完成                   |
-| 配额                     | 是       | 部分     | 模型与运营调整已有；发布链路验证未完成                    |
-| 遥测同意与保留           | 是       | 部分     | 同意与 90 天策略已有；第三方 7 天策略未完成               |
-| 性能上报                 | 是       | 部分     | 启动耗时已有；内存与下载耗时指标未完成                    |
-| 备份/可观测性            | 是       | 未开始   | Compose、日志/指标/告警、备份恢复在 M10                   |
-| 桌面壳                   | 是       | 部分     | 单实例/深链/通知已有；托盘在 M11                          |
-| 订阅与支付               | 否       | 远期     | 预留数据表与接口命名                                      |
-| 三级 git submodule       | 是       | 完成     | 约 71 个仓库；根 14 个二级，kit 43 个、cli 8 个三级已关联 |
+| 能力                     | 一期目标 | 当前状态 | 说明                                                         |
+| ------------------------ | -------- | -------- | ------------------------------------------------------------ |
+| isolated 独立进程启动    | 是       | 完成     | 唯一实现的进程模式                                           |
+| shared 共享主进程        | 否       | 远期     | schema 保留字段，运行时与 CLI 拒绝                           |
+| 原生引导壳               | 是       | 完成     | Rust shell：检测/安装 Launcher、深链唤起；构建需 cargo       |
+| 应用市场、安装/卸载/更新 | 是       | 完成     | resources 整包覆盖更新与回滚；UI 体验在 M11 重构             |
+| 全局登录会话             | 是       | 完成     | Launcher 托管 refreshToken，子应用只拿短期 token             |
+| 错误/遥测上报            | 是       | 完成     | `@uilo/tracker` 队列与批量入库                               |
+| 多语言 zh-CN / en-US     | 是       | 完成     | Launcher、Admin、组件文档与 Hub 元数据                       |
+| 国家/地区配置            | 是       | 完成     | 应用级可见性 + 版本级可下载范围                              |
+| 发布异步校验             | 是       | 完成     | Redis + BullMQ                                               |
+| 第三方开发者发布         | 是       | 部分     | 审核/协议/配额流程已有模型，M5 管理端功能未实现              |
+| 权限/角色/审计           | 是       | 部分     | 权限模型与守卫已有；管理操作审计随 M5 收尾                   |
+| 管理员 2FA               | 是       | 部分     | 登录与 2FA 校验已有；管理员端管理功能未实现                  |
+| 2FA 恢复                 | 是       | 完成     | 10 个一次性恢复码 + 超管重置                                 |
+| 用户协议/隐私政策        | 是       | 部分     | 同意记录已有；版本化重新同意未实现                           |
+| 投诉/申诉                | 是       | 部分     | 数据模型与接口已有；状态机与 SLA 未完成                      |
+| 配额                     | 是       | 部分     | 模型与运营调整已有；发布链路验证未完成                       |
+| 遥测同意与保留           | 是       | 部分     | 同意与 90 天策略已有；第三方 7 天策略未完成                  |
+| 性能上报                 | 是       | 部分     | 启动耗时已有；内存与下载耗时指标未完成                       |
+| 备份/可观测性            | 是       | 未开始   | Compose、日志/指标/告警、备份恢复在 M10                      |
+| 桌面壳                   | 是       | 部分     | 单实例/深链/通知已有；托盘在 M11                             |
+| 订阅与支付               | 否       | 远期     | 预留数据表与接口命名                                         |
+| 三级 git submodule       | 是       | 完成     | 根 12 个二级；kit 73 个、cli 10 个、docs/uilo-rules 8 个三级 |
 
 ## 2. 术语
 
@@ -58,8 +58,8 @@ Uilo 由四部分组成：
 
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
 - **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、lint-config）、`docs/uilo-rules`（规则父仓）。
-- **L2 聚合内三级**：`kit` 下 56 个组件独立仓 + commons/hooks/functions；`cli` 下 10 个工具包；`docs/uilo-rules` 下 8 个规则主题仓。
-- **规则挂载**：独立仓（kit、55 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/uilo-rules/core/架构与仓库.md`）。
+- **L2 聚合内三级**：`kit` 下 56 个组件独立仓 + 5 个 commons + 3 个 hooks + 6 个 functions；`cli` 下 10 个工具包；`docs/uilo-rules` 下 8 个规则主题仓。
+- **规则挂载**：独立仓（kit、56 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/uilo-rules/core/架构与仓库.md`）。
 
 ```text
 uilo-stack/
@@ -124,20 +124,20 @@ packages:
 
 ### 3.4 仓库数量与同步
 
-- 根仓：14 个二级子模块。
-- `kit`：69 个子模块（57 组件 + 4 commons + 3 hooks + 6 functions + 3 规则主题）。
+- 根仓：12 个二级子模块。
+- `kit`：73 个子模块（56 组件 + 5 commons + 3 hooks + 6 functions + 3 规则主题）。
 - `cli`：10 个子模块（`create/dev/build/validate/publish/config/docs/rules/test-utils/lint-config`）。
 - `docs/uilo-rules`：8 个规则主题子模块。
-- 合计约 70 个仓库；数量以各层 `.gitmodules` 与 GitHub API 为准，新增/移除后同步更新本节。
+- 仓库数量以各层 `.gitmodules` 与 GitHub API 为准，新增/移除后同步更新本节。
 - 子仓独立 Git、分支 `main`；先提交推送子仓，再更新父仓指针；软链仓不记录指针。
 
 ### 3.5 构建、测试、文档与发布
 
 - **构建**：根 `turbo run build` 编排 npm 包；`launcher` 用 electron-vite，`hub-server` 用 NestJS，`hub-admin` 用 Vue3，`kit` 用 tsc，`cli` 工具包直接运行 `.mjs` 或用 tsup。`shell` 是 Rust 项目，用 `cargo build`，**不在 turbo 编排内**。
-- **测试**：前端与包用 Vitest，`hub-server` 用 Jest，E2E 用 Playwright（launcher + 40 组件仓），`shell` 用 `cargo test`。
-- **文档**：`kit/docs` 由 `@uilo/cli-docs` 扫描各组件 `src/meta.ts`、`src/*.types.ts`、`examples/*.vue` 生成站点页面与 sidebar（不入库）；组件 `README.md` / `README.en.md` 由子仓生成后提交入库。
+- **测试**：前端与包用 Vitest，`hub-server` 用 Jest，E2E 用 Playwright（launcher + 组件仓），`shell` 用 `cargo test`。
+- **文档**：`kit/docs` 由 `@uilo/cli-docs` 读取组件 SFC `<script>` TSDoc、`package.json.uilo`、`src/i18n/{zh-CN,en-US}.json`、`examples/*.vue`（及 `*.en-US.vue`）生成站点页面、sidebar 与双语 README。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文；README 与文档页结构一致，包含全部示例源码及对应文档站链接（`UILO_DOCS_URL` 可覆盖，默认 `https://uilo.dev`）。站内链接统一经 `locale-path.ts` 加 locale 前缀，页面骨架示例用 `uilo.flushExamples` 贴边。父仓 `docs:gen` 末尾通过 `scripts/sync-readmes.mjs` 逐个同步全部子仓 README；生成物入库，缺失英文翻译记录到 `docs/i18n-missing.json`。
 - **发布**：根 Changesets 管理聚合版本；组件独立版本；内部包发布顺序 `kit-tokens` → `kit-style` → `kit-config` / `kit-overlay` / hooks → 组件 → `@uilo/kit`。当前内部包发布到本地 Verdaccio：`pnpm publish:internal`（预览）/ `pnpm publish:internal:apply`，按依赖拓扑发布并以 npm pack SRI 做同版本覆盖判定；组件仓在空目录安装并连续两次 `ci` 通过（`pnpm verify:components`）。
-- **规则**：`docs/uilo-rules` 为唯一手改来源；子仓 `test:rules` 统一执行 `uilo-rules check`；根 `test:rules` 校验规则仓结构、软链与引用。
+- **规则**：`docs/uilo-rules` 为唯一手改来源；子仓 `test:rules` 统一执行 `uilo-rules check`（含 `check-sub-components`、`check-i18n`）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
 
 ### 3.6 约定
 
@@ -840,7 +840,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 - `AGENTS.md` 只写该仓定位、命令、改动面矩阵、专属红线与指路。
 - 子仓根 `AGENTS.md` 指路路径为 `docs/agents/<主题>/<文件>.md`。
 - 全部规则仓默认 private；需要公开时逐个调整可见性，公开子仓只能引用已公开的规则子仓。
-- `scripts/rules-check.mjs` 校验 submodule 已初始化、指针有效、`AGENTS.md` 指路存在。
+- `uilo-rules check-rules` 校验 submodule 已初始化、指针有效、`AGENTS.md` 指路存在。
 
 ### 25.1.1 双模式：完整项目软链 / 独立子仓 submodule
 
@@ -993,11 +993,11 @@ packages/kit/
 ```text
 packages/<category>/<name>/
 ├── src/
-│   ├── U<Name>.vue
-│   ├── <name>.types.ts
+│   ├── U<Name>.vue           # 类型写在 SFC <script> 并 export
 │   ├── index.ts
-│   ├── meta.ts
-│   └── i18n/en-US.json
+│   └── i18n/
+│       ├── zh-CN.json        # 中文源：meta / 示例标题
+│       └── en-US.json        # 英文翻译：meta / props / events / slots / 示例标题
 ├── examples/                     # 中英成对示例 + gallery/
 ├── tests/                        # 单元测试 + e2e/
 ├── docs/agents/                  # 3 个规则 submodule
@@ -1045,40 +1045,41 @@ commons / hooks / functions（基础与前端类库）
 父 kit 聚合与文档
 ```
 
-- 组件可以依赖 `@uilo/kit-config`、`@uilo/kit-overlay`、`@uilo/kit-use-*` 与 `@uilo/kit-popup`；不得依赖另一个业务组件包。
+- 组件可以依赖基础子库（`@uilo/kit-config`、`@uilo/kit-overlay`、`@uilo/kit-use-*`）与已登记的结构基元；跨组件依赖必须在 `package.json` 显式声明，禁止循环与隐式引用。
+- 固定组合链：`UImageViewer → UCarousel → UImage`；`UDialog` / `UDrawer` / `UToast` → `UPopup`；`UTabs → USticky`。
 - 组件之间共享的上下文/逻辑必须下沉到 `commons` 或 `hooks`；`BUTTON_GROUP_KEY` 已下沉 `@uilo/kit-config`。
 - `functions` 子库（clipboard/canvas/script/env/location/i18n）是前端函数与类库，不得依赖任何组件；组件按需依赖 functions。
-- 基础库不得反向依赖任何组件。
+- 基础库不得反向依赖任何组件；组合组件通过 `subComponents` 暴露内部实例，内部实现不得被外部绕过。
 
 ### 27.5 基础库清单
 
 | 包                                 | 分类      | 仓库形态                    | 职责                                                  |
 | ---------------------------------- | --------- | --------------------------- | ----------------------------------------------------- |
-| `@uilo/kit-tokens`                 | commons   | kit 仓内                    | CSS 变量、dark/brand、语义 token                      |
-| `@uilo/kit-style`                  | commons   | kit 仓内                    | 初始化样式：tokens、reset、基础排版                   |
-| `@uilo/kit-config`                 | commons   | kit 仓内                    | `UiloConfigProvider`、`useUiloConfig`、尺寸解析       |
-| `@uilo/kit-overlay`                | commons   | kit 仓内                    | 容器管理、`createImperative`、滚动锁、anchor、dismiss |
+| `@uilo/kit-tokens`                 | commons   | **独立 Git 仓 + submodule** | CSS 变量、dark/brand、语义 token                      |
+| `@uilo/kit-style`                  | commons   | **独立 Git 仓 + submodule** | 初始化样式：tokens、reset、基础排版                   |
+| `@uilo/kit-config`                 | commons   | **独立 Git 仓 + submodule** | `UiloConfigProvider`、`useUiloConfig`、尺寸解析       |
+| `@uilo/kit-overlay`                | commons   | **独立 Git 仓 + submodule** | 容器管理、`createImperative`、滚动锁、anchor、dismiss |
 | `@uilo/kit-sub-components`         | commons   | **独立 Git 仓（基础子库）** | 复合组件透传：子组件 props/events 合并与保护项策略    |
-| `@uilo/kit-use-id`                 | hooks     | kit 仓内                    | 稳定 id                                               |
-| `@uilo/kit-use-controllable-state` | hooks     | kit 仓内                    | 受控/非受控状态                                       |
+| `@uilo/kit-use-id`                 | hooks     | **独立 Git 仓 + submodule** | 稳定 id                                               |
+| `@uilo/kit-use-controllable-state` | hooks     | **独立 Git 仓 + submodule** | 受控/非受控状态                                       |
 | `@uilo/kit-use-async-action`       | hooks     | **独立 Git 仓（基础子库）** | 异步动作并发去重与 loading                            |
 | `@uilo/kit-location`               | functions | **独立 Git 仓（基础子库）** | 导航核心：push/replace、插件管道、跳转策略、透传参数  |
 | `@uilo/kit-i18n`                   | functions | **独立 Git 仓（基础子库）** | 前端运行时多语言：对象访问、ICU、Vue 集成             |
 | `@uilo/kit-popup`                  | overlay   | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                       |
 
-基础库（tokens/config/overlay/use-id/use-controllable-state）是 kit 仓内包，不登记到 `.gitmodules`；hooks/functions 子库与组件一样是独立仓，发布时各自独立发版，依赖用 semver，禁止 `workspace:*` 只做唯一来源。`test-utils` 与 `lint-config` 属工具链，归 `cli/packages/`。
+所有基础子库（commons / hooks / functions）均为独立 Git 仓 + submodule，发布时各自独立发版，依赖用 semver，禁止只用 `workspace:*` 作为唯一来源。`test-utils` 与 `lint-config` 属工具链，归 `cli/packages/`。
 
-### 27.6 组件子库清单（55）
+### 27.6 组件子库清单（56）
 
-| 分类       | 数量 | 子库                                                                                                            |
-| ---------- | ---- | --------------------------------------------------------------------------------------------------------------- |
-| basic      | 6    | avatar、badge、button、button-group、icon、link                                                                 |
-| form       | 13   | checkbox、form、form-field、input、label、radio、radio-group、select、slider、stepper、switch、textarea、upload |
-| feedback   | 10   | alert、async-content、empty、error-state、loading-block、loading-overlay、progress、skeleton、spinner、toast    |
-| layout     | 7    | card、divider、grid、stack、sticky、tabs、toolbar                                                               |
-| navigation | 4    | breadcrumb、menu、pagination、steps                                                                             |
-| overlay    | 7    | dialog、drawer、dropdown、image-viewer、popover、popup*、tooltip                                                |
-| data       | 7    | carousel、countdown、data-grid、image、list、table、tree                                                        |
+| 分类       | 数量 | 子库                                                                                                                 |
+| ---------- | ---- | -------------------------------------------------------------------------------------------------------------------- |
+| basic      | 6    | avatar、badge、button、button-group、icon、link                                                                      |
+| form       | 13   | checkbox、form、form-field、input、input-number、label、radio、radio-group、select、slider、switch、textarea、upload |
+| feedback   | 9    | alert、async-content、loading-block、loading-overlay、progress、result、skeleton、spinner、toast                     |
+| layout     | 10   | app-shell、aspect-ratio、card、divider、grid、splitter、stack、sticky、tabs、toolbar                                 |
+| navigation | 4    | breadcrumb、menu、pagination、steps                                                                                  |
+| overlay    | 7    | dialog、drawer、dropdown、image-viewer、popover、popup*、tooltip                                                     |
+| data       | 7    | carousel、countdown、data-grid、image、list、table、tree                                                             |
 
 `*` `popup` 虽在 overlay 目录，但作为弹层基元按独立仓/独立包归档。每个子库的仓库名、包名、路径按 §27.3 公式推导，不再单独维护映射表；文档 slug 与目录名一致。
 
@@ -1091,7 +1092,9 @@ commons / hooks / functions（基础与前端类库）
 | 新增 ButtonGroup | `packages/basic/button-group`，`@uilo/kit-button-group`                              |
 | 新增 Popup       | `packages/overlay/popup`，`@uilo/kit-popup`，作为 dialog/drawer/toast 的公共基元     |
 | 删除 ActionSheet | 移动端动作面板改用 `UDrawer` 底部抽屉 + 可点击列表；包与远端仓已删除                 |
-| 组件总数         | 40 → 43                                                                              |
+| 删除 USidebar    | 折叠能力并入 `UAppAside`，支持 edge/header/footer/none 四种折叠按钮位置              |
+| 文档默认英文     | 根 `/` 英文、`/zh-CN/` 中文；README 英文/中文分文件；链接经 locale-path 统一处理     |
+| 组件总数         | 40 → 56                                                                              |
 
 ### 27.8 归档校验
 
@@ -1109,24 +1112,24 @@ commons / hooks / functions（基础与前端类库）
 
 ### 27.9 与 base-vue 的能力缺口
 
-迁移目标不是「base-vue 全量对齐」，而是「桌面端 Launcher/Admin + Element Plus 对齐 + 已有 18 个组件」。因此 base-vue 的移动端、业务与 SDK 能力默认不进入 kit。
+迁移目标不是「base-vue 全量对齐」，而是「桌面端 Launcher/Admin + Element Plus 对齐 + 已有 56 个组件」。因此 base-vue 的移动端、业务与 SDK 能力默认不进入 kit。
 
-**应补但此前未列入（通用 UI 缺口）**
+**此前缺口与当前状态**
 
-| 能力                     | 现状                                                                                                                   | 建议                                                                                                                      |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Tabs 高级能力            | kit 仅 `tabs/modelValue/size`；base-vue 有 sticky、scrollspy、swipeable、showAll、animated、fillScreen、card/icon 形态 | 补进 `@uilo/kit-tabs`，优先级最高                                                                                         |
-| Avatar                   | 无                                                                                                                     | 新增 `UAvatar`（basic）                                                                                                   |
-| Steps                    | 无                                                                                                                     | 新增 `USteps`/`UStep`（navigation）                                                                                       |
-| Stepper / InputNumber    | 无                                                                                                                     | 新增 `UStepper` 或 `UInputNumber`（form）                                                                                 |
-| Upload                   | 无                                                                                                                     | 已完成：`UUpload`（form，`@uilo/kit-upload`）                                                                             |
-| Image / ImageViewer      | 无                                                                                                                     | 已完成：`UImage`（data）+ `UImageViewer`（overlay）                                                                       |
-| Carousel                 | 无                                                                                                                     | 新增 `UCarousel`（data）                                                                                                  |
-| Countdown                | 无                                                                                                                     | 新增 `UCountdown`（data）                                                                                                 |
-| Sticky/Affix             | 无                                                                                                                     | 新增 `USticky`（layout）                                                                                                  |
-| 全屏/遮罩加载            | 无                                                                                                                     | 已完成：`ULoadingOverlay` / `ULoadingBlock`（分别 `@uilo/kit-loading-overlay` / `@uilo/kit-loading-block`，含命令式 API） |
-| List/Cell 语义           | List 仅 label/description                                                                                              | 扩展 title/value/icon/arrow/click，避免新增重复组件                                                                       |
-| Button/Switch/Empty 细节 | 缺少 loading 颜色/尺寸、开关自定义色、Empty 加载/图片/按钮                                                             | 按需补 props，不新增组件                                                                                                  |
+| 能力                     | 现状                                                                             | 建议                                                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Tabs 高级能力            | 已完成：sticky、scrollspy、showAll、animated、fillScreen、card/icon、键盘与 a11y | 保持 `@uilo/kit-tabs`，滑动切换仍不进入 kit                                                                               |
+| Avatar                   | 已完成：`UAvatar`（basic）                                                       | 维持独立包                                                                                                                |
+| Steps                    | 已完成：`USteps`（navigation）                                                   | 维持独立包                                                                                                                |
+| InputNumber / Stepper    | 已完成：`UInputNumber`（form），不单独建 Stepper                                 | 维持独立包                                                                                                                |
+| Upload                   | 已完成：`UUpload`（form）                                                        | 维持独立包                                                                                                                |
+| Image / ImageViewer      | 已完成：`UImage`（data）+ `UImageViewer`（overlay，内部 `UCarousel`）            | 维持独立包；查看器支持缩放、旋转、捏合、平移与键盘                                                                        |
+| Carousel                 | 已完成：循环、拖动、纵向、peek/scale、自动播放、悬停暂停、slot active/clone      | 维持 `UCarousel`（data）                                                                                                  |
+| Countdown                | 已完成：`UCountdown`（data）                                                     | 维持独立包                                                                                                                |
+| Sticky/Affix             | 已完成：`USticky`（layout），并为 `UTabs` 提供透传                               | 维持独立包                                                                                                                |
+| 全屏/遮罩加载            | 无                                                                               | 已完成：`ULoadingOverlay` / `ULoadingBlock`（分别 `@uilo/kit-loading-overlay` / `@uilo/kit-loading-block`，含命令式 API） |
+| List/Cell 语义           | List 仅 label/description                                                        | 扩展 title/value/icon/arrow/click，避免新增重复组件                                                                       |
+| Button/Switch/Empty 细节 | 缺少 loading 颜色/尺寸、开关自定义色、Empty 加载/图片/按钮                       | 按需补 props，不新增组件                                                                                                  |
 
 **明确不迁**
 
@@ -1139,7 +1142,7 @@ commons / hooks / functions（基础与前端类库）
 | 业务组件                | shop-level、commission-tag、live-small-card、red-bag-img、banner-resource、bottom-x、FixedBuoy、LocationLink、share-dialog                                                       | 单一业务语义，复用价值低                                                                                      |
 | 媒体                    | video                                                                                                                                                                            | 播放器属于平台媒体能力或第三方库，不放进基础 UI                                                               |
 
-**遗漏原因**：22 个新增组件按 Element Plus 清单与桌面产品需要选取，未以 base-vue 清单为基线；上表第一组是真实缺口，列入发布前 backlog，其余按上述边界不迁。
+**遗漏原因**：22 个新增组件按 Element Plus 清单与桌面产品需要选取，未以 base-vue 清单为基线；上表第一组缺口已收口为 56 个组件，其余按上述边界不迁。
 
 迁移批次、组件 API 规格、验收矩阵与进度清单见 `docs/kit-migration.md`。
 
@@ -1171,3 +1174,13 @@ commons / hooks / functions（基础与前端类库）
 - 语言用 `Accept-Language`，不塞进 UA。
 - 服务端解析后写入请求上下文，用于版本偏斜、兼容提示、遥测与审计；不作为鉴权。
 - 详见 `docs/uilo-rules/frontend/国际化.md` 与 `docs/uilo-rules/api/hub-api.md`。
+
+### 28.3 组件文档多语言
+
+- 默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文。
+- 中文是源：SFC TSDoc、提示文案、示例中文文件为源；英文由 `src/i18n/en-US.json` 与 `*.en-US.vue` 提供。
+- 语言包 key 一律扁平点分（`examples.BasicDemo`、`props.title`），禁止嵌套对象；生成器按扁平 key 读取。
+- 含中文的示例必须有同名 `.en-US.vue`，且英文示例不得残留中文；每个示例需配置 `examples.<Name>`。
+- README 与文档页同结构，包含全部示例源码和文档站链接；`pnpm docs:gen` 末尾批量同步所有子仓 README。
+- 校验：组件仓 `pnpm test:rules` 自动执行 `check-i18n`；根仓 `pnpm test:i18n`；未配置 `src/i18n` 或 `uilo.i18n=false` 时跳过。
+- 站内链接统一经 `docs/.vitepress/locale-path.ts`，禁止硬编码 `/en/`；页面骨架示例用 `uilo.flushExamples`。

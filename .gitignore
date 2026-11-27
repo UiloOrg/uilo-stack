@@ -13,3 +13,6 @@ playwright-report/
 test-results/
 tests/e2e/artifacts/
 tests/artifacts/
+
+# 规则索引产物（本地生成）
+/AGENTS.md

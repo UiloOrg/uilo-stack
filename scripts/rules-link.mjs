@@ -4,6 +4,17 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
+export const RULE_THEMES = [
+  'core',
+  'testing',
+  'frontend',
+  'security',
+  'identity',
+  'release',
+  'desktop',
+  'api',
+];
+
 export const RULE_LINKS = {
   'packages/runtime/launcher': ['core', 'testing', 'frontend', 'security', 'release', 'desktop'],
   'packages/runtime/shell': ['core'],
@@ -25,6 +36,10 @@ export const RULE_LINKS = {
   'packages/cli/packages/docs': ['core', 'testing', 'release'],
   'packages/cli/packages/rules': ['core', 'testing', 'release'],
 };
+
+import { discoverRuleRoots } from '../packages/cli/packages/rules/src/agents.mjs';
+
+export { discoverRuleRoots };
 
 const isSymlink = (target) => {
   try {
@@ -113,6 +128,22 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     return posixRel;
   };
 
+  const agentRulesUrl = (theme) => `git@github.com:UiloOrg/agent-rules-${theme}.git`;
+
+  const ensureSubmoduleDecl = (subRepo, rel, theme) => {
+    const posixRel = rel.split(path.sep).join('/');
+    if (hasSubmoduleDecl(subRepo, posixRel)) return;
+    actions.push(`注册规则 submodule ${relOf(path.join(subRepo, rel))}`);
+    if (dryRun) return;
+    const file = path.join(subRepo, '.gitmodules');
+    const prefix =
+      fs.existsSync(file) && fs.readFileSync(file, 'utf8').trim().length > 0 ? '\n' : '';
+    fs.appendFileSync(
+      file,
+      `${prefix}[submodule "docs/agents/${theme}"]\n\tpath = ${posixRel}\n\turl = ${agentRulesUrl(theme)}\n`,
+    );
+  };
+
   const ignoreValue = (subRepo, rel) => {
     try {
       return run(subRepo, 'git', ['config', `submodule.${submoduleName(subRepo, rel)}.ignore`]);
@@ -160,7 +191,7 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     }
   };
 
-  // 未在 .gitmodules 声明的规则软链会被 git 视为未跟踪，写本地 info/exclude 消除噪音。
+  // 旧版本曾把未注册软链写入本地 info/exclude；restore 时清理这些历史条目。
   const excludeFile = (repo) => {
     try {
       const file = run(repo, 'git', ['rev-parse', '--git-path', 'info/exclude']);
@@ -189,17 +220,6 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     }
   };
 
-  const ensureExclude = (subRepo, rel) => {
-    if (dryRun) return;
-    const entry = excludeEntry(rel);
-    const content = readExclude(subRepo);
-    if (content.split('\n').some((line) => line.trim() === entry)) return;
-    const file = excludeFile(subRepo);
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.appendFileSync(file, `${content && !content.endsWith('\n') ? '\n' : ''}${entry}\n`);
-    actions.push(`排除未跟踪软链 ${relOf(path.join(subRepo, rel))}`);
-  };
-
   const clearExclude = (subRepo, rel) => {
     if (dryRun) return;
     const entry = excludeEntry(rel);
@@ -212,11 +232,6 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     );
     actions.push(`取消排除软链 ${relOf(path.join(subRepo, rel))}`);
   };
-
-  const isExcluded = (subRepo, rel) =>
-    readExclude(subRepo)
-      .split('\n')
-      .some((line) => line.trim() === excludeEntry(rel));
 
   const addLink = (subRepo, linkPath, theme) => {
     actions.push(`创建软链 ${relOf(linkPath)}`);
@@ -291,11 +306,12 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       fail(`${relOf(linkPath)} 指向错误`);
       return;
     }
-    if (hasSubmoduleDecl(subRepo, rel)) {
-      if (ignoreValue(subRepo, rel) !== 'all')
-        fail(`${relOf(linkPath)} 未设置 submodule.ignore=all`);
-    } else if (!isExcluded(subRepo, rel)) {
-      fail(`${relOf(linkPath)} 未加入本地 info/exclude`);
+    if (!hasSubmoduleDecl(subRepo, rel)) {
+      fail(`${relOf(linkPath)} 未在 .gitmodules 注册为规则 submodule`);
+      return;
+    }
+    if (ignoreValue(subRepo, rel) !== 'all') {
+      fail(`${relOf(linkPath)} 未设置 submodule.ignore=all`);
     }
   };
 
@@ -303,10 +319,21 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     if (mode === 'restore') return restoreOne(subRepo, theme);
     if (mode === 'check') return checkOne(subRepo, theme);
     const rel = path.join('docs', 'agents', theme);
+    ensureSubmoduleDecl(subRepo, rel, theme);
     linkOne(subRepo, theme);
     if (!isSymlink(path.join(subRepo, rel))) return;
-    if (hasSubmoduleDecl(subRepo, rel)) ensureIgnore(subRepo, rel);
-    else ensureExclude(subRepo, rel);
+    ensureIgnore(subRepo, rel);
+  };
+
+  const discoverRuleRepos = () => {
+    const found = new Map();
+    const themes = new Set(RULE_THEMES);
+    for (const rel of discoverRuleRoots(root)) {
+      const agents = path.join(root, rel, 'docs', 'agents');
+      const available = fs.readdirSync(agents).filter((name) => themes.has(name));
+      if (available.length) found.set(rel, available);
+    }
+    return found;
   };
 
   const runAll = () => {
@@ -316,7 +343,11 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       else skipped.push(message);
       return { failures, skipped, actions };
     }
-    for (const [subPath, themes] of Object.entries(RULE_LINKS)) {
+    const targets = new Map(Object.entries(RULE_LINKS));
+    for (const [subPath, themes] of discoverRuleRepos()) {
+      targets.set(subPath, [...new Set([...(targets.get(subPath) || []), ...themes])]);
+    }
+    for (const [subPath, themes] of targets) {
       const subRepo = path.join(root, subPath);
       if (!isGitRepo(subRepo)) {
         skipped.push(`${subPath} 未初始化，跳过`);

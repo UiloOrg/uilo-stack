@@ -1,6 +1,6 @@
 # Kit 迁移方案：base-vue → @uilo/kit
 
-> 状态：执行中（2026-11-16 制定）
+> 状态：执行中（2026-11-16 制定，2026-11-27 同步当前结构）
 > 适用：`packages/kit` 的组件子库新增、功能补齐与 base-vue 能力判定
 > 依据：`docs/architecture.md` §27、`docs/uilo-rules/frontend/`
 > 原则：架构不变——每个组件 = 独立 npm 包 + 独立 Git 仓 + kit submodule；未发布，不做兼容。
@@ -10,7 +10,7 @@
 **目标**
 
 - 把 base-vue 中仍适用于桌面 Launcher/Admin 的**通用 UI 能力**迁入 kit。
-- 补齐 §27.9 列出的真实缺口：Tabs 高级能力、Avatar、Steps、Stepper、Upload、Image/Viewer、Carousel、Countdown、Sticky、Loading。
+- 补齐 §27.9 列出的真实缺口：Tabs 高级能力、Avatar、Steps、InputNumber、Upload、Image/Viewer、Carousel、Countdown、Sticky、Loading。
 - 每个迁移项都有明确的 API、a11y、测试、文档与独立仓落地路径。
 
 **非目标**
@@ -57,7 +57,7 @@
 | P1     | Tabs 高级能力                          | `@uilo/kit-tabs`            | 功能补齐                 | base-vue tabs                                                               |
 | P1     | Avatar                                 | `@uilo/kit-avatar`          | 新组件                   | base-vue avatar 包                                                          |
 | P1     | Steps / Step                           | `@uilo/kit-steps`           | 新组件                   | base-vue Steps                                                              |
-| P1     | Stepper                                | `@uilo/kit-stepper`         | 新组件                   | base-vue stepper                                                            |
+| P1     | InputNumber（原 Stepper）              | `@uilo/kit-input-number`    | 新组件（已完成）         | base-vue stepper                                                            |
 | P1     | Upload                                 | `@uilo/kit-upload`          | 新组件                   | base-vue file-upload                                                        |
 | P1     | Image                                  | `@uilo/kit-image`           | 新组件                   | base-vue WImage                                                             |
 | P1     | ImageViewer                            | `@uilo/kit-image-viewer`    | 新组件                   | base-vue ViewImages                                                         |
@@ -94,7 +94,7 @@
 | LoadingToast            | 居中深色加载块、文字、spinner、单例、无遮罩                                                              | **P1**         | `ULoadingBlock`（居中块，不自动消失、不锁滚动）          |
 | loading                 | `line/point`、`color`、`size`                                                                            | 已覆盖         | `USpinner`；point/color 见 5.12                          |
 | Steps / Step            | `active`/`activeColor`、title/icon 插槽、完成态线条                                                      | **P1**         | `USteps`/`UStep`，补 direction/status/click              |
-| stepper                 | 数量步进、min/max/step、disabled                                                                         | **P1**         | `UStepper`                                               |
+| stepper                 | 数量步进、min/max/step、disabled                                                                         | 已覆盖         | `UInputNumber`（不单独建 Stepper）                       |
 | file-upload             | 图片/视频选择、校验、文件项、SDK 上传入口                                                                | **P1**         | `UUpload`（不内置上传请求）                              |
 | ViewImages              | 全屏黑底、swipe 翻页、point/number 指示、保存按钮、水印、微信 preview                                    | **P1（核心）** | `UImageViewer`；保存/水印/微信分支不迁                   |
 | WImage                  | 懒加载、aspectFill/aspectFit、宽高 rem、alt                                                              | **P1**         | `UImage`                                                 |
@@ -151,7 +151,7 @@
 | ------------- | ---------------------------------------------------------------- | -------------------------------- | ------------------------------------- |
 | B0 结构收口   | ButtonGroup 上下文下沉；新子库独立 CI；`.gitmodules` 白名单校验  | 无                               | `pnpm test:rules`、4 个新仓 `pnpm ci` |
 | B1 Tabs       | sticky、scrollspy、showAll、animated、fillScreen、card/icon 形态 | B0                               | 现有 `UTabs` 升级，旧示例全绿         |
-| B2 基础与导航 | Avatar、Steps、Stepper、RouterLink                               | B0                               | 4 个新仓 + 文档 + 截图                |
+| B2 基础与导航 | Avatar、Steps、InputNumber、RouterLink                           | B0                               | 4 个新仓 + 文档 + 截图                |
 | B3 数据录入   | Upload、Image、ImageViewer、LoadingOverlay/LoadingBlock          | B0、`UPopup`、overlay controller | 4 个新仓 + 文件/图片场景 E2E          |
 | B4 交互增强   | Carousel、Countdown、Sticky                                      | B1–B3                            | 3 个新仓 + reduced-motion/键盘        |
 | B5 细节补齐   | List/Cell、Button、Switch、Empty                                 | B2–B4                            | 现有包 props 扩展，无新组件           |
@@ -185,7 +185,7 @@
 - a11y：`role=list`，当前项 `aria-current=step`；键盘可聚焦时支持 Enter/Space。
 - 验收：状态矩阵、横向/纵向、点击切换、窄屏换行。
 
-### 5.4 Stepper
+### 5.4 InputNumber（合并原 Stepper）
 
 - Props：`modelValue`、`min`、`max`、`step`、`precision`、`disabled`、`readonly`、`size`、`controls`。
 - 事件：`update:modelValue`、`change`、`overlimit`；长按连续增减。
@@ -203,7 +203,7 @@
 ### 5.6 Image / ImageViewer
 
 - `UImage`：`src`、`alt`、`fit: cover/contain/fill/none`、`lazy`、`placeholder`、`error`、`preview`；对应旧 `WImage` 的 `lazyLoad`、`mode=aspectFill/aspectFit`、`width/height`、`alt`；加载失败显示占位并保留 alt。
-- `UImageViewer`：`images`、`index`、`open`、`zoom`、`rotate`、`indicators: point/number/none`、`closeOnBackdrop`；基于 `UPopup`，复用焦点陷阱与滚动锁。
+- `UImageViewer`：`images`、`index`、`open`、`zoom`、`rotate`、`indicators: point/number/none`、`closeOnBackdrop`；内部基于 `UCarousel`，复用滚动锁与焦点恢复，支持 `subComponents.carousel` 透传；缩放后拖动平移、默认点击遮罩不关闭。
 - 旧 `ViewImages` 的 `currentImg`、全屏黑底、swipe 翻页、point/number 指示迁入；`showSaveBtn`、`watermark`、微信 `previewImage` 分支不迁，分别归业务下载、业务水印、平台能力。
 - 键盘：Esc 关闭、左右切换、+/- 缩放；减少动画偏好下禁用过渡。
 - 验收：单图/多图、失败、缩放、焦点恢复、移动端 320px 不溢出。
@@ -403,7 +403,7 @@
 | -------------------------- | ----------------------------------------------------------------------------------------------- |
 | Tabs 功能面过大            | 先迁 sticky/showAll/animated/scrollspy；滑动切换不进 kit                                        |
 | Upload 网络行为差异        | 组件不内置上传，只负责选择/校验/列表，上传由调用方注入                                          |
-| ImageViewer 手势与桌面冲突 | 首期只做缩放/旋转/键盘，不做移动端捏合                                                          |
+| ImageViewer 手势与桌面冲突 | 已支持缩放/旋转/捏合/平移/键盘；缩放后拖动只平移不切图，默认点击遮罩不关闭                      |
 | Loading 并发与单例         | `ULoadingOverlay` / `ULoadingBlock` 每次调用独立实例；`showLoading*()` 返回句柄，不维护全局单例 |
 | 自定义颜色破坏 token       | Button/Switch 只接受语义 token，不接受任意色值                                                  |
 | Sticky/Countdown 性能      | 用 Observer + 时间差计算，避免 scroll 监听与累加漂移                                            |
@@ -411,11 +411,11 @@
 
 ## 10. 进度清单
 
-- [x] 56 个组件 + 3 个 commons + 3 个 hooks 已完成，浏览器模式 267 项测试通过。
-- [x] IconButton 删除；Icon/ButtonGroup/Popup/ActionSheet/Avatar/Steps/Stepper/RouterLink 子库建立并发布 0.1.1。
+- [x] 56 个组件 + 5 个 commons + 3 个 hooks + 6 个 functions 已完成，组件文档默认英文、`subComponents` 与组件国际化检查已接入。
+- [x] IconButton/ActionSheet/USidebar 删除；Icon/ButtonGroup/Popup/Avatar/Steps/InputNumber 子库建立并发布；RouterLink 并入 ULink。
 - [x] B0：`BUTTON_GROUP_KEY` 与 `ButtonGroupContext` 已下沉 `@uilo/kit-config`（`Symbol.for` 跨实例一致），button-group 不再运行时依赖 button；`.gitmodules` 白名单校验完成；新子库独立 ci 由本机 packages 脚本覆盖。
 - [x] B1：Tabs 高级能力（line/card/icon、sticky、showAll、animated、fillScreen、tabAutoWidth、scrollspy、键盘与 a11y）。
-- [x] B2：Avatar、Steps、Stepper、RouterLink（独立仓 + README + E2E + 文档站截图 avatar/steps/stepper/link 各 2 张）。
+- [x] B2：Avatar、Steps、InputNumber（独立仓 + README + E2E + 文档站截图）；RouterLink 并入 ULink。
 - [x] B3-1：Upload（`@uilo/kit-upload`，10 项浏览器测试 + E2E + README，已发布 0.1.1）。
 - [x] B3-2：Image（`@uilo/kit-image`，8 项测试 + E2E + README，已发布 0.1.1）。
 - [x] B3-3：ImageViewer（`@uilo/kit-image-viewer`，6 项测试 + E2E，已发布 0.1.1）。
@@ -423,7 +423,7 @@
 - [x] BL0：`@uilo/kit-location` 核心仓 + 透传插件（34 项测试 + README 场景说明）；location-replace 仅保留策略接口。
 - [x] B4：Carousel（6 项）、Countdown（5 项）、Sticky（3 项），各自独立仓 + E2E，已发布 0.1.1。
 - [x] B5：List/Cell（title/value/icon/arrow/href/extra + 插槽/事件）、Button（loadingSize/loadingColor）、Switch（lg/onColor/offColor）、Spinner（line/point、token 色、像素尺寸）、Empty（loading/image/actionText/onAction）。
-- [x] B6：57 个组件中英文文档与演练场、docs:build、父仓指针；本机门禁 `ci:local` 87/87、`ci-packages` 18/18、`repo-check` 0 错误、`test:rules` 通过。
+- [x] B6：56 个组件中英文文档与演练场、docs:build、父仓指针；本机门禁 `ci:local`、`test:sub-components`、`test:i18n`、`repo-check` 0 错误、`test:rules` 通过。
 
 ## 12. 响应式方案（替代 rem）
 

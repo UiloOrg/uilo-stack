@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,7 +27,9 @@ async function writeRules(root, themes) {
 }
 
 async function writeSubRepo(root, subPath) {
-  await mkdir(join(root, subPath, '.git'), { recursive: true });
+  const dir = join(root, subPath);
+  await mkdir(dir, { recursive: true });
+  execFileSync('git', ['init', '-q'], { cwd: dir });
 }
 
 test('规则仓未接入时非 strict 跳过，strict 失败', async () => {
@@ -110,7 +113,7 @@ test('非软链的真实目录不会被覆盖', async () => {
 
     const result = createRulesLinker({ root }).run();
     assert.equal(result.failures.length, 1);
-    assert.match(result.failures[0], /不是规则 submodule/);
+    assert.match(result.failures[0], /有未提交改动|不是规则 submodule/);
     assert.equal(existsSync(join(realDir, '手写.md')), true);
   });
 });

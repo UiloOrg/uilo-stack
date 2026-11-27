@@ -1715,6 +1715,9 @@ importers:
         specifier: ^0.1.1
         version: link:../../commons/tokens
     devDependencies:
+      '@number-flow/vue':
+        specifier: ^0.5.2
+        version: 0.5.2(vue@3.5.13(typescript@5.9.3))
       '@playwright/test':
         specifier: ^1.49.1
         version: 1.65.1
@@ -1727,6 +1730,9 @@ importers:
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
+      '@uilo/kit-button':
+        specifier: ^0.2.0
+        version: link:../../../../basic/button
       '@uilo/lint-config':
         specifier: ^0.1.1
         version: link:../../../../cli/packages/lint-config
@@ -4178,7 +4184,7 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/rules
       '@uilo/lint-config':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../../../../cli/packages/lint-config
       '@vitest/browser':
         specifier: 2.1.9
@@ -13114,6 +13120,19 @@ packages:
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
+  '@number-flow/vue@0.5.2':
+    resolution: {integrity: sha512-+FvSTXuIVeFxiTMQFv7NFGE8qqy6qVe+0s/55yascW4JWkd60twPGjN+/iFQCNW43EI2w3Yn1oUXt93kYdAyEA==}
+    peerDependencies:
+      vue: ^3
+
+  esm-env@1.2.2:
+    resolution: {integrity: sha512-Epxrv+Nr/CaL4ZcFGPJIYLWFom+YeV1DqMLHJoEd9SYRxNbaFruBwfEX/kkHUJf55j2+TUbmDcmuilbP1TmXHA==}
+
+  number-flow@0.6.2:
+    resolution: {integrity: sha512-MCnImG4Q5vPwhSXnov56nOuyyKn6LC+Qd7II1UiKc+ACRtug5iAtn0+CwXNxM38AC5lSowEY+oYEtZX2qMnUyw==}
+    dependencies:
+      esm-env: ^1.1.4
+
 snapshots:
 
   '@algolia/abtesting@1.27.0':
@@ -20331,3 +20350,14 @@ snapshots:
   zod@3.25.76: {}
 
   zwitch@2.0.4: {}
+
+  '@number-flow/vue@0.5.2(vue@3.5.13(typescript@5.9.3))':
+    dependencies:
+      number-flow: 0.6.2
+      vue: 3.5.13(typescript@5.9.3)
+
+  esm-env@1.2.2: {}
+
+  number-flow@0.6.2:
+    dependencies:
+      esm-env: 1.2.2

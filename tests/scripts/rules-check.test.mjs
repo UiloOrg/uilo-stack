@@ -5,10 +5,11 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import {
+  agentsBodyBytes,
   checkGithubTokenRule,
   checkPlaintextTokens,
   GITHUB_TOKEN_SERVICE,
-} from '../../scripts/rules-check.mjs';
+} from '../../packages/cli/packages/rules/src/rules-check.mjs';
 
 async function withTemp(fn) {
   const dir = await mkdtemp(join(tmpdir(), 'uilo-rules-check-'));
@@ -78,6 +79,14 @@ test('扫描到疑似明文 token 时只报位置不回显内容', async () => {
     assert.match(failures[0], /docs\/leak\.md:3/);
     assert.ok(!failures[0].includes(token));
   });
+});
+
+test('RULES-INDEX 区块不计入 AGENTS.md 正文大小', () => {
+  const body = '# 规则\n';
+  const index = `<!-- RULES-INDEX:BEGIN -->\n${'x'.repeat(20000)}\n<!-- RULES-INDEX:END -->\n`;
+  assert.equal(agentsBodyBytes(body + index), Buffer.byteLength(body, 'utf8'));
+  assert.ok(agentsBodyBytes(body + index) < 16 * 1024);
+  assert.ok(agentsBodyBytes(`# 规则\n${'y'.repeat(17000)}\n${index}`) > 16 * 1024);
 });
 
 test('跳过 node_modules 且无明文时不报错', async () => {
