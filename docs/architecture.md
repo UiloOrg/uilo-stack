@@ -14,32 +14,32 @@ Uilo 由四部分组成：
 - **子应用**：独立原生引导壳（Windows `.exe` / macOS `.app`）+ `resources/` 资源目录；壳只负责找到并唤起 Launcher。
 - **配套包**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/kit`、`@uilo/cli`。
 
-一期范围（目标与当前状态；完成度以 `docs/execution-plan.md` 的 M 阶段为准）：
+一期范围（目标与当前状态；完成度以 `docs/execution-plan.md` 的 M 阶段为准；变更与缺口见 `docs/architecture/implementation-status.md`）：
 
-| 能力                     | 一期目标 | 当前状态 | 说明                                                         |
-| ------------------------ | -------- | -------- | ------------------------------------------------------------ |
-| isolated 独立进程启动    | 是       | 完成     | 唯一实现的进程模式                                           |
-| shared 共享主进程        | 否       | 远期     | schema 保留字段，运行时与 CLI 拒绝                           |
-| 原生引导壳               | 是       | 完成     | Rust shell：检测/安装 Launcher、深链唤起；构建需 cargo       |
-| 应用市场、安装/卸载/更新 | 是       | 完成     | resources 整包覆盖更新与回滚；UI 体验在 M11 重构             |
-| 全局登录会话             | 是       | 完成     | Launcher 托管 refreshToken，子应用只拿短期 token             |
-| 错误/遥测上报            | 是       | 完成     | `@uilo/tracker` 队列与批量入库                               |
-| 多语言 zh-CN / en-US     | 是       | 完成     | Launcher、Admin、组件文档与 Hub 元数据                       |
-| 国家/地区配置            | 是       | 完成     | 应用级可见性 + 版本级可下载范围                              |
-| 发布异步校验             | 是       | 完成     | Redis + BullMQ                                               |
-| 第三方开发者发布         | 是       | 部分     | 审核/协议/配额流程已有模型，M5 管理端功能未实现              |
-| 权限/角色/审计           | 是       | 部分     | 权限模型与守卫已有；管理操作审计随 M5 收尾                   |
-| 管理员 2FA               | 是       | 部分     | 登录与 2FA 校验已有；管理员端管理功能未实现                  |
-| 2FA 恢复                 | 是       | 完成     | 10 个一次性恢复码 + 超管重置                                 |
-| 用户协议/隐私政策        | 是       | 部分     | 同意记录已有；版本化重新同意未实现                           |
-| 投诉/申诉                | 是       | 部分     | 数据模型与接口已有；状态机与 SLA 未完成                      |
-| 配额                     | 是       | 部分     | 模型与运营调整已有；发布链路验证未完成                       |
-| 遥测同意与保留           | 是       | 部分     | 同意与 90 天策略已有；第三方 7 天策略未完成                  |
-| 性能上报                 | 是       | 部分     | 启动耗时已有；内存与下载耗时指标未完成                       |
-| 备份/可观测性            | 是       | 未开始   | Compose、日志/指标/告警、备份恢复在 M10                      |
-| 桌面壳                   | 是       | 部分     | 单实例/深链/通知已有；托盘在 M11                             |
-| 订阅与支付               | 否       | 远期     | 预留数据表与接口命名                                         |
-| 三级 git submodule       | 是       | 完成     | 根 12 个二级；kit 73 个、cli 10 个、docs/uilo-rules 8 个三级 |
+| 能力                     | 一期目标 | 当前状态 | 说明                                                                                      |
+| ------------------------ | -------- | -------- | ----------------------------------------------------------------------------------------- |
+| isolated 独立进程启动    | 是       | 完成     | 唯一实现的进程模式                                                                        |
+| shared 共享主进程        | 否       | 远期     | schema 保留字段，运行时与 CLI 拒绝                                                        |
+| 原生引导壳               | 是       | 完成     | Rust shell：检测/安装 Launcher、深链唤起；构建需 cargo                                    |
+| 应用市场、安装/卸载/更新 | 是       | 完成     | resources 整包覆盖更新与回滚；UI 体验在 M11 重构                                          |
+| 全局登录会话             | 是       | 完成     | Launcher 托管 refreshToken，子应用只拿短期 token                                          |
+| 错误/遥测上报            | 是       | 完成     | `@uilo/tracker` 队列与批量入库                                                            |
+| 多语言 zh-CN / en-US     | 是       | 核心完成 | Launcher、Admin、组件文档与 Hub 元数据；远程语言包待 M10                                  |
+| 国家/地区配置            | 是       | 完成     | 应用级可见性 + 版本级可下载范围                                                           |
+| 发布异步校验             | 是       | 完成     | Redis + BullMQ                                                                            |
+| 第三方开发者发布         | 是       | 部分     | 审核/协议/配额流程已有模型，M5 管理端功能未实现                                           |
+| 权限/角色/审计           | 是       | 部分     | 权限模型与守卫已有；管理操作审计随 M5 收尾                                                |
+| 管理员 2FA               | 是       | 部分     | 登录与 2FA 校验已有；管理员端管理功能未实现                                               |
+| 2FA 恢复                 | 是       | 完成     | 10 个一次性恢复码 + 超管重置                                                              |
+| 用户协议/隐私政策        | 是       | 部分     | 同意记录已有；版本化重新同意未实现                                                        |
+| 投诉/申诉                | 是       | 部分     | 数据模型与接口已有；状态机与 SLA 未完成                                                   |
+| 配额                     | 是       | 部分     | 模型与运营调整已有；发布链路验证未完成                                                    |
+| 遥测同意与保留           | 是       | 部分     | 同意与 90 天策略已有；第三方 7 天策略未完成                                               |
+| 性能上报                 | 是       | 部分     | 启动耗时已有；内存与下载耗时指标未完成                                                    |
+| 备份/可观测性            | 是       | 未开始   | Compose、日志/指标/告警、备份恢复在 M10                                                   |
+| 桌面壳                   | 是       | 部分     | 单实例/深链/通知已有；托盘在 M11                                                          |
+| 订阅与支付               | 否       | 远期     | 预留数据表与接口命名                                                                      |
+| 三级 git submodule       | 是       | 完成     | 根 12 个二级；kit 69 个、cli 11 个、platform 5 个、docs/uilo-rules 8 个三级（2026-11-27） |
 
 ## 2. 术语
 
@@ -737,26 +737,26 @@ POST /v1/payments/callback                                    -> 远期
 
 ## 21. 技术栈
 
-| 层         | 选型                                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------ |
-| 包管理     | pnpm + Turborepo + Changesets（2026 monorepo 主流组合）                                                      |
-| 语言       | TypeScript 5.x，Node 24 LTS（开发与 CI 统一）                                                                |
-| 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界）                                                                 |
-| Launcher   | Electron 33.x（当前实现）；目标随 M10 升级到 stable 45.x、electron-vite、Vue3、Pinia、@uilo/kit-i18n         |
-| Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ、`@fastify/rate-limit`、TOTP、Argon2id          |
-| 邮件       | SMTP / 邮件服务 API（凭据由项目负责人提供）                                                                  |
-| 可观测性   | Pino 结构化日志、指标与告警（OpenTelemetry 后接）                                                            |
-| 多语言     | `@uilo/kit-i18n` + `intl-messageformat`；zh-CN 唯一源，构建生成类型与中文 JSDoc                              |
-| Hub Admin  | Vue3 + Vite + Pinia + Vue Router + `@uilo/kit-i18n` + `@uilo/kit`                                            |
-| UI         | Vue3 + Vite + VitePress + Histoire                                                                           |
-| CLI        | TypeScript + tsup + commander                                                                                |
-| 原生壳     | Rust（clap、serde、reqwest、windows-rs、objc2）                                                              |
-| 单元/集成  | Vitest（前端与包）、Jest + ts-jest + Supertest（hub-server）、Testcontainers（Postgres/Redis）               |
-| E2E        | Playwright（`_electron.launch` / `connectOverCDP`）                                                          |
-| 原生壳测试 | cargo test + assert_cmd                                                                                      |
-| 签名       | Ed25519（minisign 兼容）                                                                                     |
-| 部署       | Docker Compose 单机（Hub + PostgreSQL + Redis + Admin + Nginx）                                              |
-| 代码质量   | ESLint 9（typescript-eslint strict + eslint-plugin-vue）、Prettier、Stylelint、lint-staged、simple-git-hooks |
+| 层         | 选型                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
+| 包管理     | pnpm + Turborepo + Changesets（2026 monorepo 主流组合）                                                        |
+| 语言       | TypeScript 5.x，Node 24 LTS（开发与 CI 统一）                                                                  |
+| 运行时校验 | Zod（HTTP / IPC / 环境变量 / manifest 边界）                                                                   |
+| Launcher   | Electron 33.x（当前实现）；目标随 M10 升级到 stable 45.x、electron-vite、Vue3、Pinia、@uilo/kit-i18n           |
+| Hub Server | NestJS 11 + Fastify、PostgreSQL 16、Prisma、Redis 7 + BullMQ、`@fastify/rate-limit`、TOTP、Argon2id            |
+| 邮件       | SMTP / 邮件服务 API（凭据由项目负责人提供）                                                                    |
+| 可观测性   | Pino 结构化日志、指标与告警（OpenTelemetry 后接）                                                              |
+| 多语言     | `@uilo/kit-i18n`（前端）+ `@uilo/i18n`（服务端）+ `intl-messageformat`；zh-CN 唯一源，构建生成类型与中文 JSDoc |
+| Hub Admin  | Vue3 + Vite + Pinia + Vue Router + `@uilo/kit-i18n` + `@uilo/kit`                                              |
+| UI         | Vue3 + Vite + VitePress + Histoire                                                                             |
+| CLI        | TypeScript + tsup + commander                                                                                  |
+| 原生壳     | Rust（clap、serde、reqwest、windows-rs、objc2）                                                                |
+| 单元/集成  | Vitest（前端与包）、Jest + ts-jest + Supertest（hub-server）、Testcontainers（Postgres/Redis）                 |
+| E2E        | Playwright（`_electron.launch` / `connectOverCDP`）                                                            |
+| 原生壳测试 | cargo test + assert_cmd                                                                                        |
+| 签名       | Ed25519（minisign 兼容）                                                                                       |
+| 部署       | Docker Compose 单机（Hub + PostgreSQL + Redis + Admin + Nginx）                                                |
+| 代码质量   | ESLint 9（typescript-eslint strict + eslint-plugin-vue）、Prettier、Stylelint、lint-staged、simple-git-hooks   |
 
 ## 22. 一期里程碑
 
