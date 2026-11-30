@@ -7,7 +7,7 @@ Electron 运行时只装一份，子应用拥有独立原生入口的桌面应�
 - **子应用**：独立原生引导壳（`.exe` / `.app`）+ `resources/` 资源目录，壳只负责唤起 Launcher。
 - **配套**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/kit`、`@uilo/cli`、`@uilo/lint-config`。
 
-完整设计见 [docs/architecture.md](docs/architecture.md)，规则入口见 [AGENTS.md](AGENTS.md)。
+完整设计见 [docs/architecture.md](docs/architecture.md)，规则源见 [AGENTS.project.md](AGENTS.project.md)；本地运行 `uilo-rules index --write` 生成 `AGENTS.md`。
 
 ## 仓库结构
 
@@ -27,7 +27,7 @@ packages/
 │   ├── server/                # @uilo/hub-server（private）
 │   └── admin/                 # @uilo/hub-admin（private）
 ├── kit/                       # @uilo/kit 聚合导出 + 文档站
-│   ├── packages/<分类>/<名称>/ # @uilo/kit-<名称>：40 个独立组件仓（submodule）
+│   ├── packages/<分类>/<名称>/ # @uilo/kit-<名称>：组件/功能子仓（submodule，数量以 .gitmodules 为准）
 │   ├── packages/hooks/        # @uilo/kit-use-*
 │   └── packages/commons/      # @uilo/kit-tokens / kit-config / kit-overlay
 └── cli/                       # @uilo/cli 聚合
@@ -60,7 +60,7 @@ git submodule update --init --recursive
 ```bash
 pnpm registry:up          # 启动私有 registry（127.0.0.1:4873）
 pnpm publish:internal     # 预览发布顺序，不写入
-pnpm verify:components    # 40 个组件仓空目录安装 + 连续两次 ci
+pnpm verify:components    # 全部组件仓空目录安装 + 连续两次 ci（数量以 .gitmodules 为准）
 pnpm registry:down
 ```
 
@@ -73,6 +73,6 @@ pnpm registry:down
 ## 文档
 
 - [架构方案](docs/architecture.md)
-- [规则入口](AGENTS.md)
+- [规则源](AGENTS.project.md)；本地运行 `uilo-rules index --write` 生成 `AGENTS.md`
 - [专题索引](docs/uilo-rules/docs/agents/README.md)
 - [Hub API 客户端方案](docs/uilo-rules/api/hub-api.md)

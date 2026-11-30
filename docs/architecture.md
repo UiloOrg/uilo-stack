@@ -58,7 +58,7 @@ Uilo 由四部分组成：
 
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
 - **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、lint-config）、`docs/uilo-rules`（规则父仓）。
-- **L2 聚合内三级**：`kit` 下 56 个组件独立仓 + 5 个 commons + 3 个 hooks + 6 个 functions；`cli` 下 10 个工具包；`docs/uilo-rules` 下 8 个规则主题仓。
+- **L2 聚合内三级**：`kit` 下按分类的组件/功能子仓 + 规则主题；`cli` 下工具包子仓；`docs/uilo-rules` 下 8 个规则主题仓（数量以 `.gitmodules` 为准）。
 - **规则挂载**：独立仓（kit、56 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/uilo-rules/core/架构与仓库.md`）。
 
 ```text
@@ -87,7 +87,7 @@ uilo-stack/
 │   │   ├── src/index.ts            # re-export
 │   │   ├── docs/                   # VitePress，站点页面构建生成
 │   │   └── packages/
-│   │       ├── <分类>/<名称>/       # 56 个 @uilo/kit-<名称> 独立组件仓（submodule）
+│   │       ├── <分类>/<名称>/       # 按分类的 @uilo/kit-<名称> 组件/功能子仓（submodule）
 │   │       ├── hooks/              # use-id、use-controllable-state、use-async-action
 │   │       ├── commons/            # kit-tokens、kit-style、kit-config、kit-overlay
 │   │       └── functions/          # 前端函数/类库：clipboard、canvas、script、env、location、i18n
@@ -125,7 +125,7 @@ packages:
 ### 3.4 仓库数量与同步
 
 - 根仓：12 个二级子模块。
-- `kit`：73 个子模块（56 组件 + 5 commons + 3 hooks + 6 functions + 3 规则主题）。
+- `kit`：按分类组织的组件/功能子仓 + 规则主题（数量以 `.gitmodules` 为准）。
 - `cli`：10 个子模块（`create/dev/build/validate/publish/config/docs/rules/test-utils/lint-config`）。
 - `docs/uilo-rules`：8 个规则主题子模块。
 - 仓库数量以各层 `.gitmodules` 与 GitHub API 为准，新增/移除后同步更新本节。
@@ -135,7 +135,7 @@ packages:
 
 - **构建**：根 `turbo run build` 编排 npm 包；`launcher` 用 electron-vite，`hub-server` 用 NestJS，`hub-admin` 用 Vue3，`kit` 用 tsc，`cli` 工具包直接运行 `.mjs` 或用 tsup。`shell` 是 Rust 项目，用 `cargo build`，**不在 turbo 编排内**。
 - **测试**：前端与包用 Vitest，`hub-server` 用 Jest，E2E 用 Playwright（launcher + 组件仓），`shell` 用 `cargo test`。
-- **文档**：`kit/docs` 由 `@uilo/cli-docs` 读取组件 SFC `<script>` TSDoc、`package.json.uilo`、`src/i18n/{zh-CN,en-US}.json`、`examples/*.vue`（及 `*.en-US.vue`）生成站点页面、sidebar 与双语 README。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文；README 与文档页结构一致，包含全部示例源码及对应文档站链接（`UILO_DOCS_URL` 可覆盖，默认 `https://uilo.dev`）。站内链接统一经 `locale-path.ts` 加 locale 前缀，页面骨架示例用 `uilo.flushExamples` 贴边。父仓 `docs:gen` 末尾通过 `scripts/sync-readmes.mjs` 逐个同步全部子仓 README；生成物入库，缺失英文翻译记录到 `docs/i18n-missing.json`。
+- **文档**：`kit/docs` 由 `@uilo/cli-docs` 读取组件 SFC `<script>` TSDoc、`package.json.uilo`、`src/i18n/{zh-CN,en-US}.json`、`examples/*.vue`（及 `*.en-US.vue`）生成站点页面、sidebar 与双语 README。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文；README 与文档页结构一致，包含全部示例源码及对应文档站链接（`UILO_DOCS_URL` 可覆盖，默认 `https://uilo.dev`）。站内链接统一经 `locale-path.ts` 加 locale 前缀，页面骨架示例用 `uilo.flushExamples` 贴边。父仓 `docs:gen` 末尾通过 `packages/kit/scripts/sync-readmes.mjs` 逐个同步全部子仓 README；生成物入库，缺失英文翻译记录到 `packages/kit/docs/i18n-missing.json`。
 - **发布**：根 Changesets 管理聚合版本；组件独立版本；内部包发布顺序 `kit-tokens` → `kit-style` → `kit-config` / `kit-overlay` / hooks → 组件 → `@uilo/kit`。当前内部包发布到本地 Verdaccio：`pnpm publish:internal`（预览）/ `pnpm publish:internal:apply`，按依赖拓扑发布并以 npm pack SRI 做同版本覆盖判定；组件仓在空目录安装并连续两次 `ci` 通过（`pnpm verify:components`）。
 - **规则**：`docs/uilo-rules` 为唯一手改来源；子仓 `test:rules` 统一执行 `uilo-rules check`（含 `check-sub-components`、`check-i18n`）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
 
@@ -851,7 +851,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 | 完整项目（`uilo-stack` 全量） | 子仓 `docs/agents/<主题>` 为相对软链，指向根仓 `docs/uilo-rules/<主题>` | `git submodule update --init`（不递归）→ `pnpm rules:link`        |
 | 独立子仓开发                  | 子仓 `docs/agents/<主题>` 为 submodule                                  | `git clone --recurse-submodules` 或 `git submodule update --init` |
 
-规则实体只保留一份：完整项目里由根仓 `docs/uilo-rules` 持有，20 个子仓不再各自检出规则副本。
+规则实体只保留一份：完整项目里由根仓 `docs/uilo-rules` 持有，子仓不再各自检出规则副本。
 
 约定：
 
@@ -931,6 +931,8 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 依据链接：electron-builder signed manifests `website/docs/features/signed-update-manifests.md`、PR #9877；Tauri updater v2 文档与 tauri-updater-delta-core 研究（F4/F27）；MCP transports 规范（2026-07-28 stdio）；Shared Pair 仓库说明；releases.electronjs.org。
 
 ## 27. 前端基础库（kit）目录与子库归档（2026-11-16 梳理）
+
+> 归档说明：组件数量与清单以 `packages/kit/.gitmodules` 与各组件 README 为准；本节保留 2026-11-16 的结构归档。
 
 > 架构不变：每个组件 = 独立 npm 包 + 独立 Git 仓 + kit submodule。
 > 本章只梳理目录、命名、基础库边界与子库归档规则，不改变拆仓方案。
@@ -1183,4 +1185,4 @@ commons / hooks / functions（基础与前端类库）
 - 含中文的示例必须有同名 `.en-US.vue`，且英文示例不得残留中文；每个示例需配置 `examples.<Name>`。
 - README 与文档页同结构，包含全部示例源码和文档站链接；`pnpm docs:gen` 末尾批量同步所有子仓 README。
 - 校验：组件仓 `pnpm test:rules` 自动执行 `check-i18n`；根仓 `pnpm test:i18n`；未配置 `src/i18n` 或 `uilo.i18n=false` 时跳过。
-- 站内链接统一经 `docs/.vitepress/locale-path.ts`，禁止硬编码 `/en/`；页面骨架示例用 `uilo.flushExamples`。
+- 站内链接统一经 `packages/kit/docs/.vitepress/locale-path.ts`，禁止硬编码 `/en/`；页面骨架示例用 `uilo.flushExamples`。
