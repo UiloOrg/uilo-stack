@@ -13,7 +13,18 @@ on:
       - '.github/workflows/**'
   workflow_dispatch:
     inputs:
-      components:
+      api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.UILO_RULES_TOKEN }}
+      - uses: ./.github/actions/setup
+      - run: pnpm check:api
+
+  components:
         description: 运行全部前端组件 CI（耗时较长，按需手动触发）
         type: boolean
         default: false
@@ -41,6 +52,10 @@ jobs:
       - run: pnpm test:repo
       - run: pnpm test:deploy
       - run: pnpm test:i18n
+      - run: pnpm test:sub-components
+      - run: pnpm test:tokens
+      - run: pnpm test:docs
+      - run: pnpm test:ops
 
   packages:
     runs-on: ubuntu-latest

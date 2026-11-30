@@ -42,3 +42,5 @@ jobs:
           UILO_REGISTRY_URL: ${{ vars.UILO_REGISTRY_URL }}
           UILO_REGISTRY_TOKEN: ${{ secrets.UILO_REGISTRY_TOKEN }}
         run: node scripts/publish-internal.mjs --apply --registry "$UILO_REGISTRY_URL" --tag "${{ inputs.tag }}"
+      - name: 验证组件独立安装
+        run: pnpm verify:components

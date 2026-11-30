@@ -1,0 +1,23 @@
+name: Release Gate
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release-gate
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          token: ${{ secrets.UILO_RULES_TOKEN }}
+      - uses: ./.github/actions/setup
+        with:
+          install-browser: 'true'
+      - run: pnpm build
+      - run: pnpm test:release:gate
