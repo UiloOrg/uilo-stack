@@ -1180,9 +1180,9 @@ commons / hooks / functions（基础与前端类库）
 ### 28.3 组件文档多语言
 
 - 默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文。
-- 中文是源：SFC TSDoc、提示文案、示例中文文件为源；英文由 `src/i18n/en-US.json` 与 `*.en-US.vue` 提供。
+- 默认双语：`zh-CN` 为源，`en-US` 由 `src/i18n/en-US.json` 与 `*.en-US.vue` 提供；组件可通过 `uilo.i18n` 配置单语言或多语言，数组第一项固定为源语言 `zh-CN`。
 - 语言包 key 一律扁平点分（`examples.BasicDemo`、`props.title`），禁止嵌套对象；生成器按扁平 key 读取。
-- 含中文的示例必须有同名 `.en-US.vue`，且英文示例不得残留中文；每个示例需配置 `examples.<Name>`。
+- 含中文的示例需为每个非源语言提供 `<示例名>.<locale>.vue`（默认 `.en-US.vue`），英文示例不得残留中文；每个非源语言需配置 `examples.<Name>`。
 - README 与文档页同结构，包含全部示例源码和文档站链接；`pnpm docs:gen` 末尾批量同步所有子仓 README。
-- 校验：组件仓 `pnpm test:rules` 自动执行 `check-i18n`；根仓 `pnpm test:i18n`；未配置 `src/i18n` 或 `uilo.i18n=false` 时跳过。
+- 校验：组件仓 `pnpm test:rules` 自动执行 `check-i18n`；根仓 `pnpm test:i18n`。以源语言为基准，非源语言必须覆盖源 key 且无空值，允许额外 `props/slots/events/examples` 文档 key；未配置 `src/i18n` 或 `uilo.i18n=false` 时跳过。
 - 站内链接统一经 `packages/kit/docs/.vitepress/locale-path.ts`，禁止硬编码 `/en/`；页面骨架示例用 `uilo.flushExamples`。
