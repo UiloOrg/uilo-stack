@@ -68,7 +68,7 @@
 
 ## 4. 文档偏差（需后续修正）
 
-- `architecture.md` §1 的 “kit 73 个” 与当前 69 个子仓不一致。
+- `architecture.md` §1 的 kit 数量已改为 69；§27 改为“数量以 `.gitmodules` 为准”。
 - `architecture.md` §25.2 未写 Vitest Browser Mode / 禁止 jsdom。
 - `execution-plan.md` 当前状态停在 2026-11-08，未反映规则产物化、kit 规模与 i18n 命名。
 - 历史记录 `execution-plan.md`、`reference/*` 保留原文，不按当前实现改写。

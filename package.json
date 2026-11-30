@@ -63,7 +63,8 @@
     "rules:agents:check": "node packages/cli/packages/rules/src/cli.mjs agents --check",
     "rules:sync": "node scripts/rules-link.mjs && node packages/cli/packages/rules/src/cli.mjs agents --write",
     "rules:sync:check": "node scripts/rules-link.mjs --check && node packages/cli/packages/rules/src/cli.mjs agents --check",
-    "rules:validate": "node packages/cli/packages/rules/src/cli.mjs validate"
+    "rules:validate": "node packages/cli/packages/rules/src/cli.mjs validate",
+    "rules:restore": "node scripts/rules-link.mjs --restore"
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.10",
