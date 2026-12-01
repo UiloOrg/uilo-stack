@@ -2,7 +2,7 @@
 
 > 用途：记录 Uilo kit 组件与主流组件库的功能对照、缺口判断与取舍。
 > 性质：参考文档，不是规则文件，不参与 `docs/uilo-rules/docs/agents/README.md` 登记与 `test:rules` 校验。
-> 范围：2026-12-01 复核本轮已实现但缺少外部调研记录的组件；不含尚未开始的 `UMenu`、`UImageViewer`。
+> 范围：2026-12-01 复核本轮已实现但缺少外部调研记录的组件；`UMenu`、`UImageViewer` 的补充调研见文末。
 > 最后更新：2026-12-01
 
 ## 结论
@@ -74,3 +74,19 @@
 - shadcn Skeleton：https://ui.shadcn.com/docs/components/skeleton
 - Lucide Vue：https://lucide.dev/guide/packages/lucide-vue-next
 - Iconify Vue：https://iconify.design/docs/icon-components/vue/
+
+## 后续补充
+
+| 组件           | 参考库                                                     | 当前已覆盖                                                                  | 缺口与取舍                                                                | 决策   |
+| -------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------ |
+| `UMenu`        | Ant Menu、Element Plus Menu、Radix NavigationMenu          | 纵向/水平、折叠图标、禁用项、受控选中、select、导航语义与可访问名称         | 补齐方向键/Home/End、跳过禁用项、`aria-orientation`；子菜单与横向省略后置 | 已增强 |
+| `UImageViewer` | Ant Image preview、Element Plus Image Viewer、Radix Dialog | 全屏/内联、缩放、旋转、拖动、双指、滚轮、方向键、指示器、焦点恢复、减少动画 | 补齐模态焦点循环、Esc 开关、滚轮开关、缩放步长/上下限、内联非模态语义     | 已增强 |
+
+补充来源：
+
+- Ant Design Menu：https://ant.design/components/menu
+- Element Plus Menu：https://element-plus.org/en-US/component/menu.html
+- Radix NavigationMenu：https://www.radix-ui.com/primitives/docs/components/navigation-menu
+- Ant Design Image：https://ant.design/components/image
+- Element Plus Image：https://element-plus.org/en-US/component/image.html
+- Radix Dialog：https://www.radix-ui.com/primitives/docs/components/dialog
