@@ -28,7 +28,7 @@
 - `ULink`：修正无效 `variant="secondary"` 文档与示例；新增 `success`/`warning`/`info` 视觉类型。
 - `UAlert`：新增 `description` 属性与 `close-icon` 插槽。
 - `ULabel`：新增 `invalid` 视觉态。
-- `ULoadingBlock`：内部 spinner 与 `USpinner` 双实现待收敛；当前 kit 根 lockfile 损坏，新增内部依赖会在安装阶段失败，留到 lockfile 修复后处理。
+- `ULoadingBlock`：内部 spinner 收敛到 `USpinner`，并补充依赖与样式入口。
 
 ## 来源
 
@@ -90,3 +90,7 @@
 - Ant Design Image：https://ant.design/components/image
 - Element Plus Image：https://element-plus.org/en-US/component/image.html
 - Radix Dialog：https://www.radix-ui.com/primitives/docs/components/dialog
+
+## 联动修复
+
+- `USelect` 的 `adaptive=false` 现在会传给 `UDropdown`；`useAnchorStyle` 新增 `adaptive` 开关，关闭时保持指定方向且不做视口翻转/夹取，修复 `adaptive=false 时保持向下` 用例。
