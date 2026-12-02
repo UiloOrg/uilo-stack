@@ -13,6 +13,7 @@ export const RULE_THEMES = [
   'release',
   'desktop',
   'api',
+  'workspace',
 ];
 
 export const RULE_LINKS = {
@@ -35,6 +36,7 @@ export const RULE_LINKS = {
   'packages/cli/packages/config': ['core', 'testing', 'release'],
   'packages/cli/packages/docs': ['core', 'testing', 'release'],
   'packages/cli/packages/rules': ['core', 'testing', 'release'],
+  'packages/kit': ['core', 'testing', 'frontend', 'workspace'],
 };
 
 import { discoverRuleRoots } from '../packages/cli/packages/rules/src/agents.mjs';
