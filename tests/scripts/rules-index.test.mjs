@@ -34,7 +34,7 @@ const makeProject = () => {
     write(
       dir,
       `docs/agents/core/${id}.md`,
-      front({ name: `"rule-${id}"`, description: `"${description}"` }) + '# 规则\n',
+      front({ name: `"rule-${id}"`, description: `"${description}"` }) + `# 规则 ${id}\n`,
     );
   }
   return dir;
@@ -64,6 +64,24 @@ test('索引产物只含相对 id 与 description', () => {
     assert.equal(rules.length, 3);
     assert.ok(rules.every((item) => !path.isAbsolute(item.path)));
     assert.deepEqual(rules.map((item) => item.id).sort(), ['core/a', 'core/b', 'core/c']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('必读规则生成强制读取提示且索引仍列必读', () => {
+  const dir = makeProject();
+  try {
+    write(dir, 'rules.config.json', JSON.stringify({ always: ['core/a'], resident: [] }));
+    const { rules } = collectRules(dir, {
+      stateDir: path.join(dir, '.state'),
+      useCache: false,
+    });
+    const config = readRulesConfig(dir);
+    const agents = composeAgents(dir, rules, config);
+    assert.match(agents, /^## 强制读取（开始前必须执行）/);
+    assert.match(agents, /- `docs\/agents\/core\/a\.md`/);
+    assert.match(agents, /### 必读[\s\S]*core\/a/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
