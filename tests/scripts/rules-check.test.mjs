@@ -5,11 +5,16 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import {
-  agentsBodyBytes,
   checkGithubTokenRule,
   checkPlaintextTokens,
   GITHUB_TOKEN_SERVICE,
 } from '../../packages/cli/packages/rules/src/rules-check.mjs';
+import {
+  agentsBodyBytes,
+  collectRules,
+  composeAgents,
+  readRulesConfig,
+} from '../../packages/cli/packages/rules/src/index.mjs';
 
 async function withTemp(fn) {
   const dir = await mkdtemp(join(tmpdir(), 'uilo-rules-check-'));
@@ -24,7 +29,7 @@ const KEYCHAIN_READ = `security find-generic-password -s ${GITHUB_TOKEN_SERVICE}
 
 async function writeRules(root, { agents, doc }) {
   await writeFile(join(root, 'AGENTS.md'), agents);
-  const dir = join(root, 'docs', 'uilo-rules', 'security');
+  const dir = join(root, 'docs', 'agents', 'security');
   await mkdir(dir, { recursive: true });
   await writeFile(join(dir, '凭据与密钥.md'), doc);
 }
@@ -81,12 +86,21 @@ test('扫描到疑似明文 token 时只报位置不回显内容', async () => {
   });
 });
 
-test('RULES-INDEX 区块不计入 AGENTS.md 正文大小', () => {
-  const body = '# 规则\n';
-  const index = `<!-- RULES-INDEX:BEGIN -->\n${'x'.repeat(20000)}\n<!-- RULES-INDEX:END -->\n`;
-  assert.equal(agentsBodyBytes(body + index), Buffer.byteLength(body, 'utf8'));
-  assert.ok(agentsBodyBytes(body + index) < 16 * 1024);
-  assert.ok(agentsBodyBytes(`# 规则\n${'y'.repeat(17000)}\n${index}`) > 16 * 1024);
+test('索引不计入 AGENTS.md 正文体积', async () => {
+  await withTemp(async (root) => {
+    await writeFile(join(root, 'AGENTS.project.md'), '# 项目规则\n');
+    const dir = join(root, 'docs', 'agents', 'core');
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, '规则.md'),
+      '---\nname: core-demo\ndescription: "测试"\n---\n\n# 规则\n\n## 关键结论\n\n短正文。\n',
+    );
+    const { rules } = collectRules(root, { useCache: false });
+    const config = readRulesConfig(root);
+    const body = composeAgents(root, rules, config, { withIndex: false });
+    assert.equal(agentsBodyBytes(root, rules, config), Buffer.byteLength(body, 'utf8'));
+    assert.doesNotMatch(body, /## 规则索引/);
+  });
 });
 
 test('跳过 node_modules 且无明文时不报错', async () => {

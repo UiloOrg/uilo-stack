@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
+import { checkHeader as checkRuleHeader } from '../packages/cli/packages/rules/src/rules-check.mjs';
+
 const CATEGORIES = ['basic', 'form', 'feedback', 'layout', 'navigation', 'overlay', 'data'];
 const RULE_TOPICS = [
   'core',
@@ -132,7 +134,7 @@ function collectRules(dir, root, projects) {
 }
 
 const SPECIAL_TYPES = {
-  'docs/uilo-rules': collectRules,
+  'docs/agents': collectRules,
   'packages/kit': collectKit,
   'packages/cli': collectCli,
 };
@@ -209,7 +211,7 @@ function checkAgents(ctx) {
     return;
   }
   const content = fs.readFileSync(file, 'utf8');
-  if (!/docs\/agents|docs\/uilo-rules/.test(content)) {
+  if (!/docs\/agents/.test(content)) {
     warn('agents-rules', `${project.label}: AGENTS.md 未指向共用规则仓`, 'AGENTS.md');
   }
   if (!/pnpm|命令|scripts/.test(content)) {
@@ -253,8 +255,17 @@ function checkRulesRoot(ctx) {
   const { project, fail } = ctx;
   checkUserReadme(ctx);
   checkAgents(ctx);
-  for (const file of ['docs/agents/README.md', 'scripts/rules-check.mjs']) {
-    if (!exists(project.dir, file)) fail('rules-index', `缺少 ${file}`, file);
+  if (!exists(project.dir, 'docs/agents/README.md')) {
+    fail('rules-index', '缺少 docs/agents/README.md', 'docs/agents/README.md');
+  }
+  if (project.dir === ctx.root) {
+    const script = [
+      'packages/cli/packages/rules/src/rules-check.mjs',
+      'scripts/rules-check.mjs',
+    ].find((file) => exists(project.dir, file));
+    if (!script) {
+      fail('rules-index', '缺少规则校验脚本', 'packages/cli/packages/rules/src/rules-check.mjs');
+    }
   }
 }
 
@@ -267,20 +278,9 @@ function checkRulesTopic(ctx) {
   if (files.length === 0)
     fail('rules-topic', '主题目录没有规则 Markdown', rel(ctx.root, project.dir));
   for (const file of files) {
-    const head = fs
-      .readFileSync(path.join(project.dir, file), 'utf8')
-      .split('\n')
-      .slice(0, 10)
-      .join('\n');
-    for (const field of ['适用', '必读级别', '关键结论', '验证', '最后更新']) {
-      if (!head.includes(field)) {
-        fail(
-          'rules-header',
-          `${file} 文件头缺少「${field}」`,
-          path.join(rel(ctx.root, project.dir), file),
-        );
-      }
-    }
+    checkRuleHeader(path.join(project.dir, file), (message) =>
+      fail('rules-header', message, path.join(rel(ctx.root, project.dir), file)),
+    );
   }
 }
 
@@ -511,9 +511,36 @@ function readRuleLinks(root) {
   return new Set([...match[1].matchAll(/'([^']+)'\s*:/g)].map((item) => item[1]));
 }
 
+function checkSymlinkMounts(ctx) {
+  const { project, declared, parentMode, rulesReal, issues } = ctx;
+  const symlinked = declared.filter((item) => isSymlink(path.join(project.dir, item)));
+  if (symlinked.length === 0) return;
+  if (!parentMode) {
+    issues.push(
+      issue('error', 'rules-mount', `${project.label}: 独立仓规则目录不得为软链`, '.gitmodules'),
+    );
+    return;
+  }
+  for (const item of symlinked) {
+    const target = path.join(project.dir, item);
+    let actual;
+    try {
+      actual = fs.realpathSync(target);
+    } catch {
+      issues.push(issue('error', 'rules-mount', `${project.label}/${item}: 软链无法解析`));
+      continue;
+    }
+    if (!actual.startsWith(rulesReal)) {
+      issues.push(issue('error', 'rules-mount', `${project.label}/${item}: 软链指向非法位置`));
+    }
+  }
+}
+
 function checkRuleMount(root, project, ruleLinks) {
   const declared = gitmodulePaths(project.dir).filter((item) => item.startsWith('docs/agents'));
   const issues = [];
+  const parentMode = fs.existsSync(path.join(root, 'docs', 'agents'));
+  const rulesReal = parentMode ? fs.realpathSync(path.join(root, 'docs', 'agents')) : null;
   if (STRICT_SUBMODULE_TYPES.has(project.type) && declared.length === 0) {
     issues.push(
       issue(
@@ -524,16 +551,7 @@ function checkRuleMount(root, project, ruleLinks) {
       ),
     );
   }
-  if (declared.some((item) => isSymlink(path.join(project.dir, item)))) {
-    issues.push(
-      issue(
-        'error',
-        'rules-mount',
-        `${project.label}: 规则声明为 submodule 但目录是软链`,
-        '.gitmodules',
-      ),
-    );
-  }
+  checkSymlinkMounts({ project, declared, parentMode, rulesReal, issues });
   if (declared.length > 0 && !fs.existsSync(path.join(project.dir, 'docs/agents/AGENTS.md'))) {
     issues.push(
       issue(
@@ -634,7 +652,7 @@ async function writeReport(root, result) {
       {
         basis: {
           projects: '根/子仓 .gitmodules + workspace 目录',
-          rules: 'AGENTS.md、execution-plan、docs/uilo-rules',
+          rules: 'AGENTS.md、execution-plan、docs/agents',
           readme: '面向用户的使用说明（安装/使用/快速开始）',
         },
         generatedAt: new Date().toISOString(),

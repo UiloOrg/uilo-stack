@@ -1,7 +1,7 @@
 # 玩物项目约定提取
 
 > 用途：从 `~/Code/work/archive-wanwu` 的组件库与业务项目提取组件开发、页面拆分、class 命名规则。
-> 性质：架构规划参考，不是规则文件，不参与 `docs/uilo-rules/docs/agents/README.md` 登记与 `test:rules` 校验。
+> 性质：架构规划参考，不是规则文件，不参与 `docs/agents/README.md` 登记与 `test:rules` 校验。
 > 结论：采用其「组件尽量拆细、页面按块拆分、BEM + page/component 前缀」的做法，但统一到 Uilo 的 Vue3 + TS + token 体系。
 > 最后更新：2026-11-04
 

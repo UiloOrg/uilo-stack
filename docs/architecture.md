@@ -39,7 +39,7 @@ Uilo 由四部分组成：
 | 备份/可观测性            | 是       | 未开始   | Compose、日志/指标/告警、备份恢复在 M10                                                   |
 | 桌面壳                   | 是       | 部分     | 单实例/深链/通知已有；托盘在 M11                                                          |
 | 订阅与支付               | 否       | 远期     | 预留数据表与接口命名                                                                      |
-| 三级 git submodule       | 是       | 完成     | 根 12 个二级；kit 69 个、cli 11 个、platform 5 个、docs/uilo-rules 8 个三级（2026-11-27） |
+| 三级 git submodule       | 是       | 完成     | 根 12 个二级；kit 69 个、cli 11 个、platform 5 个、docs/agents 8 个三级（2026-11-27） |
 
 ## 2. 术语
 
@@ -57,9 +57,9 @@ Uilo 由四部分组成：
 ### 3.1 分层
 
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
-- **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、lint-config）、`docs/uilo-rules`（规则父仓）。
-- **L2 聚合内三级**：`kit` 下按分类的组件/功能子仓 + 规则主题；`cli` 下工具包子仓；`docs/uilo-rules` 下 8 个规则主题仓（数量以 `.gitmodules` 为准）。
-- **规则挂载**：独立仓（kit、56 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/uilo-rules/core/架构与仓库.md`）。
+- **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、lint-config）、`docs/agents`（规则父仓）。
+- **L2 聚合内三级**：`kit` 下按分类的组件/功能子仓 + 规则主题；`cli` 下工具包子仓；`docs/agents` 下 8 个规则主题仓（数量以 `.gitmodules` 为准）。
+- **规则挂载**：独立仓（kit、56 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/agents/core/架构与仓库.md`）。
 
 ```text
 uilo-stack/
@@ -69,7 +69,7 @@ uilo-stack/
 │   ├── architecture.md
 │   ├── execution-plan.md
 │   ├── reference/                  # 历史参考，不是规则
-│   └── uilo-rules/                 # agent-rules 子模块（规则唯一源）
+│   └── agents/                     # agent-rules 子模块（规则唯一源）
 ├── packages/
 │   ├── runtime/
 │   │   ├── launcher/               # @uilo/launcher（Electron，private）
@@ -127,7 +127,7 @@ packages:
 - 根仓：12 个二级子模块。
 - `kit`：按分类组织的组件/功能子仓 + 规则主题（数量以 `.gitmodules` 为准）。
 - `cli`：10 个子模块（`create/dev/build/validate/publish/config/docs/rules/test-utils/lint-config`）。
-- `docs/uilo-rules`：8 个规则主题子模块。
+- `docs/agents`：8 个规则主题子模块。
 - 仓库数量以各层 `.gitmodules` 与 GitHub API 为准，新增/移除后同步更新本节。
 - 子仓独立 Git、分支 `main`；先提交推送子仓，再更新父仓指针；软链仓不记录指针。
 
@@ -137,7 +137,7 @@ packages:
 - **测试**：前端与包用 Vitest，`hub-server` 用 Jest，E2E 用 Playwright（launcher + 组件仓），`shell` 用 `cargo test`。
 - **文档**：`kit/docs` 由 `@uilo/cli-docs` 读取组件 SFC `<script>` TSDoc、`package.json.uilo`、`src/i18n/{zh-CN,en-US}.json`、`examples/*.vue`（及 `*.en-US.vue`）生成站点页面、sidebar 与双语 README。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文；README 与文档页结构一致，包含全部示例源码及对应文档站链接（`UILO_DOCS_URL` 可覆盖，默认 `https://uilo.dev`）。站内链接统一经 `locale-path.ts` 加 locale 前缀，页面骨架示例用 `uilo.flushExamples` 贴边。父仓 `docs:gen` 末尾通过 `packages/kit/scripts/sync-readmes.mjs` 逐个同步全部子仓 README；生成物入库，缺失英文翻译记录到 `packages/kit/docs/i18n-missing.json`。
 - **发布**：根 Changesets 管理聚合版本；组件独立版本；内部包发布顺序 `kit-tokens` → `kit-style` → `kit-config` / `kit-overlay` / hooks → 组件 → `@uilo/kit`。当前内部包发布到本地 Verdaccio：`pnpm publish:internal`（预览）/ `pnpm publish:internal:apply`，按依赖拓扑发布并以 npm pack SRI 做同版本覆盖判定；组件仓在空目录安装并连续两次 `ci` 通过（`pnpm verify:components`）。
-- **规则**：`docs/uilo-rules` 为唯一手改来源；子仓 `test:rules` 统一执行 `uilo-rules check`（含 `check-sub-components`、`check-i18n`）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
+- **规则**：`docs/agents` 为唯一手改来源；子仓 `test:rules` 统一执行 `uilo-rules check`（含 `check-sub-components`、`check-i18n`）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
 
 ### 3.6 约定
 
@@ -679,7 +679,7 @@ hub-server/src/common/
 - 平台图标由 Hub/CDN 托管，不打入壳与 resources。
 - 地区判定只依赖系统区域与用户选择，不采集 IP。
 - 一期 OS 代码签名采用自签（Windows 自签证书、macOS ad-hoc/自签），用户需手动信任；正式发布前替换为正式证书与公证。包内容签名（Ed25519）一期就启用，与 OS 代码签名是两套机制。
-- 详细清单见 `docs/uilo-rules/security/安全基线.md`、`docs/uilo-rules/identity/身份与权限.md`。
+- 详细清单见 `docs/agents/security/安全基线.md`、`docs/agents/identity/身份与权限.md`。
 
 ## 19. Hub API 草案
 
@@ -832,7 +832,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 挂载方式：
 
-- 根仓 `docs/uilo-rules` 挂 `agent-rules` 父仓，递归检出得到全部规则。
+- 根仓 `docs/agents` 挂 `agent-rules` 父仓，递归检出得到全部规则。
 - 子仓按需挂主题子仓到 `docs/agents/<主题>/`，例如 launcher 挂 `core + testing + frontend + security + release + desktop`，`lint-config` 只挂 `core`。
 - 挂载后是 detached HEAD，只读；修改规则只能在规则仓提交，使用侧只更新指针。
 - 同步单向：`git submodule update --remote` 或脚本批量 bump 指针，再提交指针变更。
@@ -848,10 +848,10 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 | 场景                          | 规则目录形态                                                            | 初始化                                                            |
 | ----------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| 完整项目（`uilo-stack` 全量） | 子仓 `docs/agents/<主题>` 为相对软链，指向根仓 `docs/uilo-rules/<主题>` | `git submodule update --init`（不递归）→ `pnpm rules:link`        |
+| 完整项目（`uilo-stack` 全量） | 子仓 `docs/agents/<主题>` 为相对软链，指向根仓 `docs/agents/<主题>` | `git submodule update --init`（不递归）→ `pnpm rules:link`        |
 | 独立子仓开发                  | 子仓 `docs/agents/<主题>` 为 submodule                                  | `git clone --recurse-submodules` 或 `git submodule update --init` |
 
-规则实体只保留一份：完整项目里由根仓 `docs/uilo-rules` 持有，子仓不再各自检出规则副本。
+规则实体只保留一份：完整项目里由根仓 `docs/agents` 持有，子仓不再各自检出规则副本。
 
 约定：
 
@@ -859,10 +859,10 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 - 脚本先用 `git update-index --skip-worktree` 抑制状态噪声，避免 `git status` 把 gitlink 变软链当成改动。
 - 子仓有未提交改动时脚本拒绝替换；`--restore` 可恢复 submodule。
 - 软链用相对路径（Windows 用 junction），不写绝对路径。
-- `pnpm rules:sync:check` 校验软链指向与子库索引；迁移期 `docs/uilo-rules` 不存在时自动跳过。
+- `pnpm rules:sync:check` 校验软链指向与子库索引；`docs/agents` 未初始化时自动跳过。
 - 提交仍以 submodule 结构为准；完整项目下不提交子仓的软链变更。
 
-> 迁移已完成：根仓不再保留 `docs/agents/*.md` 副本，规则实体在 `docs/uilo-rules` 父仓与 8 个主题子仓；各子仓规则目录由 submodule 或软链提供。
+> 迁移已完成：根仓不再保留规则散篇副本，规则实体在 `docs/agents` 父仓与 8 个主题子仓；各子仓规则目录由 submodule 或软链提供。
 
 - 每个专题以 Skill frontmatter（`name` + `description`）开头，首屏保留 `## 关键结论`；校验用 `uilo-rules validate` 与 `uilo-rules check-rules`。
 - `npm run test:rules` 执行校验；未登记或死链视为失败。
@@ -888,12 +888,12 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 ### 25.4 发布前必测
 
-`docs/uilo-rules/testing/发布前必测.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `pnpm test:release:gate`。
+`docs/agents/testing/发布前必测.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `pnpm test:release:gate`。
 
 ### 25.5 前端样式与组件
 
-- 样式规范：`docs/uilo-rules/frontend/前端样式规范.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
-- 组件规范：`docs/uilo-rules/frontend/组件规范.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
+- 样式规范：`docs/agents/frontend/前端样式规范.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
+- 组件规范：`docs/agents/frontend/组件规范.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
 - tokens：`packages/kit/packages/core/src/styles/tokens.css`（primitive / semantic / dark 映射）。
 - skill：`.kilo/skills/uilo-ui-style/SKILL.md`，agent 写样式前自动加载。
 - 外部参考：`docs/reference/design-systems.md`（Material 3、Apple HIG、Fluent 2、Primer、Carbon、Polaris、Spectrum、Ant Design、WAI-ARIA APG、DTCG）。
@@ -981,7 +981,7 @@ packages/kit/
 │       ├── canvas/               # @uilo/kit-canvas
 │       ├── script/               # @uilo/kit-script
 │       ├── env/                  # @uilo/kit-env
-│       ├── location/             # @uilo/kit-location
+│       ├── location/             # @uilo/kit-navigation
 │       └── i18n/                 # @uilo/kit-i18n
 ├── docs/                         # 唯一文档站
 ├── scripts/                      # 构建/文档/校验脚本
@@ -1065,7 +1065,7 @@ commons / hooks / functions（基础与前端类库）
 | `@uilo/kit-use-id`                 | hooks     | **独立 Git 仓 + submodule** | 稳定 id                                               |
 | `@uilo/kit-use-controllable-state` | hooks     | **独立 Git 仓 + submodule** | 受控/非受控状态                                       |
 | `@uilo/kit-use-async-action`       | hooks     | **独立 Git 仓（基础子库）** | 异步动作并发去重与 loading                            |
-| `@uilo/kit-location`               | functions | **独立 Git 仓（基础子库）** | 导航核心：push/replace、插件管道、跳转策略、透传参数  |
+| `@uilo/kit-navigation`               | functions | **独立 Git 仓（基础子库）** | 导航核心：push/replace、插件管道、跳转策略、透传参数  |
 | `@uilo/kit-i18n`                   | functions | **独立 Git 仓（基础子库）** | 前端运行时多语言：对象访问、ICU、Vue 集成             |
 | `@uilo/kit-popup`                  | overlay   | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                       |
 
@@ -1102,7 +1102,7 @@ commons / hooks / functions（基础与前端类库）
 
 - `.gitmodules` 允许以下条目：
   - `packages/<category>/<name>`（七个组件分类，含基础子库 `overlay/popup`）；
-  - `packages/commons/<name>`、`packages/hooks/<name>`、`packages/functions/<name>`（基础与函数子库，含 `functions/location`、`functions/i18n`）；
+  - `packages/commons/<name>`、`packages/hooks/<name>`、`packages/functions/<name>`（基础与函数子库，含 `functions/navigation`、`functions/i18n`）；
   - `docs/agents/{core,testing,frontend}`（3 个规则 submodule）。
 - commons/hooks/functions 与组件一样是独立 Git 仓（submodule），不得回退为 kit 仓内包，也不得跨库合并。`test-utils`、`lint-config` 属工具链，必须在 `cli/packages/`，不得回流 `platform/`。
 - 父 kit 必须可单独 `git clone --recurse-submodules` 后独立开发；提交结构固定为规则 submodule。
@@ -1139,7 +1139,7 @@ commons / hooks / functions（基础与前端类库）
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Vue 2 / 旧移动端基建    | event-utils、fastclick、flexible、vueRuntimeHelpers、iconFont/wIconfont、numToRem、mixins/touch、preventBack、lazy-component、better-scroll、occupying、load-dialog              | Vue 3 / 现代浏览器已有替代；保留会造成双套机制（`wrapper` 的三态编排迁为 `UAsyncContent` + `useAsyncAction`） |
 | 平台/SDK 能力           | request/httpRequest、user、logger、uaParse、externals、wxSdk、imSdk、imEncryption、player、resourceCenter、base-mall/mallConfig、errorClassify、addAppHeader、baseShare、getWxQr | 归属 `@uilo/shared`/`@uilo/sdk`/`@uilo/tracker` 或业务应用                                                    |
-| 前端库（kit functions） | location*、envUtils、injectScript、canvas2image（通用导出）、copyText                                                                                                            | 前端函数/类库，迁 `@uilo/kit-location` / `kit-env` / `kit-script` / `kit-canvas` / `kit-clipboard`            |
+| 前端库（kit functions） | location*、envUtils、injectScript、canvas2image（通用导出）、copyText                                                                                                            | 前端函数/类库，迁 `@uilo/kit-navigation` / `kit-env` / `kit-script` / `kit-canvas` / `kit-clipboard`            |
 | 移动端交互              | refresh、scroll、index-list、wall、tabs-bar、touch                                                                                                                               | 桌面 Launcher/Admin 不使用；需要时按产品单独实现                                                              |
 | 业务组件                | shop-level、commission-tag、live-small-card、red-bag-img、banner-resource、bottom-x、FixedBuoy、LocationLink、share-dialog                                                       | 单一业务语义，复用价值低                                                                                      |
 | 媒体                    | video                                                                                                                                                                            | 播放器属于平台媒体能力或第三方库，不放进基础 UI                                                               |
@@ -1175,7 +1175,7 @@ commons / hooks / functions（基础与前端类库）
 - 版本读各自 `package.json`；子应用从 `AppContext` 的 `appId` / `version` / `hostVersion` 读取。
 - 语言用 `Accept-Language`，不塞进 UA。
 - 服务端解析后写入请求上下文，用于版本偏斜、兼容提示、遥测与审计；不作为鉴权。
-- 详见 `docs/uilo-rules/frontend/国际化.md` 与 `docs/uilo-rules/api/hub-api.md`。
+- 详见 `docs/agents/frontend/国际化.md` 与 `docs/agents/api/hub-api.md`。
 
 ### 28.3 组件文档多语言
 

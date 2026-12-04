@@ -62,7 +62,7 @@ const resolvePath = (target) => {
 const exists = (target) => fs.existsSync(target) || isSymlink(target);
 
 export function createRulesLinker({ root, mode = 'link', dryRun = false, strict = false }) {
-  const rulesRoot = path.join(root, 'docs', 'uilo-rules');
+  const rulesRoot = path.join(root, 'docs', 'agents');
   const rulesRel = path.relative(root, rulesRoot);
   const failures = [];
   const skipped = [];
@@ -296,7 +296,8 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     const linkPath = path.join(subRepo, rel);
     const target = path.join(rulesRoot, theme);
     if (!isSymlink(linkPath)) {
-      fail(`${relOf(linkPath)} 不是软链`);
+      if (isSubmodule(subRepo, rel) && fs.existsSync(path.join(linkPath, 'README.md'))) return;
+      fail(`${relOf(linkPath)} 既不是软链也不是已初始化的规则 submodule`);
       return;
     }
     const actual = resolvePath(linkPath);

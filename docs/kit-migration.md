@@ -2,7 +2,7 @@
 
 > 状态：执行中（2026-11-16 制定，2026-11-27 同步当前结构）
 > 适用：`packages/kit` 的组件子库新增、功能补齐与 base-vue 能力判定
-> 依据：`docs/architecture.md` §27、`docs/uilo-rules/frontend/`
+> 依据：`docs/architecture.md` §27、`docs/agents/frontend/`
 > 原则：架构不变——每个组件 = 独立 npm 包 + 独立 Git 仓 + kit submodule；未发布，不做兼容。
 
 ## 1. 目标与非目标
@@ -17,7 +17,7 @@
 
 - 不做 base-vue 全量对齐。
 - 不迁移动端专属交互（下拉刷新、无限滚动、索引列表、瀑布流、触屏 mixin）。
-- 不把宿主能力（请求、用户、埋点、微信、加密、播放器）放进 kit；前端导航与运行时多语言作为 `functions` 子库进入 kit（`@uilo/kit-location`、`@uilo/kit-i18n`）。
+- 不把宿主能力（请求、用户、埋点、微信、加密、播放器）放进 kit；前端导航与运行时多语言作为 `functions` 子库进入 kit（`@uilo/kit-navigation`、`@uilo/kit-i18n`）。
 - 不保留 Vue 2 / rem / fastclick / `$on` / 过滤器 / icon font 的旧机制。
 - 不做兼容层；旧 API 直接按新设计重写。
 
@@ -64,7 +64,7 @@
 | P1     | LoadingPage（全屏加载）                | `@uilo/kit-loading-overlay` | 新组件 `ULoadingOverlay` | base-vue LoadingPage                                                        |
 | P1     | LoadingToast（居中加载）               | `@uilo/kit-loading-block`   | 新组件 `ULoadingBlock`   | base-vue LoadingToast                                                       |
 | P1     | RouterLink（vue-router）               | `@uilo/kit-link`            | 已并入 ULink             | base-vue LocationLink                                                       |
-| P1     | Location 核心                          | `@uilo/kit-location`        | 前端类库（functions）    | base-vue w-location / through-params（location-replace 方案保留、暂不实现） |
+| P1     | Location 核心                          | `@uilo/kit-navigation`        | 前端类库（functions）    | base-vue w-location / through-params（location-replace 方案保留、暂不实现） |
 | P1     | i18n 前端运行时（core/vue）            | `@uilo/kit-i18n`            | 拆分迁移（functions）    | 从 `@uilo/i18n` 拆出；服务端/CLI 留 `@uilo/i18n`                            |
 | P1     | Sticky / Affix                         | `@uilo/kit-sticky`          | 新组件                   | base-vue sticky-top                                                         |
 | P2     | Carousel                               | `@uilo/kit-carousel`        | 新组件                   | base-vue swipe                                                              |
@@ -78,7 +78,7 @@
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | 平台 / 宿主     | request/httpRequest、user、logger、uaParse、wxSdk、imSdk、imEncryption、player、resourceCenter、base-mall/mallConfig、errorClassify、addAppHeader、baseShare、getWxQr、crypto | `@uilo/shared`（跨端协议/客户端信息）/ `@uilo/sdk`（宿主能力：登录、更新、遥测、context）/ `@uilo/tracker` / 业务应用  |
 | 前端工具        | copyText、canvas2image（通用导出部分）、injectScript、externals、envUtils（浏览器/容器识别）                                                                                  | 各自独立包：`@uilo/kit-clipboard` / `@uilo/kit-canvas` / `@uilo/kit-script` / `@uilo/kit-env`；业务 CDN/海报模板归业务 |
-| location 三件套 | w-location 核心重写为 `@uilo/kit-location`；透传插件内置；四端跳转（location-replace）只保留策略扩展点，暂不实现                                                              | 迁移，见 §5.14                                                                                                         |
+| location 三件套 | w-location 核心重写为 `@uilo/kit-navigation`；透传插件内置；四端跳转（location-replace）只保留策略扩展点，暂不实现                                                              | 迁移，见 §5.14                                                                                                         |
 | 旧基建          | event-utils、fastclick、flexible、vueRuntimeHelpers、iconFont/wIconfont、numToRem、touch/preventBack mixin、lazy-component、better-scroll                                     | 删除；用 Vue 3/浏览器原生替代；wrapper 的三态编排改由 `UAsyncContent` + `useAsyncAction` 承担（见 §5.15）              |
 | 移动端交互      | refresh、scroll、index-list、wall、tabs-bar、touch                                                                                                                            | 业务应用按需实现                                                                                                       |
 | 业务组件        | shop-level、commission-tag、live-small-card、red-bag-img、banner-resource、bottom-x、FixedBuoy、share-dialog、hdp、content、callapp                                           | 业务应用                                                                                                               |
@@ -117,7 +117,7 @@
 | lazy-component          | 异步组件包装                                                                                             | 不迁           | `defineAsyncComponent`                                   |
 | better-scroll           | 滚动库封装                                                                                               | 不迁           | 原生滚动 / overlay                                       |
 | FixedBuoy               | 可拖拽浮标、安全距离、滚动容器                                                                           | 不迁           | 移动端/业务交互                                          |
-| LocationLink            | router push/replace 包装                                                                                 | **P1**         | `ULink` 的 `to`（kit）+ `@uilo/kit-location`（导航核心） |
+| LocationLink            | router push/replace 包装                                                                                 | **P1**         | `ULink` 的 `to`（kit）+ `@uilo/kit-navigation`（导航核心） |
 | refresh                 | 下拉刷新                                                                                                 | 不迁           | 移动端交互                                               |
 | scroll                  | 无限滚动                                                                                                 | 不迁           | 移动端交互                                               |
 | index-list              | 索引列表                                                                                                 | 不迁           | 移动端交互                                               |
@@ -279,11 +279,11 @@
 - a11y：保持 `<a>` 语义、焦点环、`aria-current`；禁用时不可键盘激活。
 - 验收：内部跳转、`replace`、active/exactActive、异步守卫阻止、外部链接 hook、禁用、键盘、注入 router、320px 不溢出。
 
-### 5.14 Location（`@uilo/kit-location`）
+### 5.14 Location（`@uilo/kit-navigation`）
 
 - 定位：base-vue `w-location` + `location-plugin-through-params` 的 Vue 3 / TS 全量重写；`location-replace` 四端跳转**方案保留、暂不实现**，只落策略扩展点。
 - 与 `ULink` 的关系：`ULink` 的 `beforeNavigate` / `to` 与 location 的插件管道、跳转策略一一对应；`openExternal` 统一由 location 配置；两层各自独立、不互相依赖。
-- 仓库：独立仓 `UiloOrg/kit-location`，包 `@uilo/kit-location`，路径 `packages/kit/packages/functions/location`；规则挂三件套 submodule。
+- 仓库：独立仓 `UiloOrg/kit-navigation`，包 `@uilo/kit-navigation`，路径 `packages/kit/packages/functions/navigation`；规则挂三件套 submodule。
 - 依赖：`vue`（peer，仅 provide/useLocation 需要）；**核心零 vue-router 依赖**（路由是策略之一，`createRouterStrategy({ router })` 显式接入，类型用 duck-type `RouterLike`）；不依赖 ua/hdp/wxSdk/resource-center/callapp。
 
 #### 5.14.1 核心 API（对齐 w-location 全量）
@@ -351,7 +351,7 @@
 | logger / mallLogger                                                    | `@uilo/tracker`                                                       | 不迁 kit          |
 | user / 登录态 / tokenManager（宿主侧）                                 | `@uilo/sdk` 或 launcher 主进程 `safeStorage`                          | 不迁 kit          |
 | envUtils（纯环境判断，如 isServer/isElectron）                         | `@uilo/shared`（跨端无 DOM 部分）                                     | 不迁 kit          |
-| location*                                                              | `@uilo/kit-location`（已完成，见 §5.14）                              | 已迁移            |
+| location*                                                              | `@uilo/kit-navigation`（已完成，见 §5.14）                              | 已迁移            |
 | wxSdk / imSdk / imEncryption / player / resourceCenter                 | `@uilo/sdk` / 业务应用                                                | 不迁 kit          |
 | copyText                                                               | `@uilo/kit-clipboard`（独立仓；Clipboard API + execCommand fallback） | 迁 kit            |
 | canvas2image（通用导出部分）                                           | `@uilo/kit-canvas`（独立仓；图片源与 CDN 由调用方注入）               | 迁 kit            |
@@ -420,7 +420,7 @@
 - [x] B3-2：Image（`@uilo/kit-image`，8 项测试 + E2E + README，已发布 0.1.1）。
 - [x] B3-3：ImageViewer（`@uilo/kit-image-viewer`，6 项测试 + E2E，已发布 0.1.1）。
 - [x] B3-4：`ULoadingOverlay` / `ULoadingBlock` 拆为两个独立包（`@uilo/kit-loading-overlay` / `@uilo/kit-loading-block`，各自测试 + E2E + 命令式 API，已发布 0.1.1）。
-- [x] BL0：`@uilo/kit-location` 核心仓 + 透传插件（34 项测试 + README 场景说明）；location-replace 仅保留策略接口。
+- [x] BL0：`@uilo/kit-navigation` 核心仓 + 透传插件（34 项测试 + README 场景说明）；location-replace 仅保留策略接口。
 - [x] B4：Carousel（6 项）、Countdown（5 项）、Sticky（3 项），各自独立仓 + E2E，已发布 0.1.1。
 - [x] B5：List/Cell（title/value/icon/arrow/href/extra + 插槽/事件）、Button（loadingSize/loadingColor）、Switch（lg/onColor/offColor）、Spinner（line/point、token 色、像素尺寸）、Empty（loading/image/actionText/onAction）。
 - [x] B6：56 个组件中英文文档与演练场、docs:build、父仓指针；本机门禁 `ci:local`、`test:sub-components`、`test:i18n`、`repo-check` 0 错误、`test:rules` 通过。
@@ -513,7 +513,7 @@
 
 - 架构与子库归档：`docs/architecture.md` §27
 - 执行计划：`docs/execution-plan.md` M9
-- 组件规范：`docs/uilo-rules/frontend/组件规范.md`
-- 样式规范：`docs/uilo-rules/frontend/前端样式规范.md`
-- 文档与示例：`docs/uilo-rules/frontend/组件文档与示例.md`
-- 测试纪律：`docs/uilo-rules/testing/测试环境与纪律.md`
+- 组件规范：`docs/agents/frontend/组件规范.md`
+- 样式规范：`docs/agents/frontend/前端样式规范.md`
+- 文档与示例：`docs/agents/frontend/组件文档与示例.md`
+- 测试纪律：`docs/agents/testing/测试环境与纪律.md`

@@ -13,9 +13,9 @@ description: 编写或修改 Uilo 前端样式时使用。强制 design tokens�
 
 ## 必读
 
-1. `docs/uilo-rules/frontend/前端样式规范.md`
+1. `docs/agents/frontend/前端样式规范.md`
 2. `packages/kit/packages/commons/tokens/src/styles/tokens.css`
-3. `docs/uilo-rules/testing/测试环境与纪律.md`
+3. `docs/agents/testing/测试环境与纪律.md`
 
 ## 工作流
 

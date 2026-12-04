@@ -1,7 +1,7 @@
 # 组件外部调研记录
 
 > 用途：记录 Uilo kit 组件与主流组件库的功能对照、缺口判断与取舍。
-> 性质：参考文档，不是规则文件，不参与 `docs/uilo-rules/docs/agents/README.md` 登记与 `test:rules` 校验。
+> 性质：参考文档，不是规则文件，不参与 `docs/agents/README.md` 登记与 `test:rules` 校验。
 > 范围：2026-12-01 复核本轮已实现但缺少外部调研记录的组件；`UMenu`、`UImageViewer` 的补充调研见文末。
 > 最后更新：2026-12-01
 

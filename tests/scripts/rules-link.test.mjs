@@ -18,9 +18,9 @@ async function withTemp(fn) {
 }
 
 async function writeRules(root, themes) {
-  await mkdir(join(root, 'docs', 'uilo-rules'), { recursive: true });
+  await mkdir(join(root, 'docs', 'agents'), { recursive: true });
   for (const theme of themes) {
-    const dir = join(root, 'docs', 'uilo-rules', theme);
+    const dir = join(root, 'docs', 'agents', theme);
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, '规则.md'), '# 规则\n');
   }
@@ -63,7 +63,7 @@ test('创建相对软链并指向根仓规则', async () => {
 
     const linkPath = join(root, 'packages/cli/packages/lint-config/docs/agents/core');
     assert.equal(lstatSync(linkPath).isSymbolicLink(), true);
-    assert.equal(realpathSync(linkPath), realpathSync(join(root, 'docs/uilo-rules/core')));
+    assert.equal(realpathSync(linkPath), realpathSync(join(root, 'docs/agents/core')));
   });
 });
 
@@ -89,14 +89,14 @@ test('校验能发现错误指向与悬空软链', async () => {
     await writeRules(root, ['wrong-target']);
     const linkPath = join(root, 'packages/cli/packages/lint-config/docs/agents/core');
     await mkdir(join(root, 'packages/cli/packages/lint-config/docs/agents'), { recursive: true });
-    await symlink(join(root, 'docs/uilo-rules/wrong-target'), linkPath);
+    await symlink(join(root, 'docs/agents/wrong-target'), linkPath);
 
     const wrong = createRulesLinker({ root, mode: 'check' }).run();
     assert.equal(wrong.failures.length, 1);
     assert.match(wrong.failures[0], /指向错误/);
 
     await rm(linkPath, { force: true });
-    await symlink(join(root, 'docs/uilo-rules/missing'), linkPath);
+    await symlink(join(root, 'docs/agents/missing'), linkPath);
     const dangling = createRulesLinker({ root, mode: 'check' }).run();
     assert.equal(dangling.failures.length, 1);
     assert.match(dangling.failures[0], /指向不存在/);
@@ -115,6 +115,35 @@ test('非软链的真实目录不会被覆盖', async () => {
     assert.equal(result.failures.length, 1);
     assert.match(result.failures[0], /有未提交改动|不是规则 submodule/);
     assert.equal(existsSync(join(realDir, '手写.md')), true);
+  });
+});
+
+test('独立 clone 真 submodule 通过校验', async () => {
+  await withTemp(async (root) => {
+    await writeRules(root, ['core']);
+    const source = join(root, 'agent-rules-core');
+    await mkdir(source, { recursive: true });
+    execFileSync('git', ['init', '-q'], { cwd: source });
+    await writeFile(join(source, 'README.md'), '# core\n');
+    await writeFile(join(source, '规则.md'), '# 规则\n');
+    execFileSync('git', ['add', '.'], { cwd: source });
+    execFileSync(
+      'git',
+      ['-c', 'user.name=test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'init'],
+      { cwd: source },
+    );
+
+    const repo = join(root, 'packages/cli/packages/lint-config');
+    await mkdir(repo, { recursive: true });
+    execFileSync('git', ['init', '-q'], { cwd: repo });
+    execFileSync(
+      'git',
+      ['-c', 'protocol.file.allow=always', 'submodule', 'add', source, 'docs/agents/core'],
+      { cwd: repo, stdio: 'ignore' },
+    );
+
+    const result = createRulesLinker({ root, mode: 'check' }).run();
+    assert.equal(result.failures.length, 0);
   });
 });
 

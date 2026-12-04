@@ -34,8 +34,8 @@
 	path = packages/cli
 	url = git@github.com:UiloOrg/cli.git
 	branch = main
-[submodule "docs/uilo-rules"]
-	path = docs/uilo-rules
+[submodule "docs/agents"]
+	path = docs/agents
 	url = git@github.com:UiloOrg/agent-rules.git
 	branch = main
 [submodule "packages/runtime/shell"]

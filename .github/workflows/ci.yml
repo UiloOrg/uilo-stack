@@ -67,7 +67,6 @@ jobs:
           token: ${{ secrets.UILO_RULES_TOKEN }}
       - uses: ./.github/actions/setup
       - run: pnpm --filter "@uilo/kit..." --filter "@uilo/i18n..." --filter "@uilo/shared..." --filter "@uilo/tracker..." --filter "@uilo/bridge..." --filter "@uilo/cli-config..." --filter "./packages/cli/packages/*" --if-present run build
-      - run: pnpm --dir packages/hub/server exec prisma generate
       - run: node scripts/ci-packages.mjs
 
   components:

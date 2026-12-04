@@ -94,12 +94,12 @@ test('发布包缺少 repository 与 publishConfig 时给警告', async () => {
 
 test('规则主题缺少文件头字段时报错', async () => {
   await withTemp(async (root) => {
-    const dir = join(root, 'docs/uilo-rules/core');
+    const dir = join(root, 'docs/agents/core');
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, 'README.md'), '# core\n');
     await writeFile(join(dir, '规则.md'), '# 规则\n\n正文\n');
     const issues = checkProject(
-      { label: 'docs/uilo-rules/core', dir, type: 'rules-topic', repo: false },
+      { label: 'docs/agents/core', dir, type: 'rules-topic', repo: false },
       root,
     );
     assert.ok(issues.some((item) => item.level === 'error' && item.message.includes('适用')));

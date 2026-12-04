@@ -7,7 +7,7 @@ Electron 运行时只装一份，子应用拥有独立原生入口的桌面应�
 - **子应用**：独立原生引导壳（`.exe` / `.app`）+ `resources/` 资源目录，壳只负责唤起 Launcher。
 - **配套**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/kit`、`@uilo/cli`、`@uilo/lint-config`。
 
-完整设计见 [docs/architecture.md](docs/architecture.md)，规则源见 [AGENTS.project.md](AGENTS.project.md)；本地运行 `uilo-rules index --write` 生成 `AGENTS.md`。
+完整设计见 [docs/architecture.md](docs/architecture.md)，规则源见 [AGENTS.project.md](AGENTS.project.md)；`pnpm install` 自动生成 `AGENTS.md`。
 
 ## 仓库结构
 
@@ -49,6 +49,8 @@ pnpm build
 pnpm typecheck
 ```
 
+`pnpm install` 会自动生成 AGENTS.md 与 Prisma Client，无需手动生成。
+
 已有仓库补齐子模块：
 
 ```bash
@@ -73,6 +75,6 @@ pnpm registry:down
 ## 文档
 
 - [架构方案](docs/architecture.md)
-- [规则源](AGENTS.project.md)；本地运行 `uilo-rules index --write` 生成 `AGENTS.md`
-- [专题索引](docs/uilo-rules/docs/agents/README.md)
-- [Hub API 客户端方案](docs/uilo-rules/api/hub-api.md)
+- [规则源](AGENTS.project.md)；`pnpm install` 自动生成 `AGENTS.md`
+- [专题索引](docs/agents/README.md)
+- [Hub API 客户端方案](docs/agents/api/hub-api.md)

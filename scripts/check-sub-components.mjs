@@ -11,7 +11,7 @@ if (failures.length > 0) {
   console.error('复合组件 subComponents 检查失败：');
   for (const failure of failures) console.error(`- ${failure}`);
   console.error(
-    '修复：按 docs/uilo-rules/frontend/复合组件透传规范.md 实现 subComponents、测试并同步规范清单；组件独立开发时运行 `uilo-rules check-sub-components`。',
+    '修复：按 docs/agents/frontend/复合组件透传规范.md 实现 subComponents、测试并同步规范清单；组件独立开发时运行 `uilo-rules check-sub-components`。',
   );
   process.exit(1);
 }

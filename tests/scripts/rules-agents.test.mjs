@@ -56,8 +56,8 @@ test('子库写入 Skill 式索引并可校验', () => {
     assert.equal(write.actions.length, 1);
 
     const agents = fs.readFileSync(path.join(repo, 'AGENTS.md'), 'utf8');
-    assert.match(agents, /RULES-INDEX:BEGIN/);
-    assert.match(agents, /uilo-rules index --check/);
+    assert.doesNotMatch(agents, /RULES-INDEX/);
+    assert.match(agents, /接到需求必须先判断要读哪些规则/);
     assert.match(agents, /core\/演示 — 在改演示规则时使用。/);
     assert.ok(!agents.includes(root));
 
