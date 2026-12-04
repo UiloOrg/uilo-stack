@@ -37,6 +37,10 @@ const makeRepo = () => {
   );
   fs.writeFileSync(path.join(repo, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
   fs.writeFileSync(
+    path.join(repo, 'rules.config.json'),
+    JSON.stringify({ always: ['core/演示'], resident: [] }),
+  );
+  fs.writeFileSync(
     path.join(repo, 'package.json'),
     JSON.stringify({
       name: '@uilo/demo',
@@ -56,9 +60,12 @@ test('子库写入 Skill 式索引并可校验', () => {
     assert.equal(write.actions.length, 1);
 
     const agents = fs.readFileSync(path.join(repo, 'AGENTS.md'), 'utf8');
+    assert.match(agents, /^> 生成物：/);
     assert.doesNotMatch(agents, /RULES-INDEX/);
-    assert.match(agents, /接到需求必须先判断要读哪些规则/);
-    assert.match(agents, /core\/演示 — 在改演示规则时使用。/);
+    assert.match(agents, /# 必读门禁（强制，先于一切操作）/);
+    assert.match(agents, /违反视为任务未完成/);
+    assert.match(agents, /docs\/agents\/core\/演示\.md` — 启动必读全文。/);
+    assert.ok(agents.indexOf('# 必读门禁') < agents.indexOf('## 规则索引'));
     assert.ok(!agents.includes(root));
 
     const check = runAgents({ root, mode: 'check' });
@@ -72,6 +79,10 @@ test('子库写入 Skill 式索引并可校验', () => {
 test('规则变更后子库索引校验失败', () => {
   const { root, repo } = makeRepo();
   try {
+    fs.writeFileSync(
+      path.join(repo, 'rules.config.json'),
+      JSON.stringify({ always: [], resident: ['core/演示'] }),
+    );
     runAgents({ root });
     const file = path.join(repo, 'docs', 'agents', 'core', '演示.md');
     fs.writeFileSync(

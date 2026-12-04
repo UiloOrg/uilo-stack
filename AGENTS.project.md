@@ -1,14 +1,14 @@
 # Uilo Stack — 项目规则
 
 > 分级：通用规则以全局 `~/.config/kilo/AGENTS.md` 为准，此处不重复；本文件只放 Stack 常驻必读（差异/架构/红线/门禁）；细则按规则索引按需读取。
-> 修改 `runtime/launcher`、`hub/server`、发布/更新逻辑前，必须先读对应的 `docs/agents/` 专题。
+> 修改 `packages/runtime/launcher`、`packages/hub/server`、发布/更新逻辑前，必须先读对应的 `docs/agents/` 专题。
 
 ## 一、与全局的差异清单（Stack 特有 · 必读）
 
 1. **语言**：全仓 TypeScript 5.x，源码不写 JS；工具脚本可用 `.mjs`。
 2. **校验**：HTTP、IPC、环境变量、manifest 边界统一用 Zod。
 3. **更新**：asar 增量补丁 + resources 整包；发布后锁定；同版本覆盖重发用内容指纹判定。
-4. **测试**：Vitest Browser Mode（Playwright Chromium，headless；禁止 jsdom）、`hub/server` 用 Jest、E2E 用 Playwright。
+4. **测试**：Vitest Browser Mode（Playwright Chromium，headless；禁止 jsdom）、`packages/hub/server` 用 Jest、E2E 用 Playwright。
 5. **安装**：per-user（Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`）。
 6. **仓库**：三级子仓；规则源唯一在 `docs/agents`，子仓只挂载并生成 L0 索引。
 7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
@@ -49,7 +49,7 @@
 
 ## 四、提交前门禁（提交时必读）
 
-1. 首选 `pnpm ci:local`（串行 format:check → lint → lint:root → typecheck → test → test:deploy → test:rules）；至少 `pnpm lint` 与 `pnpm typecheck` 通过。
+1. 首选 `pnpm ci:local`（串行执行，步骤以 `scripts/local-ci.mjs` 为准）；至少 `pnpm lint` 与 `pnpm typecheck` 通过。
 2. 改动包对应测试通过；发布/更新跑 `pnpm test:release:gate`；规则/文档跑 `pnpm test:rules`。
 3. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/testing/测试环境与纪律.md`。
 4. 临时脚本删除；测试现场按通过/失败分别处理。
@@ -64,7 +64,7 @@
 ## 六、安装初始化（必读）
 
 - `pnpm install` 的根 `postinstall`（`scripts/init-workspace.mjs`）自动生成根/子仓 `AGENTS.md`，并为子仓生成 `rules.config.mjs`。
-- 根 `rules.config.ts` 是唯一配置源；`always` 为会话必读，`resident` 构建时全文内联到 `AGENTS.md`（保留 frontmatter）。
+- 根 `rules.config.ts` 是唯一配置源；`always` 为会话必读，`resident` 构建时全文内联到 `AGENTS.md`（frontmatter 的 name/description 渲染为引用块）。
 - 配置支持 `.ts` / `.mjs` / `.js` / `.json`，按顺序读取第一个；公共函数 `defineRulesConfig` 与类型在 `@uilo/cli-rules/config`。
 - 非 CI 在 `prepare` 自动执行 `pnpm rules:link`，CI 跳过（由 `rules:link:check` 门禁兜底）；AGENTS 生成逻辑在 `postinstall`，避免与子仓 postinstall 并发 deinit。
 - `packages/hub/server` 的 `postinstall` 自动执行 `prisma generate`；`prisma migrate` 不自动执行，需手动运行。

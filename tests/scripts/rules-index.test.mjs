@@ -69,7 +69,7 @@ test('索引产物只含相对 id 与 description', () => {
   }
 });
 
-test('必读规则生成强制读取提示且索引仍列必读', () => {
+test('必读规则在产物顶部生成门禁并列路径', () => {
   const dir = makeProject();
   try {
     write(dir, 'rules.config.json', JSON.stringify({ always: ['core/a'], resident: [] }));
@@ -79,9 +79,13 @@ test('必读规则生成强制读取提示且索引仍列必读', () => {
     });
     const config = readRulesConfig(dir);
     const agents = composeAgents(dir, rules, config);
-    assert.match(agents, /^## 强制读取（开始前必须执行）/);
-    assert.match(agents, /- `docs\/agents\/core\/a\.md`/);
-    assert.match(agents, /### 必读[\s\S]*core\/a/);
+    assert.match(agents, /^> 生成物：/);
+    assert.match(agents, /# 必读门禁（强制，先于一切操作）/);
+    assert.match(agents, /违反视为任务未完成/);
+    assert.match(agents, /`docs\/agents\/core\/a\.md` — 启动必读全文。/);
+    assert.ok(agents.indexOf('# 必读门禁') < agents.indexOf('## 规则索引'));
+    assert.doesNotMatch(agents, /### 必读门禁/);
+    assert.doesNotMatch(agents, /## 强制读取/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -114,7 +118,7 @@ test('缓存只解析变化文件', () => {
   }
 });
 
-test('resident 保留 frontmatter，索引不含 resident', () => {
+test('resident 内联正文并把 frontmatter 渲染为引用块，索引不含 resident', () => {
   const dir = makeProject();
   try {
     write(dir, 'rules.config.mjs', "export default { always: [], resident: ['core/a'] };\n");
@@ -124,9 +128,10 @@ test('resident 保留 frontmatter，索引不含 resident', () => {
     });
     const config = readRulesConfig(dir);
     const agents = composeAgents(dir, rules, config);
-    assert.match(agents, /---\nname: "rule-a"/);
-    assert.match(agents, /### 常驻[\s\S]*- core\/a/);
-    assert.match(agents, /### 必读/);
+    assert.match(agents, /# 规则 a\n\n> 规则 `rule-a` — 规则 A/);
+    assert.doesNotMatch(agents, /---\nname:/);
+    assert.doesNotMatch(agents, /### 常驻/);
+    assert.doesNotMatch(agents, /### 必读/);
     assert.match(agents, /### 按需/);
     assert.doesNotMatch(agents, /### 按需[\s\S]*- core\/a/);
     assert.doesNotMatch(agents, /RULES-INDEX/);
