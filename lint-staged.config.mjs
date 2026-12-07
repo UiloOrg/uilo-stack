@@ -1,1 +1,1 @@
-export { default } from '@uilo/lint-config/lint-staged';
+export { default } from '@uilo/lint-config/lint-staged/base';

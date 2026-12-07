@@ -16,29 +16,29 @@ Uilo 由四部分组成：
 
 一期范围（目标与当前状态；完成度以 `docs/execution-plan.md` 的 M 阶段为准；变更与缺口见 `docs/architecture/implementation-status.md`）：
 
-| 能力                     | 一期目标 | 当前状态 | 说明                                                                                      |
-| ------------------------ | -------- | -------- | ----------------------------------------------------------------------------------------- |
-| isolated 独立进程启动    | 是       | 完成     | 唯一实现的进程模式                                                                        |
-| shared 共享主进程        | 否       | 远期     | schema 保留字段，运行时与 CLI 拒绝                                                        |
-| 原生引导壳               | 是       | 完成     | Rust shell：检测/安装 Launcher、深链唤起；构建需 cargo                                    |
-| 应用市场、安装/卸载/更新 | 是       | 完成     | resources 整包覆盖更新与回滚；UI 体验在 M11 重构                                          |
-| 全局登录会话             | 是       | 完成     | Launcher 托管 refreshToken，子应用只拿短期 token                                          |
-| 错误/遥测上报            | 是       | 完成     | `@uilo/tracker` 队列与批量入库                                                            |
-| 多语言 zh-CN / en-US     | 是       | 核心完成 | Launcher、Admin、组件文档与 Hub 元数据；远程语言包待 M10                                  |
-| 国家/地区配置            | 是       | 完成     | 应用级可见性 + 版本级可下载范围                                                           |
-| 发布异步校验             | 是       | 完成     | Redis + BullMQ                                                                            |
-| 第三方开发者发布         | 是       | 部分     | 审核/协议/配额流程已有模型，M5 管理端功能未实现                                           |
-| 权限/角色/审计           | 是       | 部分     | 权限模型与守卫已有；管理操作审计随 M5 收尾                                                |
-| 管理员 2FA               | 是       | 部分     | 登录与 2FA 校验已有；管理员端管理功能未实现                                               |
-| 2FA 恢复                 | 是       | 完成     | 10 个一次性恢复码 + 超管重置                                                              |
-| 用户协议/隐私政策        | 是       | 部分     | 同意记录已有；版本化重新同意未实现                                                        |
-| 投诉/申诉                | 是       | 部分     | 数据模型与接口已有；状态机与 SLA 未完成                                                   |
-| 配额                     | 是       | 部分     | 模型与运营调整已有；发布链路验证未完成                                                    |
-| 遥测同意与保留           | 是       | 部分     | 同意与 90 天策略已有；第三方 7 天策略未完成                                               |
-| 性能上报                 | 是       | 部分     | 启动耗时已有；内存与下载耗时指标未完成                                                    |
-| 备份/可观测性            | 是       | 未开始   | Compose、日志/指标/告警、备份恢复在 M10                                                   |
-| 桌面壳                   | 是       | 部分     | 单实例/深链/通知已有；托盘在 M11                                                          |
-| 订阅与支付               | 否       | 远期     | 预留数据表与接口命名                                                                      |
+| 能力                     | 一期目标 | 当前状态 | 说明                                                                                  |
+| ------------------------ | -------- | -------- | ------------------------------------------------------------------------------------- |
+| isolated 独立进程启动    | 是       | 完成     | 唯一实现的进程模式                                                                    |
+| shared 共享主进程        | 否       | 远期     | schema 保留字段，运行时与 CLI 拒绝                                                    |
+| 原生引导壳               | 是       | 完成     | Rust shell：检测/安装 Launcher、深链唤起；构建需 cargo                                |
+| 应用市场、安装/卸载/更新 | 是       | 完成     | resources 整包覆盖更新与回滚；UI 体验在 M11 重构                                      |
+| 全局登录会话             | 是       | 完成     | Launcher 托管 refreshToken，子应用只拿短期 token                                      |
+| 错误/遥测上报            | 是       | 完成     | `@uilo/tracker` 队列与批量入库                                                        |
+| 多语言 zh-CN / en-US     | 是       | 核心完成 | Launcher、Admin、组件文档与 Hub 元数据；远程语言包待 M10                              |
+| 国家/地区配置            | 是       | 完成     | 应用级可见性 + 版本级可下载范围                                                       |
+| 发布异步校验             | 是       | 完成     | Redis + BullMQ                                                                        |
+| 第三方开发者发布         | 是       | 部分     | 审核/协议/配额流程已有模型，M5 管理端功能未实现                                       |
+| 权限/角色/审计           | 是       | 部分     | 权限模型与守卫已有；管理操作审计随 M5 收尾                                            |
+| 管理员 2FA               | 是       | 部分     | 登录与 2FA 校验已有；管理员端管理功能未实现                                           |
+| 2FA 恢复                 | 是       | 完成     | 10 个一次性恢复码 + 超管重置                                                          |
+| 用户协议/隐私政策        | 是       | 部分     | 同意记录已有；版本化重新同意未实现                                                    |
+| 投诉/申诉                | 是       | 部分     | 数据模型与接口已有；状态机与 SLA 未完成                                               |
+| 配额                     | 是       | 部分     | 模型与运营调整已有；发布链路验证未完成                                                |
+| 遥测同意与保留           | 是       | 部分     | 同意与 90 天策略已有；第三方 7 天策略未完成                                           |
+| 性能上报                 | 是       | 部分     | 启动耗时已有；内存与下载耗时指标未完成                                                |
+| 备份/可观测性            | 是       | 未开始   | Compose、日志/指标/告警、备份恢复在 M10                                               |
+| 桌面壳                   | 是       | 部分     | 单实例/深链/通知已有；托盘在 M11                                                      |
+| 订阅与支付               | 否       | 远期     | 预留数据表与接口命名                                                                  |
 | 三级 git submodule       | 是       | 完成     | 根 12 个二级；kit 69 个、cli 11 个、platform 5 个、docs/agents 8 个三级（2026-11-27） |
 
 ## 2. 术语
@@ -846,10 +846,10 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 同一套规则支持两种工作方式，按 clone 范围切换：
 
-| 场景                          | 规则目录形态                                                            | 初始化                                                            |
-| ----------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 场景                          | 规则目录形态                                                        | 初始化                                                            |
+| ----------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | 完整项目（`uilo-stack` 全量） | 子仓 `docs/agents/<主题>` 为相对软链，指向根仓 `docs/agents/<主题>` | `git submodule update --init`（不递归）→ `pnpm rules:link`        |
-| 独立子仓开发                  | 子仓 `docs/agents/<主题>` 为 submodule                                  | `git clone --recurse-submodules` 或 `git submodule update --init` |
+| 独立子仓开发                  | 子仓 `docs/agents/<主题>` 为 submodule                              | `git clone --recurse-submodules` 或 `git submodule update --init` |
 
 规则实体只保留一份：完整项目里由根仓 `docs/agents` 持有，子仓不再各自检出规则副本。
 
@@ -947,6 +947,8 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 | 父 kit         | 聚合导出、文档站、脚本、`.gitmodules`、3 个规则 submodule                                                        | 单一父仓                        | 不存放任何组件实现；必须可独立克隆开发                         |
 
 `commons`、`hooks`、`functions` 是基础层的固定分类；组件只允许放在七个组件分类下。所有子库（组件 / commons / hooks / functions）统一「一库一仓一包」，禁止跨库合并。
+
+移动端与触屏适配（含全组件分级、Table/Tree/Select 方案与 TreeSelect）见 `docs/architecture/mobile-touch-adaptation.md`；执行规则见 `docs/agents/frontend/移动端与触屏交互.md`。
 
 **分类定义**：
 
@@ -1065,7 +1067,7 @@ commons / hooks / functions（基础与前端类库）
 | `@uilo/kit-use-id`                 | hooks     | **独立 Git 仓 + submodule** | 稳定 id                                               |
 | `@uilo/kit-use-controllable-state` | hooks     | **独立 Git 仓 + submodule** | 受控/非受控状态                                       |
 | `@uilo/kit-use-async-action`       | hooks     | **独立 Git 仓（基础子库）** | 异步动作并发去重与 loading                            |
-| `@uilo/kit-navigation`               | functions | **独立 Git 仓（基础子库）** | 导航核心：push/replace、插件管道、跳转策略、透传参数  |
+| `@uilo/kit-navigation`             | functions | **独立 Git 仓（基础子库）** | 导航核心：push/replace、插件管道、跳转策略、透传参数  |
 | `@uilo/kit-i18n`                   | functions | **独立 Git 仓（基础子库）** | 前端运行时多语言：对象访问、ICU、Vue 集成             |
 | `@uilo/kit-popup`                  | overlay   | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                       |
 
@@ -1139,7 +1141,7 @@ commons / hooks / functions（基础与前端类库）
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Vue 2 / 旧移动端基建    | event-utils、fastclick、flexible、vueRuntimeHelpers、iconFont/wIconfont、numToRem、mixins/touch、preventBack、lazy-component、better-scroll、occupying、load-dialog              | Vue 3 / 现代浏览器已有替代；保留会造成双套机制（`wrapper` 的三态编排迁为 `UAsyncContent` + `useAsyncAction`） |
 | 平台/SDK 能力           | request/httpRequest、user、logger、uaParse、externals、wxSdk、imSdk、imEncryption、player、resourceCenter、base-mall/mallConfig、errorClassify、addAppHeader、baseShare、getWxQr | 归属 `@uilo/shared`/`@uilo/sdk`/`@uilo/tracker` 或业务应用                                                    |
-| 前端库（kit functions） | location*、envUtils、injectScript、canvas2image（通用导出）、copyText                                                                                                            | 前端函数/类库，迁 `@uilo/kit-navigation` / `kit-env` / `kit-script` / `kit-canvas` / `kit-clipboard`            |
+| 前端库（kit functions） | location*、envUtils、injectScript、canvas2image（通用导出）、copyText                                                                                                            | 前端函数/类库，迁 `@uilo/kit-navigation` / `kit-env` / `kit-script` / `kit-canvas` / `kit-clipboard`          |
 | 移动端交互              | refresh、scroll、index-list、wall、tabs-bar、touch                                                                                                                               | 桌面 Launcher/Admin 不使用；需要时按产品单独实现                                                              |
 | 业务组件                | shop-level、commission-tag、live-small-card、red-bag-img、banner-resource、bottom-x、FixedBuoy、LocationLink、share-dialog                                                       | 单一业务语义，复用价值低                                                                                      |
 | 媒体                    | video                                                                                                                                                                            | 播放器属于平台媒体能力或第三方库，不放进基础 UI                                                               |
