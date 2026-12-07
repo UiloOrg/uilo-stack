@@ -73,6 +73,7 @@ const steps = [
   { name: 'test:i18n', command: pnpm, args: ['test:i18n'] },
   { name: 'test:docs', command: pnpm, args: ['test:docs'] },
   { name: 'test:tokens', command: pnpm, args: ['test:tokens'] },
+  { name: 'test:units', command: pnpm, args: ['test:units'] },
   { name: 'test:rules', command: pnpm, args: ['test:rules'] },
   { name: 'test:sub-components', command: pnpm, args: ['test:sub-components'] },
   { name: 'repo-check', command: pnpm, args: ['repo-check'] },

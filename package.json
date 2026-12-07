@@ -61,6 +61,7 @@
     "test:rules": "node packages/cli/packages/rules/src/cli.mjs validate --root . && node packages/cli/packages/rules/src/cli.mjs index --check --root . && node packages/cli/packages/rules/src/cli.mjs check-rules --root . && node packages/cli/packages/rules/src/cli.mjs agents --check && node scripts/rules-link.mjs --check && node --test tests/scripts/rules-config.test.mjs tests/scripts/rules-link.test.mjs tests/scripts/rules-check.test.mjs tests/scripts/rules-index.test.mjs tests/scripts/rules-agents.test.mjs",
     "test:sub-components": "node scripts/check-sub-components.mjs && node --test packages/cli/packages/rules/tests/sub-components.test.mjs",
     "test:tokens": "node packages/kit/packages/commons/tokens/scripts/generate-token-types.mjs --check && node scripts/check-tokens.mjs",
+    "test:units": "pnpm --filter @uilo/kit units:check",
     "typecheck": "turbo run typecheck",
     "verify:components": "node scripts/verify-component-install.mjs",
     "version-packages": "changeset version"
