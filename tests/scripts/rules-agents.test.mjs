@@ -26,7 +26,7 @@ metadata:
 
 const makeRepo = () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-rules-agents-'));
-  const repo = path.join(root, 'packages', 'demo');
+  const repo = path.join(root, 'packages', 'kit', 'packages', 'demo');
   fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
   fs.mkdirSync(path.join(repo, 'docs', 'agents', 'core'), { recursive: true });
   fs.writeFileSync(path.join(repo, 'docs', 'agents', 'core', '演示.md'), RULE);
@@ -106,6 +106,32 @@ test('子库缺少规则 CLI 依赖时失败', () => {
     fs.writeFileSync(pkgFile, JSON.stringify(pkg));
     const result = runAgents({ root });
     assert.ok(result.failures.some((item) => item.includes('@uilo/cli-rules')));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('子库 AGENTS.project.md 含通用模板内容时失败', () => {
+  const { root, repo } = makeRepo();
+  try {
+    fs.writeFileSync(
+      path.join(repo, 'AGENTS.project.md'),
+      '# 演示\n\n- 文档：`pnpm docs:gen`。全量门禁：`pnpm ci`。\n',
+    );
+    const result = runAgents({ root, mode: 'check' });
+    assert.ok(result.failures.some((item) => item.includes('通用模板内容')));
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('子库缺少 AGENTS.project.md 只告警不失败', () => {
+  const { root, repo } = makeRepo();
+  try {
+    fs.rmSync(path.join(repo, 'AGENTS.project.md'));
+    const result = runAgents({ root });
+    assert.deepEqual(result.failures, []);
+    assert.ok(result.warnings.some((item) => item.includes('缺少 AGENTS.project.md')));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

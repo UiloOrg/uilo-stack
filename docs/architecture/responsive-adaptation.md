@@ -115,7 +115,7 @@
 - 顺序：tokens → style/unit → 组件子仓（拓扑排序）→ kit 聚合 → docs。
 - 提供 codemod：`--uilo-unit` 布局 rem、固定宽度、`px()` 调用点。
 - 子仓独立 CI；父仓只聚合；回滚以 tokens 版本为锚点。
-- `@uilo/kit-unit` 的 `px()` 改为纯 px；`isMobileUnitMode` 保留检测但不再用于布局单位；迁移指南说明。
+- `@uilo/kit-unit` 的 `px()` 输出 `calc(n * var(--uilo-unit))`、`toFontUnit()` 输出 `calc(n * var(--uilo-font-unit))`；`isMobileUnitMode` 保留检测但不再用于布局单位；迁移指南说明。
 
 ## 8. 实施阶段
 
@@ -128,7 +128,7 @@
 
 - `--uilo-unit` 在触屏保持 `1px`；新增 `--uilo-font-unit: 0.0625rem`，所有字号 token 改用 font-unit。
 - 触屏字号 12/13/14→13/14/16；`--uilo-control-height-touch: 44px`；输入字号 `max(16px, 1rem)`；`data-uilo-mobile="off"` 回退字号与控件高度。
-- `@uilo/kit-unit`：`px()`/`toUnit()` 始终 px；新增 `toFontUnit()`；`isMobileUnitMode()` 只做行为判断。
+- `@uilo/kit-unit`：`px()`/`toUnit()` 输出 `calc(n * var(--uilo-unit))`，`toFontUnit()` 默认输出 `calc(n * var(--uilo-font-unit))`；`isMobileUnitMode()` 只做行为判断。
 - 规则/架构/迁移/指南/AGENTS 红线已同步；文档站加入 `<meta name="text-scale" content="scale">`，代码字号改 rem。
 - 验证：token 触屏测试 5/5、unit 8/8、tokens/unit 构建、kit typecheck 通过；按根字号 20 验证“字号放大、布局 px 不变”。
 - 已知阻塞（非本方案引入）：tokens 对比度测试仍因工作区焦点环改动失败；`test:rules` 因 9 个表单子仓未登记失败；文档站 auto-complete 页引用了不存在的 `FeaturesDemo.vue`。
