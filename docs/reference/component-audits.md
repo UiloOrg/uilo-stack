@@ -2,8 +2,8 @@
 
 > 用途：记录 Uilo kit 组件与主流组件库的功能对照、缺口判断与取舍。
 > 性质：参考文档，不是规则文件，不参与 `docs/agents/README.md` 登记与 `test:rules` 校验。
-> 范围：2026-12-01 复核本轮已实现但缺少外部调研记录的组件；`UMenu`、`UImageViewer` 的补充调研见文末。
-> 最后更新：2026-12-01
+> 范围：2026-12-01 复核本轮已实现但缺少外部调研记录的组件；`UMenu`、`UImageViewer`、`UCascader`，以及 2026-12-08 补充的日期时间族、`UTransfer`、`UInputOtp`、`UAutoComplete`、`UMentions` 见文末。
+> 最后更新：2026-12-08
 
 ## 结论
 
@@ -77,10 +77,20 @@
 
 ## 后续补充
 
-| 组件           | 参考库                                                     | 当前已覆盖                                                                  | 缺口与取舍                                                                | 决策   |
-| -------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ------ |
-| `UMenu`        | Ant Menu、Element Plus Menu、Radix NavigationMenu          | 纵向/水平、折叠图标、禁用项、受控选中、select、导航语义与可访问名称         | 补齐方向键/Home/End、跳过禁用项、`aria-orientation`；子菜单与横向省略后置 | 已增强 |
-| `UImageViewer` | Ant Image preview、Element Plus Image Viewer、Radix Dialog | 全屏/内联、缩放、旋转、拖动、双指、滚轮、方向键、指示器、焦点恢复、减少动画 | 补齐模态焦点循环、Esc 开关、滚轮开关、缩放步长/上下限、内联非模态语义     | 已增强 |
+| 组件              | 参考库                                                                                                          | 当前已覆盖                                                                                                                                                                                                          | 缺口与取舍                                                                                                                                                                                                                                                  | 决策   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `UMenu`           | Ant Menu、Element Plus Menu、Radix NavigationMenu                                                               | 纵向/水平、折叠图标、禁用项、受控选中、select、导航语义与可访问名称                                                                                                                                                 | 补齐方向键/Home/End、跳过禁用项、`aria-orientation`；子菜单与横向省略后置                                                                                                                                                                                   | 已增强 |
+| `UImageViewer`    | Ant Image preview、Element Plus Image Viewer、Radix Dialog                                                      | 全屏/内联、缩放、旋转、拖动、双指、滚轮、方向键、指示器、焦点恢复、减少动画                                                                                                                                         | 补齐模态焦点循环、Esc 开关、滚轮开关、缩放步长/上下限、内联非模态语义                                                                                                                                                                                       | 已增强 |
+| `UCascader`       | Ant Cascader、Element Plus Cascader、Arco Cascader、Naive NCascader、Vant Cascader                              | 逐级单选/多选、搜索与路径高亮、`changeOnSelect`、`expandTrigger`、标签折叠、`loading`、只读/禁用/错误/必填、键盘、移动端层级 tabs、`subComponents` 透传                                                             | 补齐 `fieldNames`、`lazy/loadData`、`filterMethod`、`separator`、`showCheckedStrategy`、`focus/blur/visible-change/remove-tag`；`emitPath`、树形 checkbox 勾选与 `show-all-levels` 明确不做                                                                 | 已补齐 |
+| `UCalendar`       | Ant Calendar、Element Plus Calendar、Arco Calendar、Naive Calendar、Vant Calendar、Ant Design Mobile DatePicker | 单选/范围、min/max、disabledDate、周序号、showToday、firstDayOfWeek、只读/禁用、键盘网格、年月快选、触屏滑动、ARIA                                                                                                  | 补齐 `cell` 插槽、`firstDayOfWeek` 0–6、`goMonth/selectDate`；不做 multiple/headerRender/maxRange                                                                                                                                                           | 已补齐 |
+| `UDatePicker`     | Ant、Element Plus、Arco、Naive、Vant Calendar、Ant Design Mobile DatePicker                                     | date/month/year/quarter、范围双月、needConfirm、maxRange、shortcuts、editable、showToday、clearable、状态、min/max/disabledDate、触屏面板、subComponents                                                            | 补齐 `singlePanel`、`panelChange`、`cell` 插槽透传；不做 valueFormat/multiple/showTime/unlinkPanels/start-endPlaceholder                                                                                                                                    | 已补齐 |
+| `UTimePicker`     | Ant、Element Plus、Arco、Naive、Ant Design Mobile、Vant                                                         | 字符串/范围、format、step、showNow、needConfirm、stepHint、min/max、状态、mobileMode、subComponents、触屏滚轮吸附                                                                                                   | 补齐 disabledHours/Minutes/Seconds、hideDisabledOptions、hourStep/secondStep、defaultTime、changeOnScroll；不做 12 小时制/受控 open/editable/valueFormat/时区                                                                                               | 已补齐 |
+| `UDateTimePicker` | Ant DatePicker showTime、Element Plus datetime、Arco、Naive、Ant Design Mobile、Vant                            | Date/ISO、format 秒列、min/max、minTime/maxTime、step、disabledDate、firstDayOfWeek、showWeekNumbers、今天/现在、状态、mobileMode/mobileLayout、subComponents                                                       | 同批补时间列能力；不做 12 小时制/受控 open/precision/tillNow/renderExtraFooter/范围 order/时区                                                                                                                                                              | 已补齐 |
+| `UTransfer`       | Ant、Element Plus、Arco、Naive（Vant/Ant Design Mobile 无同名）                                                 | dataSource/modelValue、titles、searchable/filterable、selectAll、oneWay、targetOrder、状态、emptyText、size/listHeight、item/empty 插槽、subComponents、search/selectChange/change/confirm、触屏逐项                | 补齐 `filterMethod`、`status`、`move`、`footer`；不做受控 selectedKeys/rowKey/actions/virtualScroll/pagination/simple                                                                                                                                       | 已补齐 |
+| `UInputOtp`       | Ant Input.OTP、shadcn InputOTP、HeroUI（Element/Arco/Vant/Ant Design Mobile 无同名）                            | length、modelValue、type、mask、formatter、autoComplete、separator、disabled/readOnly、size、status、autoSubmit、cellLabel、aria*、update/change/complete/focus/blur                                                | 补齐 `pattern`、`inputMode`、`name`、`input`、`warning`、`blur()`；不做组合 Group/Slot/variant/整值正则/RTL/函数式分隔符                                                                                                                                    | 已补齐 |
+| `UAutoComplete`   | Ant、Element Plus、Arco、Naive、MUI、shadcn Combobox（Ant Design Mobile/Vant 无独立）                           | options/fetchSuggestions/debounce/minLength/clearable/triggerOnFocus/selectWhenUnmatched/highlightFirstItem/loopNavigation/hideLoading/allowFreeInput/mobileMode/subComponents；update/search/change/select；多插槽 | 补齐 `filterOption`、`caseSensitive`、`placement`、`focus/blur`、`blur()`；不做受控 open/backfill/multiple/groupBy/popupRender/虚拟滚动；移动端改为内联候选                                                                                                 | 已补齐 |
+| `UMentions`       | Ant Mentions、Naive Mention（Element/Arco/Vant/shadcn/MUI 无）                                                  | modelValue/options/trigger/prefix/split/whole/filterable/rows/maxlength/loading/emptyText/mobileMode/subComponents；update/search/select                                                                            | 补齐 `filterOption`、`validateSearch`、`invalid`、`required`、`size`、`placement`、`focus/blur`、option/empty/loading 插槽；不做 autoSize/type=textarea/allowClear/远程 fetch；移动端改为内联候选                                                           | 已补齐 |
+| `UTreeSelect`     | Ant、Element Plus、Arco、Naive、Ant Design Mobile、Vant                                                         | 单选/多选、勾选联动、checkStrictly、showCheckedStrategy、搜索与自定义过滤、路径、默认/受控展开、清除、禁用、错误、移动 sheet/columns/drill、subComponents、node/prefix/suffix/empty/footer 插槽                     | 补齐 fieldNames、readOnly、min/max、needConfirm、open/defaultOpen、update:open/focus/blur、tag/maxTagPlaceholder/loading/标题与 footer 插槽；不做 loadData/labelInValue/maxTagCount=responsive/virtual/treeDataSimpleMode/popupRender/treeLine/switcherIcon | 已补齐 |
 
 补充来源：
 
@@ -90,6 +100,32 @@
 - Ant Design Image：https://ant.design/components/image
 - Element Plus Image：https://element-plus.org/en-US/component/image.html
 - Radix Dialog：https://www.radix-ui.com/primitives/docs/components/dialog
+- Ant Design Cascader：https://ant.design/components/cascader
+- Element Plus Cascader：https://element-plus.org/en-US/component/cascader.html
+- Arco Design Cascader：https://arco.design/vue/component/cascader
+- Naive UI Cascader：https://www.naiveui.com/en-US/os-theme/components/cascader
+- Vant Cascader：https://vant-ui.github.io/vant/#/en-US/cascader
+- Ant Design DatePicker：https://ant.design/components/date-picker
+- Ant Design TimePicker：https://ant.design/components/time-picker
+- Ant Design Transfer：https://ant.design/components/transfer
+- Ant Design Mentions：https://ant.design/components/mentions
+- Ant Design AutoComplete：https://ant.design/components/auto-complete
+- Ant Design Input.OTP：https://ant.design/components/input#input-otp
+- Element Plus DatePicker：https://element-plus.org/en-US/component/date-picker.html
+- Element Plus TimePicker：https://element-plus.org/en-US/component/time-picker.html
+- Element Plus Transfer：https://element-plus.org/en-US/component/transfer.html
+- Arco Design DatePicker：https://arco.design/vue/component/date-picker
+- Arco Design TimePicker：https://arco.design/vue/component/time-picker
+- Arco Design Transfer：https://arco.design/vue/component/transfer
+- Naive UI DatePicker：https://www.naiveui.com/en-US/os-theme/components/date-picker
+- Naive UI TimePicker：https://www.naiveui.com/en-US/os-theme/components/time-picker
+- Naive UI Transfer：https://www.naiveui.com/en-US/os-theme/components/transfer
+- Naive UI Mention：https://www.naiveui.com/en-US/os-theme/components/mention
+- Vant Calendar：https://vant-ui.github.io/vant/#/en-US/calendar
+- Vant DatePicker：https://vant-ui.github.io/vant/#/en-US/date-picker
+- Vant TimePicker：https://vant-ui.github.io/vant/#/en-US/time-picker
+- Ant Design Mobile DatePicker：https://mobile.ant.design/components/date-picker
+- Ant Design Mobile AutoComplete：https://mobile.ant.design/components/auto-complete
 
 ## 联动修复
 
