@@ -409,14 +409,14 @@ sequenceDiagram
 
 ### 10.1 覆盖范围与方案
 
-| 端         | 方案                                                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------------------------------------- |
-| Launcher   | `@uilo/kit-i18n` + JSON 语言包；系统语言检测 + 手动覆盖；持久化设置                                                  |
-| Hub Admin  | `@uilo/kit-i18n` + JSON 语言包；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言                 |
-| @uilo/kit  | 组件不硬编码文案；`UiloConfigProvider` 接收 locale、文案字典、theme/brand/token 覆盖；内置 zh-CN/en-US 与 light/dark |
-| Hub 元数据 | `AppTranslation` 按 locale 独立字段，后台按语言 tab 维护                                                             |
-| Hub 接口   | `Accept-Language` 返回本地化 `message`；稳定 `code` 供前端翻译                                                       |
-| 子应用模板 | CLI 模板内置 `@uilo/kit-i18n` + `locales/`；默认取 `AppContext.locale`；开发者自行翻译                               |
+| 端         | 方案                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Launcher   | `@uilo/kit-i18n` + JSON 语言包；系统语言检测 + 手动覆盖；持久化设置                                                                                    |
+| Hub Admin  | `@uilo/kit-i18n` + JSON 语言包；账号优先 + 本地缓存：登录后以 `User.locale` 为准，未登录用浏览器语言                                                   |
+| @uilo/kit  | 组件不硬编码文案；`createUiloConfig` 实例与 `UiloConfigProvider` 子作用域接收 locale、文案字典、theme/brand/token 覆盖；内置 zh-CN/en-US 与 light/dark |
+| Hub 元数据 | `AppTranslation` 按 locale 独立字段，后台按语言 tab 维护                                                                                               |
+| Hub 接口   | `Accept-Language` 返回本地化 `message`；稳定 `code` 供前端翻译                                                                                         |
+| 子应用模板 | CLI 模板内置 `@uilo/kit-i18n` + `locales/`；默认取 `AppContext.locale`；开发者自行翻译                                                                 |
 
 ### 10.2 约定
 
@@ -894,12 +894,13 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 - 样式规范：`docs/agents/frontend/前端样式规范.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
 - 组件规范：`docs/agents/frontend/组件规范.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
-- tokens：`packages/kit/packages/core/src/styles/tokens.css`（primitive / semantic / dark 映射）。
+- tokens：`packages/kit/packages/commons/tokens/src/styles/tokens.css`（primitive / semantic / dark 映射；`--uilo-unit` 布局、`--uilo-font-unit` 字号）。
 - skill：`.kilo/skills/uilo-ui-style/SKILL.md`，agent 写样式前自动加载。
 - 外部参考：`docs/reference/design-systems.md`（Material 3、Apple HIG、Fluent 2、Primer、Carbon、Polaris、Spectrum、Ant Design、WAI-ARIA APG、DTCG）。
-- 主题：light/dark/system + brand + 局部 token 覆盖；`UiloConfigProvider` 统一入口；切换不闪烁、不位移。
+- 主题：light/dark/system + brand + 局部 token 覆盖；`createUiloConfig` / `uiloConfig` 统一入口，Provider 只做子树作用域；切换不闪烁、不位移。
 - 保障：只用 token、复用 `@uilo/kit`、三态齐全、深色与窄屏验证、UI 改动必须截图。
 - 响应式：组件优先容器查询，页面用统一断点 640/768/1024/1280/1536（Stylelint 强制）；320–1440 视口与 320–768 容器宽度测试，无横向溢出。
+- 响应式定稿：`docs/architecture/responsive-adaptation.md`（分层模型、单位契约、组件白/黑名单、测试矩阵、发布顺序）。
 
 ### 25.6 代码规范与提交前校验
 
@@ -1057,19 +1058,19 @@ commons / hooks / functions（基础与前端类库）
 
 ### 27.5 基础库清单
 
-| 包                                 | 分类      | 仓库形态                    | 职责                                                  |
-| ---------------------------------- | --------- | --------------------------- | ----------------------------------------------------- |
-| `@uilo/kit-tokens`                 | commons   | **独立 Git 仓 + submodule** | CSS 变量、dark/brand、语义 token                      |
-| `@uilo/kit-style`                  | commons   | **独立 Git 仓 + submodule** | 初始化样式：tokens、reset、基础排版                   |
-| `@uilo/kit-config`                 | commons   | **独立 Git 仓 + submodule** | `UiloConfigProvider`、`useUiloConfig`、尺寸解析       |
-| `@uilo/kit-overlay`                | commons   | **独立 Git 仓 + submodule** | 容器管理、`createImperative`、滚动锁、anchor、dismiss |
-| `@uilo/kit-sub-components`         | commons   | **独立 Git 仓（基础子库）** | 复合组件透传：子组件 props/events 合并与保护项策略    |
-| `@uilo/kit-use-id`                 | hooks     | **独立 Git 仓 + submodule** | 稳定 id                                               |
-| `@uilo/kit-use-controllable-state` | hooks     | **独立 Git 仓 + submodule** | 受控/非受控状态                                       |
-| `@uilo/kit-use-async-action`       | hooks     | **独立 Git 仓（基础子库）** | 异步动作并发去重与 loading                            |
-| `@uilo/kit-navigation`             | functions | **独立 Git 仓（基础子库）** | 导航核心：push/replace、插件管道、跳转策略、透传参数  |
-| `@uilo/kit-i18n`                   | functions | **独立 Git 仓（基础子库）** | 前端运行时多语言：对象访问、ICU、Vue 集成             |
-| `@uilo/kit-popup`                  | overlay   | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                       |
+| 包                                 | 分类      | 仓库形态                    | 职责                                                                            |
+| ---------------------------------- | --------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `@uilo/kit-tokens`                 | commons   | **独立 Git 仓 + submodule** | CSS 变量、dark/brand、语义 token                                                |
+| `@uilo/kit-style`                  | commons   | **独立 Git 仓 + submodule** | 初始化样式：tokens、reset、基础排版                                             |
+| `@uilo/kit-config`                 | commons   | **独立 Git 仓 + submodule** | `createUiloConfig` 实例、`UiloConfigProvider` 作用域、`useUiloConfig`、尺寸解析 |
+| `@uilo/kit-overlay`                | commons   | **独立 Git 仓 + submodule** | 容器管理、`createImperative`、滚动锁、anchor、dismiss                           |
+| `@uilo/kit-sub-components`         | commons   | **独立 Git 仓（基础子库）** | 复合组件透传：子组件 props/events 合并与保护项策略                              |
+| `@uilo/kit-use-id`                 | hooks     | **独立 Git 仓 + submodule** | 稳定 id                                                                         |
+| `@uilo/kit-use-controllable-state` | hooks     | **独立 Git 仓 + submodule** | 受控/非受控状态                                                                 |
+| `@uilo/kit-use-async-action`       | hooks     | **独立 Git 仓（基础子库）** | 异步动作并发去重与 loading                                                      |
+| `@uilo/kit-navigation`             | functions | **独立 Git 仓（基础子库）** | 导航核心：push/replace、插件管道、跳转策略、透传参数                            |
+| `@uilo/kit-i18n`                   | functions | **独立 Git 仓（基础子库）** | 前端运行时多语言：对象访问、ICU、Vue 集成                                       |
+| `@uilo/kit-popup`                  | overlay   | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                                                 |
 
 所有基础子库（commons / hooks / functions）均为独立 Git 仓 + submodule，发布时各自独立发版，依赖用 semver，禁止只用 `workspace:*` 作为唯一来源。`test-utils` 与 `lint-config` 属工具链，归 `cli/packages/`。
 

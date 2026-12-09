@@ -58,7 +58,7 @@
     "test:ops": "node --test tests/ops/backup.test.mjs",
     "test:release:gate": "node scripts/release-gate.mjs",
     "test:repo": "node --test tests/scripts/repo-check.test.mjs tests/scripts/registry.test.mjs tests/scripts/publish-internal.test.mjs tests/scripts/verify-component-install.test.mjs tests/scripts/focus-ring.test.mjs",
-    "test:rules": "node packages/cli/packages/rules/src/cli.mjs validate --root . && node packages/cli/packages/rules/src/cli.mjs index --check --root . && node packages/cli/packages/rules/src/cli.mjs check-rules --root . && node packages/cli/packages/rules/src/cli.mjs agents --check && node scripts/rules-link.mjs --check && node --test tests/scripts/rules-config.test.mjs tests/scripts/rules-link.test.mjs tests/scripts/rules-check.test.mjs tests/scripts/rules-index.test.mjs tests/scripts/rules-agents.test.mjs",
+    "test:rules": "node packages/cli/packages/rules/src/cli.mjs validate --root . && node packages/cli/packages/rules/src/cli.mjs index --check --root . && node packages/cli/packages/rules/src/cli.mjs check-rules --root . && node packages/cli/packages/rules/src/cli.mjs agents --check && node scripts/rules-link.mjs --check && node --test tests/scripts/rules-config.test.mjs tests/scripts/rules-link.test.mjs tests/scripts/rules-check.test.mjs tests/scripts/rules-index.test.mjs tests/scripts/rules-agents.test.mjs && pnpm --filter @uilo/kit check:components && pnpm --filter @uilo/kit check:global-pseudo",
     "test:sub-components": "node scripts/check-sub-components.mjs && node --test packages/cli/packages/rules/tests/sub-components.test.mjs",
     "test:tokens": "node packages/kit/packages/commons/tokens/scripts/generate-token-types.mjs --check && node scripts/check-tokens.mjs && node scripts/check-focus-ring.mjs",
     "test:units": "pnpm --filter @uilo/kit units:check",
@@ -88,7 +88,7 @@
     "playwright": "1.65.1"
   },
   "simple-git-hooks": {
-    "pre-commit": "pnpm exec lint-staged"
+    "pre-commit": "pnpm exec lint-staged && node packages/kit/scripts/sync-components.mjs --check"
   },
   "repository": {
     "type": "git",

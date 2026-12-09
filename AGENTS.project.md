@@ -42,6 +42,7 @@
 - 注册/首次启动必须同意当前版本服务条款与隐私政策；重大变更要求重新同意；投诉/申诉留审计，安全/违法投诉 24 小时内响应。
 - 遥测首次启动征得同意；内部默认 90 天、第三方默认 7 天，可配置；不得采集 IP/文件内容。
 - 私钥/密钥不入库、不进明文 CI；制品与清单都验签。
+- 响应式：布局 token px、字号 rem；禁止触屏把 `--uilo-unit` 改 rem 做整体布局缩放；页面断点 640/768/1024/1280/1536，容器断点 320/480/640/768；字号接入按 `docs/architecture/responsive-adaptation.md`。
 - GUI E2E 必须产出入口/过程/结果关键截图（焦点 `#4F7CFF`、before `#F43F5E`、after `#22C55E`）与含结论的 HTML 报告；缺失视为未完成。
 - 测试基础设施只维护在 `@uilo/test-utils`；测试文件一律放 `tests/` 并镜像被测路径，禁止在 `src/` 放 `*.test.*` / `*.spec.*`。
 - 第三方应用受配额限制（应用/版本/存储/下载/遥测保留），超限必须阻止发布。
@@ -50,7 +51,7 @@
 ## 四、提交前门禁（提交时必读）
 
 1. 首选 `pnpm ci:local`（串行执行，步骤以 `scripts/local-ci.mjs` 为准）；至少 `pnpm lint` 与 `pnpm typecheck` 通过。
-2. 改动包对应测试通过；发布/更新跑 `pnpm test:release:gate`；规则/文档跑 `pnpm test:rules`。
+2. 改动包对应测试通过；发布/更新跑 `pnpm test:release:gate`；规则/文档跑 `pnpm test:rules`；kit 聚合入口与组件目录一致由 `pnpm --filter @uilo/kit check:components` 校验（根与 kit 的 pre-commit 已自动执行）。
 3. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/testing/测试环境与纪律.md`。
 4. 临时脚本删除；测试现场按通过/失败分别处理。
 5. 未收到明确提交指令，不执行 `git commit` / `git push`；提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；不重写已推送历史。

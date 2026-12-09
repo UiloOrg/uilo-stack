@@ -2,7 +2,37 @@
 
 > 状态：实施中（2026-12-07）
 > 规则：`docs/agents/frontend/移动端与触屏交互.md`
+> 统一响应式底座：`docs/architecture/responsive-adaptation.md`（2026-12-08 定稿；单位、断点、容器查询与测试以该文为准）
 > 目标：桌面行为不变，触屏按输入能力与可用宽度切换交互表面；新增 TreeSelect 组合 Select 触发器与 Tree 内容。
+
+## 0. 实施状态
+
+已完成：
+
+- 方案与公用规则：《移动端与触屏交互》专题、frontend README 与父规则索引登记。
+- `useInputMode()`：响应式输入能力，支持 `data-uilo-touch` / `data-uilo-mobile="off"`。
+- 移动审计：修正 color-picker / radio-group 选择器，触控目标同时校验宽高，移动页注入 `data-uilo-touch`。
+- UTree：`defineExpose`、多选 `selectedKeys`、`checkOnSelect`、`depthOffset`、触屏行高/箭头热区/缩进 clamp。
+- Select/TreeSelect 移动面板：打开时锁定页面滚动，底部提供浅灰色“取消”操作；选项 48px/16px。
+- 移动统一层：新增 `UDrawerActions` 统一 7 个抽屉选择器的取消/确认按钮；新增 `componentsDefault.UPicker.props.mobileMode` 统一切换模式；`UAutoComplete`/`UMentions` 同样读取该共享配置。
+- Select 触屏触发器样式修复：修复 Vue scoped `:global(html[data-uilo-touch]) .x` 编译丢选择器的问题，改为 `:global(html[data-uilo-touch] .x)`；触发器圆角、16px、紧凑标签与 44px 伪元素热区实际生效。
+- 触屏字号/行高：Tree/Select 行文字 16px、行高 48px；Select 面板选项 48px；Tree 缩进在粗指针下收敛到 20px/级。TreeSelect 触发器标签触屏使用 md 尺寸。
+- TreeSelect Vant 式双栏：新增 `mobileLayout: auto | tree | drill | columns`；深度 ≤2 默认 columns，>2 默认 drill；左栏 1/3 分类、右栏 2/3 选项、独立滚动、右侧选中图标。
+- Android 平板：触屏交互表面统一改用 `coarsePointer`，不再受 `width < 768` 限制；Select/TreeSelect/ColorPicker/Pagination 已修复，并新增 800×1280 平板 E2E。Select 触发器改为触屏圆角、16px 字号、紧凑标签（44px 伪元素热区）、面板内搜索，打开时不再抢占键盘。
+- TreeSelect：新增 `@uilo/kit-tree-select` 核心包，组合 UTree + 桌面 Popover + 触屏 Drawer，支持单选/多选/勾选/搜索/路径/drill/多选草稿确认；中英示例、README 与 subComponents 透传已补齐。
+- Table：移动排序条、表格语义角色、thead 视觉隐藏、hover 门控。
+- Dropdown / Popover：最大高度内部滚动、Popover 触屏 hover 降级、视口宽度限制；UDropdown 新增 `dock="bottom"`，USelect 紧凑触屏复用为底部面板并在面板内提供搜索。
+- Descriptions / Timeline / Segmented / ButtonGroup / Skeleton：单列 span 重置、alternate 折叠、触屏 44px 与横向滚动、窄屏纵向堆叠、`100dvh`。
+- InputNumber / Rate：触屏步进器与星级热区 44px，触屏整星、hover 门控。
+
+- B 类组件：Tag/Card/Collapse/Alert/Result/Breadcrumb/Steps/Dialog/Drawer/Popconfirm/ImageViewer/Carousel/List/Input/Textarea/Upload/Link 补齐 44px 热区与 hover 门控。
+- 布局 A 类：AppShell 覆盖层与安全区、Splitter 窄屏纵向、Sticky 动态视口、Tabs 滚动吸附、ButtonGroup 纵向堆叠。
+
+待实施：
+
+- 触发器复用评估：不新增 `UPickerTrigger` 公共包；Select 与 TreeSelect 触发器结构差异大（过滤输入/路径标签/多选确认），共享 token 与 `UDropdown dock` 已足够，避免为抽象而抽象。
+- TreeSelect 暂以父仓内包存在；远程子仓拆分需建仓/推送授权，已移除未完成的 `.gitmodules` 声明，不阻塞功能与 CI。
+- 全量 320/375/768/平板/暗色截图与全仓 CI（当前各组件 CI 与移动 E2E 已分散通过）。
 
 ## 1. 结论
 
@@ -12,17 +42,20 @@
 | 只需触屏尺寸与 hover 隔离 |              19 | DOM/行为不变，补 44px 热区、16px 输入字号、hover 门控 |
 | 无需移动专属方案          |              26 | 纯展示、无交互，或已由 token 覆盖                     |
 
-统一判定：`pointer: coarse` 判触屏能力，`width < 768` 判紧凑触屏，容器查询判组件可用宽度，任务类型决定表格卡片/横滚。所有移动分支必须支持 `html[data-uilo-touch]` 与 `data-uilo-mobile="off"`。
+统一判定：`any-pointer: coarse` 判触控热区，主指针/最后输入类型判移动交互表面，容器查询判组件可用宽度，任务类型决定表格卡片/横滚。所有移动分支必须支持 `html[data-uilo-touch]` 与 `data-uilo-mobile="off"`。
 
 ## 2. 全局底座
 
 1. `useInputMode()`：响应式返回 `coarsePointer`、`noHover`、`compactTouch`。
-2. 触屏目标 44×44，宽高同时审计；输入字号 ≥16px。
+2. 独立控件 44×44、行内 24×24；输入字号 ≥16px（`max(16px, 1rem)`）；字号 rem 跟随用户设置，布局 px 不随根字号。
 3. hover 统一包进 `@media (hover: hover) and (pointer: fine)`。
 4. 安全区 `--uilo-safe-area-*`，全屏层用 `dvh`，浮层接 `visualViewport`。
 5. 锚定浮层必须有 `max-height` + 内部滚动；触屏打开不抢焦点。
-6. 移动结构统一复用 `UDrawer(side="bottom")` / `UPopup`，不各写一套。
-7. 修正 `packages/kit/tests/mobile/audit.ts`：真实选择器、宽高热区、`data-uilo-touch`。
+6. 移动面板统一由 `@uilo/kit-drawer` 的 `UDrawerMobile` 承担：固定底部、默认 `min(80dvh, 640px)`、`padded=false` 由选择面板显式传入；`useMobileDrawer` 只负责 `auto/popover/sheet` 判定。
+7. 底部操作统一由 `UDrawerActions` 承担：取消/确认的文案、显隐、禁用与触屏热区只实现一份；选择器不得自写 footer 按钮。
+8. `componentsDefault.UDrawerMobile` 是移动抽屉外观的唯一默认配置入口；`componentsDefault.UDrawer` 不影响移动抽屉。
+9. `componentsDefault.UPicker.props.mobileMode` 是选择类组件移动模式的唯一共享配置入口；优先级为组件显式 `mobileMode` > `UPicker` > `auto`。
+10. 修正 `packages/kit/tests/mobile/audit.ts`：真实选择器、宽高热区、`data-uilo-touch`。
 
 ## 3. 全组件 Review
 
@@ -80,7 +113,7 @@
 
 ```text
 UTreeSelect
-├── UPickerTrigger        # 共用触发器：标签、占位、清除、箭头、尺寸
+├── UTreeSelect 触发器   # 标签、路径、占位、清除、箭头
 ├── UPopover              # 桌面锚定面板 + 搜索 + UTree
 ├── UDrawer(side=bottom)  # 紧凑触屏底部面板
 └── UTree                 # 树渲染、键盘、勾选联动、展开、drill
@@ -88,8 +121,7 @@ UTreeSelect
 
 不 fork USelect/UTree。前置增强：
 
-- `UPickerTrigger`：从 USelect 抽取，Select/TreeSelect 共用。
-- `UTree`：`defineExpose`、`multiple` + `selectedKeys`、节点 `selectable`、触屏热区、`mobileMode`/drill。
+- `UTree`：`defineExpose`、`multiple` + `selectedKeys`、节点 `selectable`、`checkOnSelect`、`depthOffset`、触屏热区；drill 导航由 TreeSelect 负责。
 - `UPopover`：`matchWidth`、`adaptive`、`maxHeight`。
 
 ### 4.3 API
@@ -125,6 +157,7 @@ export interface Props {
   defaultExpandedKeys?: string[];
   expandedKeys?: string[];
   mobileMode?: 'auto' | 'popover' | 'sheet';
+  mobileLayout?: 'auto' | 'tree' | 'drill' | 'columns';
   treeMode?: 'auto' | 'tree' | 'drill';
   placement?: 'bottom' | 'top';
   adaptive?: boolean;
@@ -165,7 +198,7 @@ export interface Props {
 
 - 桌面：`UPopover` + 搜索 + UTree；`matchWidth`、`adaptive`、`maxHeight`。
 - 紧凑触屏：`UDrawer(side="bottom")`，`size="min(80dvh, 640px)"`；搜索吸顶；多选草稿值 + 取消/完成；单选点击即关闭。
-- `treeMode="auto"`：深度 ≤3 普通触屏树，>3 用 drill；drill 提供面包屑 + 返回 + 当前层级。
+- `treeMode="auto"`：深度 ≤3 普通触屏树，>3 用 drill；drill 由 TreeSelect 提供面包屑 + 返回 + 当前层级，UTree 通过 `depthOffset` 保持 ARIA 层级。
 - 搜索在 drill 模式显示扁平结果，清空恢复当前层级。
 - 触屏不自动聚焦搜索框；关闭返回触发器。
 - 深树/大数量：首期扁平 Map + 可见节点；二期懒加载与虚拟滚动。
@@ -185,7 +218,7 @@ export interface Props {
 
 ## 5. 实施顺序
 
-1. P0：`useInputMode`、审计修正、`UPickerTrigger`、UTree 增强、UPopover 增强。
+1. P0：`useInputMode`、审计修正、UTree 增强、UPopover 增强。
 2. P1：USelect 移动面板、TreeSelect、Dropdown/Popover、Table、UTree 触屏/drill。
 3. P2：InputNumber、Rate、Slider、ColorPicker、Toast、Skeleton、Menu、Pagination、Segmented、Descriptions、Timeline。
 4. P3：AppShell、Splitter、Sticky、Tabs、ButtonGroup、B 类触屏收尾、全量截图。
@@ -196,3 +229,80 @@ export interface Props {
 - `data-uilo-touch` 可触发移动布局。
 - 浮层有最大高度/滚动/安全区/焦点返回；表格卡片排序可用；树深树不溢出。
 - `pnpm lint`、`pnpm typecheck`、相关测试、`pnpm test:rules` 通过。
+
+## 7. Vant TreeSelect 对照与移动端样式升级
+
+参考 Vant `TreeSelect` 的移动端指标：
+
+- 字号 `font-size-md`，左右双栏 1:2。
+- 左栏 nav item `padding: 14px 12px`，右栏 item `height: 48px`。
+- 选中项右侧 16px 图标，激活色为主色。
+- 左栏 `background`、右栏 `background-2`，两栏独立滚动。
+- 固定高度（默认 300px），触屏滚动。
+
+当前问题：
+
+- Tree/TreeSelect 行文字 13px，移动端偏小；标签 13px。
+- 只支持缩进树/drill，缺少 Vant 式“左分类 + 右选项”双栏。
+- 深树缩进与 44px 箭头共同压缩内容宽度。
+- Select 选项/分组仍是 13/12px，触发器和面板字号不统一。
+
+方案：
+
+1. 触屏字号与密度 token：树/选择器行文字 15–16px，item 高度 48px，分组 14px，标签 14px。
+2. TreeSelect 新增 `mobileLayout: 'auto' | 'tree' | 'drill' | 'columns'`：
+   - 深度 ≤2 默认 `columns`；深度 >2 默认 `drill`；`tree` 可强制缩进树。
+   - `columns`：左栏一级/当前层级 1/3，右栏子节点 2/3，独立滚动；左栏激活底色 + 左强调线；右栏 48px 行 + 右侧选中图标。
+   - 右栏分支点击进入下一层，面包屑保留层级；搜索切换为扁平结果。
+   - 多选在右栏显示复选框，底部保留已选数量/取消/完成。
+3. Tree 独立组件：保持缩进树语义，移动端行高 48、字号 15–16、标签最多两行；缩进收敛到 20–24px/级，超出用 drill。
+4. Select：选项/分组/标签统一触屏字号（16/14/14），选项 48px；面板与触发器字号一致。
+5. 视觉：左栏 `bg-subtle`、右栏 `bg-surface`；激活项左强调线 + 主色文字；选中图标 16px；只对 `hover: hover` 生效。
+6. 验证：320/375/390/800 宽度 + 深色；断言字号、48px 行、双栏独立滚动、深树无溢出、多选底部操作。
+
+## 8. 参考 Vant 的触发器/面板/内容拆分
+
+Vant 的可复用点：
+
+- `Picker` 只负责内容与 toolbar，不包含 Popup/触发器。
+- `Popup` 只负责遮罩、定位、滚动锁。
+- `DropdownMenu` = 菜单栏触发器 + Popup + 选项内容。
+- Picker toolbar：高 44px，取消浅灰、标题居中、确认主色，可 top/bottom。
+- Picker 选项：居中、字号 lg、行高固定。
+- DropdownMenu：栏高 48px、item 居中、标题 15px、面板最大高度 80%。
+
+当前差距：
+
+- `USelect` 把触发器、UDropdown、选项、移动 footer 写在一个组件里。
+- `UTreeSelect` 触发器与面板壳重复实现。
+- 没有独立的内容层，Select/TreeSelect 无法共享同一套移动 toolbar/居中/全宽规则。
+
+目标拆分：
+
+1. `UPickerTrigger`：只负责触发器显示（标签、路径、清除、箭头、ARIA）。
+2. `UPicker`：只负责内容（list / tree / columns + search + toolbar），不包含 Popup。
+3. `UPickerSurface`：复用 `UDropdown` / `UDrawer` / `UPopup`；只负责位置、全宽、遮罩、滚动锁、安全区。
+4. `USelect`、`UTreeSelect`、`UDropdownMenu` 都变成薄组合层。
+
+移动样式规则：
+
+- 面板全宽：`width: 100vw`、左右 0、底部安全区、仅顶部圆角。
+- 选项居中：文字居中，选中图标绝对定位到右侧，行高 48。
+- Toolbar：取消浅灰、标题居中、确认主色；支持 `actionPosition: 'top' | 'bottom'`。
+- DropdownMenu 栏：高 48、item 居中、横向可滚动。
+
+迁移顺序：
+
+1. 当前组件先补居中与全宽（低风险）。
+2. 抽 `UPickerTrigger`，Select/TreeSelect 接入。
+3. 抽 `UPicker` 内容层，迁移 list/tree/columns 与 toolbar。
+4. 抽 `UDropdownMenu` 组合层。
+5. 用 390/800 宽度 + 深色截图回归。
+
+### 实施结果（本轮）
+
+- P0 居中/全宽：Select 移动选项居中、选中图标绝对定位右侧；选择面板 100% 视口宽；Dropdown 停靠面板菜单项居中。
+- 纯移动端标记：底部面板、columns 双栏、移动工具栏注入 `data-uilo-mobile-only`；PC 不渲染。
+- PC 回归：1280×900 下 Select 不 dock、不居中、字体保持桌面 13px、无移动取消栏。
+- Tokens 审计：字号、行高、间距、颜色、圆角均使用 tokens；移动样式仅 `pointer: coarse` 与 `html[data-uilo-touch]`，移除 `any-pointer`，不命中鼠标优先的触屏 PC。
+- 分层评估：现有 `UDropdown`／`UDrawer` 已承担 Surface，`UTree` 与 Select 列表承担 Content；新增 `UPicker`/`UPickerTrigger` 会与两者重复。本轮不新增重复公共包，保持薄组合与 token 共享。
