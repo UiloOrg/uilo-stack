@@ -19,3 +19,6 @@ tests/artifacts/
 
 # 本机规则（不提交）
 /AGENTS.local.md
+
+# 本地缓存
+/.cache/
