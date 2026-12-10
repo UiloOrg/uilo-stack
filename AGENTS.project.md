@@ -46,7 +46,7 @@
 - GUI E2E 必须产出入口/过程/结果关键截图（焦点 `#4F7CFF`、before `#F43F5E`、after `#22C55E`）与含结论的 HTML 报告；缺失视为未完成。
 - 测试基础设施只维护在 `@uilo/test-utils`；测试文件一律放 `tests/` 并镜像被测路径，禁止在 `src/` 放 `*.test.*` / `*.spec.*`。
 - 第三方应用受配额限制（应用/版本/存储/下载/遥测保留），超限必须阻止发布。
-- 专题以 frontmatter `description` 进入索引；README 只写使用与引入，不列文件清单。
+- 专题以 frontmatter `description` 进入索引；README 写体系说明、使用与引入，不列文件清单。
 
 ## 四、提交前门禁（提交时必读）
 
