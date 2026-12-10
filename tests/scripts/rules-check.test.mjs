@@ -6,7 +6,9 @@ import test from 'node:test';
 
 import {
   checkGithubTokenRule,
+  checkHeader,
   checkPlaintextTokens,
+  checkProjectRules,
   GITHUB_TOKEN_SERVICE,
 } from '../../packages/cli/packages/rules/src/rules-check.mjs';
 import {
@@ -112,5 +114,50 @@ test('跳过 node_modules 且无明文时不报错', async () => {
     );
     await writeFile(join(root, 'notes.md'), '按 Keychain 读取，不写明文。\n');
     assert.deepEqual(run(checkPlaintextTokens, root), []);
+  });
+});
+
+test('checkHeader 要求 frontmatter name/description', async () => {
+  await withTemp(async (root) => {
+    const file = join(root, 'a.md');
+    await writeFile(file, '---\ndescription: "d"\n---\n\n## 关键结论\n');
+    const failures = [];
+    checkHeader(file, (message) => failures.push(message));
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /缺少 name/);
+  });
+});
+
+test('checkHeader 完整 frontmatter 通过', async () => {
+  await withTemp(async (root) => {
+    const file = join(root, 'a.md');
+    await writeFile(file, '---\nname: a\ndescription: "d"\n---\n\n## 关键结论\n');
+    const failures = [];
+    checkHeader(file, (message) => failures.push(message));
+    assert.deepEqual(failures, []);
+  });
+});
+
+test('docs/agents.project 规则登记且带 frontmatter 时通过', async () => {
+  await withTemp(async (root) => {
+    const dir = join(root, 'docs', 'agents.project');
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, 'README.md'), '# 项目规则\n\n- `规则.md` — 说明\n');
+    await writeFile(
+      join(dir, '规则.md'),
+      '---\nname: proj\ndescription: "d"\n---\n\n## 关键结论\n',
+    );
+    assert.deepEqual(run(checkProjectRules, root), []);
+  });
+});
+
+test('docs/agents.project 规则未登记时报错', async () => {
+  await withTemp(async (root) => {
+    const dir = join(root, 'docs', 'agents.project');
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, 'README.md'), '# 项目规则\n');
+    await writeFile(join(dir, '规则.md'), '---\nname: p\ndescription: "d"\n---\n\n## 关键结论\n');
+    const failures = run(checkProjectRules, root);
+    assert.match(failures.join('\n'), /未在 README 登记/);
   });
 });
