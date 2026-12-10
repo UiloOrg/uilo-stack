@@ -46,7 +46,7 @@
 - GUI E2E 必须产出入口/过程/结果关键截图（焦点 `#4F7CFF`、before `#F43F5E`、after `#22C55E`）与含结论的 HTML 报告；缺失视为未完成。
 - 测试基础设施只维护在 `@uilo/test-utils`；测试文件一律放 `tests/` 并镜像被测路径，禁止在 `src/` 放 `*.test.*` / `*.spec.*`。
 - 第三方应用受配额限制（应用/版本/存储/下载/遥测保留），超限必须阻止发布。
-- 规则/专题未在主题 README 与 `docs/agents/README.md` 登记视为缺失。
+- 专题以 frontmatter `description` 进入索引；README 只写使用与引入，不列文件清单。
 
 ## 四、提交前门禁（提交时必读）
 
@@ -61,7 +61,7 @@
 - **唯一源**：项目规则正文只写 `docs/agents/` 主题子仓；根只保留定位、差异、红线与门禁。
 - **project 只写真实差异**：`AGENTS.project.md` 只在通用规则覆盖不了本仓差异时编写，且只写差异（≤5 条）；无差异不创建，缺失只告警。禁止为过门禁批量生成模板化项目规则或把命令、`docs:gen`、依赖源等通用内容复制到子仓。
 - **配置**：根 `rules.config.ts` 是唯一配置源；`always` 为会话必读，`resident` 构建时全文内联；子仓配置由 `postinstall` 生成。
-- **规则维护**：分层、登记、校验、子库与 submodule 模式见 `docs/agents/core/规则体系.md` 与 `规则维护.md`。
+- **规则维护**：分层、格式、校验、子库与 submodule 模式见 `docs/agents/core/规则体系.md` 与 `规则维护.md`。
 
 ## 六、安装初始化（必读）
 

@@ -864,8 +864,8 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 > 迁移已完成：根仓不再保留规则散篇副本，规则实体在 `docs/agents` 父仓与 8 个主题子仓；各子仓规则目录由 submodule 或软链提供。
 
-- 每个专题以 Skill frontmatter（`name` + `description`）开头，首屏保留 `## 关键结论`；校验用 `uilo-rules validate` 与 `uilo-rules check-rules`。
-- `npm run test:rules` 执行校验；未登记或死链视为失败。
+- 每个专题以 Skill frontmatter（`name` + `description`）开头，首屏结论建议前置；校验用 `uilo-rules validate` 与 `uilo-rules check-rules`。
+- `npm run test:rules` 执行校验；frontmatter 缺失或死链视为失败。
 - 改动面 → 先读 → 必须跑矩阵写在根 `AGENTS.project.md`；`AGENTS.md` 由它 + `AGENTS.local.md` + 规则索引生成并被 git 忽略。
 
 ### 25.2 测试分层

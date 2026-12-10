@@ -128,36 +128,31 @@ test('checkHeader 要求 frontmatter name/description', async () => {
   });
 });
 
-test('checkHeader 完整 frontmatter 通过', async () => {
+test('checkHeader 完整 frontmatter 通过且不要求关键结论', async () => {
   await withTemp(async (root) => {
     const file = join(root, 'a.md');
-    await writeFile(file, '---\nname: a\ndescription: "d"\n---\n\n## 关键结论\n');
+    await writeFile(file, '---\nname: a\ndescription: "d"\n---\n\n正文。\n');
     const failures = [];
     checkHeader(file, (message) => failures.push(message));
     assert.deepEqual(failures, []);
   });
 });
 
-test('docs/agents.project 规则登记且带 frontmatter 时通过', async () => {
+test('docs/agents.project 无 README 也通过', async () => {
   await withTemp(async (root) => {
     const dir = join(root, 'docs', 'agents.project');
     await mkdir(dir, { recursive: true });
-    await writeFile(join(dir, 'README.md'), '# 项目规则\n\n- `规则.md` — 说明\n');
-    await writeFile(
-      join(dir, '规则.md'),
-      '---\nname: proj\ndescription: "d"\n---\n\n## 关键结论\n',
-    );
+    await writeFile(join(dir, '规则.md'), '---\nname: proj\ndescription: "d"\n---\n\n正文。\n');
     assert.deepEqual(run(checkProjectRules, root), []);
   });
 });
 
-test('docs/agents.project 规则未登记时报错', async () => {
+test('docs/agents.project 规则缺 frontmatter 时报错', async () => {
   await withTemp(async (root) => {
     const dir = join(root, 'docs', 'agents.project');
     await mkdir(dir, { recursive: true });
-    await writeFile(join(dir, 'README.md'), '# 项目规则\n');
-    await writeFile(join(dir, '规则.md'), '---\nname: p\ndescription: "d"\n---\n\n## 关键结论\n');
+    await writeFile(join(dir, '规则.md'), '# 规则\n');
     const failures = run(checkProjectRules, root);
-    assert.match(failures.join('\n'), /未在 README 登记/);
+    assert.match(failures.join('\n'), /缺少/);
   });
 });
