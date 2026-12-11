@@ -10,13 +10,13 @@ import {
   checkPlaintextTokens,
   checkProjectRules,
   GITHUB_TOKEN_SERVICE,
-} from '../../packages/cli/packages/rules/src/rules-check.mjs';
+} from '../../packages/cli/packages/config/src/rules/rules-check.mjs';
 import {
   agentsBodyBytes,
   collectRules,
   composeAgents,
   readRulesConfig,
-} from '../../packages/cli/packages/rules/src/index.mjs';
+} from '../../packages/cli/packages/config/src/rules/index.mjs';
 
 async function withTemp(fn) {
   const dir = await mkdtemp(join(tmpdir(), 'uilo-rules-check-'));

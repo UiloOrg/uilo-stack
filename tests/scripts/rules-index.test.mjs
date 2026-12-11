@@ -11,10 +11,10 @@ import {
   composeAgents,
   readRulesConfig,
   validateRules,
-} from '../../packages/cli/packages/rules/src/index.mjs';
+} from '../../packages/cli/packages/config/src/rules/index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const cli = path.join(root, 'packages/cli/packages/rules/src/cli.mjs');
+const cli = path.join(root, 'packages/cli/packages/config/src/rules/cli.mjs');
 
 const front = ({ name, description }) => `---\nname: ${name}\ndescription: ${description}\n---\n\n`;
 
@@ -91,12 +91,34 @@ test('必读规则在产物顶部生成门禁并列路径', () => {
   }
 });
 
-test('always 配置指向不存在的规则时报错', () => {
+test('always 规则未在当前仓挂载时被跳过且不报错', () => {
   const dir = makeProject();
   try {
-    write(dir, 'rules.config.json', JSON.stringify({ always: ['core/missing'] }));
+    write(dir, 'rules.config.json', JSON.stringify({ always: ['core/missing'], resident: [] }));
     const { errors } = validateRules(dir, { stateDir: path.join(dir, '.state') });
-    assert.ok(errors.some((error) => error.includes('always 规则不存在')));
+    assert.deepEqual(errors, []);
+    const { rules } = collectRules(dir, {
+      stateDir: path.join(dir, '.state'),
+      useCache: false,
+    });
+    const agents = composeAgents(dir, rules, readRulesConfig(dir));
+    assert.doesNotMatch(agents, /# 必读门禁/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('未配置 always 时不生成必读门禁', () => {
+  const dir = makeProject();
+  try {
+    write(dir, 'rules.config.json', JSON.stringify({ always: [], resident: [] }));
+    const { rules } = collectRules(dir, {
+      stateDir: path.join(dir, '.state'),
+      useCache: false,
+    });
+    const agents = composeAgents(dir, rules, readRulesConfig(dir));
+    assert.doesNotMatch(agents, /# 必读门禁/);
+    assert.match(agents, /## 规则索引/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

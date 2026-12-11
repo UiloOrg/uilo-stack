@@ -57,7 +57,7 @@ Uilo 由四部分组成：
 ### 3.1 分层
 
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
-- **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、lint-config）、`docs/agents`（规则父仓）。
+- **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、config）、`docs/agents`（规则父仓）。
 - **L2 聚合内三级**：`kit` 下按分类的组件/功能子仓 + 规则主题；`cli` 下工具包子仓；`docs/agents` 下 8 个规则主题仓（数量以 `.gitmodules` 为准）。
 - **规则挂载**：独立仓（kit、56 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/agents/core/架构与仓库.md`）。
 
@@ -92,7 +92,7 @@ uilo-stack/
 │   │       ├── commons/            # kit-tokens、kit-style、kit-config、kit-overlay
 │   │       └── functions/          # 前端函数/类库：clipboard、canvas、script、env、location、i18n
 │   └── cli/                        # @uilo/cli 聚合
-│       └── packages/               # config、docs、rules、create、dev、build、validate、publish、test-utils、lint-config
+│       └── packages/               # config、docs、create、dev、build、validate、publish、skeleton、test-utils
 └── tests/                          # 根级部署、i18n、集成与脚本测试
 ```
 
@@ -118,7 +118,7 @@ packages:
 
 - **应用层**：`launcher` → `shared` / `tracker` / `kit-tokens` / `kit-i18n`；`hub-admin` → `shared` / `kit` / `kit-tokens` / `kit-i18n`；子应用 → `sdk` → `bridge` / `tracker` / `shared` / `kit-i18n`。
 - **前端 kit 层**：`@uilo/kit`（聚合）→ 组件（UI）/ hooks / functions（前端函数与类库，含 location、i18n）/ commons；组件 → `kit-config` / `kit-overlay` / hooks；functions 不依赖组件，组件可选依赖 functions。
-- **工具层**：`@uilo/cli` → 10 个 `cli-*`（含 `test-utils`、`lint-config`）；组件仓与各子仓以 devDependency 使用 `cli-config` / `cli-rules` / `cli-docs`。
+- **工具层**：`@uilo/cli` → 9 个工具包子仓（含 `test-utils`、`config`）；组件仓与各子仓以 devDependency 使用 `@uilo/config`。
 - **服务层**：`hub-server` 无内部包依赖，独立部署；平台服务端（`@uilo/i18n`）可依赖 kit 的纯逻辑库（`@uilo/kit-i18n`）以复用格式化核心。
 - **禁止反向**：`platform/*` 不得依赖 kit 的 UI 组件、hooks 与浏览器 DOM 工具（纯逻辑库除外），不得依赖 `hub/*`；`kit` 不依赖应用层；三级包不反向依赖聚合包。
 
@@ -126,7 +126,7 @@ packages:
 
 - 根仓：12 个二级子模块。
 - `kit`：按分类组织的组件/功能子仓 + 规则主题（数量以 `.gitmodules` 为准）。
-- `cli`：10 个子模块（`create/dev/build/validate/publish/config/docs/rules/test-utils/lint-config`）。
+- `cli`：9 个子模块（`create/dev/build/validate/publish/config/docs/skeleton/test-utils`）。
 - `docs/agents`：8 个规则主题子模块。
 - 仓库数量以各层 `.gitmodules` 与 GitHub API 为准，新增/移除后同步更新本节。
 - 子仓独立 Git、分支 `main`；先提交推送子仓，再更新父仓指针；软链仓不记录指针。
@@ -833,7 +833,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 挂载方式：
 
 - 根仓 `docs/agents` 挂 `agent-rules` 父仓，递归检出得到全部规则。
-- 子仓按需挂主题子仓到 `docs/agents/<主题>/`，例如 launcher 挂 `core + testing + frontend + security + release + desktop`，`lint-config` 只挂 `core`。
+- 子仓按需挂主题子仓到 `docs/agents/<主题>/`，例如 launcher 挂 `core + testing + frontend + security + release + desktop`，`config` 挂 `core + release + testing`。
 - 挂载后是 detached HEAD，只读；修改规则只能在规则仓提交，使用侧只更新指针。
 - 同步单向：`git submodule update --remote` 或脚本批量 bump 指针，再提交指针变更。
 - 差异用 `git diff --submodule=log` 查看；不再使用 `SUBSET.json` 与生成副本。
@@ -905,7 +905,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 ### 25.6 代码规范与提交前校验
 
 - 所有子仓必须具备：`eslint.config.mjs`、`lint-staged.config.mjs`、simple-git-hooks；有样式文件的子仓额外需要 `stylelint.config.mjs`、`.stylelintignore`。
-- 统一配置包：`@uilo/lint-config`（ESLint flat config + Stylelint + lint-staged）。
+- 统一配置包：`@uilo/config`（ESLint flat config + Stylelint + lint-staged）。
 - 提交前：`pre-commit` 只对 staged 文件执行 `eslint --fix`、`prettier --write`；有样式文件时执行 `stylelint --fix`。
 - CI：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm test:rules`、`pnpm format:check`。
 - 体系来源与取舍：`docs/reference/frontend-standards.md`。
@@ -955,7 +955,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 - **kit（前端库）**：可被任意前端应用（浏览器 / Electron 渲染端）独立安装，不依赖 Node/Electron 特权 API；含 UI 组件、hooks、浏览器 functions、前端基础库（tokens/config/overlay/location/i18n-vue）。
 - **platform（宿主与跨端）**：需要 Node/Electron/服务端能力，或定义跨端协议与宿主通信（shared/bridge/sdk/tracker/i18n-server）。
-- **cli（工具链）**：构建、发布、脚手架、文档生成、规则校验与共享配置（含 test-utils、lint-config）。
+- **cli（工具链）**：构建、发布、脚手架、文档生成、规则校验与统一工程配置（含 test-utils、config）。
 
 ### 27.2 目录
 
@@ -1072,7 +1072,7 @@ commons / hooks / functions（基础与前端类库）
 | `@uilo/kit-i18n`                   | functions | **独立 Git 仓（基础子库）** | 前端运行时多语言：对象访问、ICU、Vue 集成                                       |
 | `@uilo/kit-popup`                  | overlay   | **独立 Git 仓（基础子库）** | `UPopup` 弹层基元，文档归入浮层                                                 |
 
-所有基础子库（commons / hooks / functions）均为独立 Git 仓 + submodule，发布时各自独立发版，依赖用 semver，禁止只用 `workspace:*` 作为唯一来源。`test-utils` 与 `lint-config` 属工具链，归 `cli/packages/`。
+所有基础子库（commons / hooks / functions）均为独立 Git 仓 + submodule，发布时各自独立发版，依赖用 semver，禁止只用 `workspace:*` 作为唯一来源。`test-utils` 与 `config` 属工具链，归 `cli/packages/`。
 
 ### 27.6 组件子库清单（56）
 
@@ -1107,7 +1107,7 @@ commons / hooks / functions（基础与前端类库）
   - `packages/<category>/<name>`（七个组件分类，含基础子库 `overlay/popup`）；
   - `packages/commons/<name>`、`packages/hooks/<name>`、`packages/functions/<name>`（基础与函数子库，含 `functions/navigation`、`functions/i18n`）；
   - `docs/agents/{core,testing,frontend}`（3 个规则 submodule）。
-- commons/hooks/functions 与组件一样是独立 Git 仓（submodule），不得回退为 kit 仓内包，也不得跨库合并。`test-utils`、`lint-config` 属工具链，必须在 `cli/packages/`，不得回流 `platform/`。
+- commons/hooks/functions 与组件一样是独立 Git 仓（submodule），不得回退为 kit 仓内包，也不得跨库合并。`test-utils`、`config` 属工具链，必须在 `cli/packages/`，不得回流 `platform/`。
 - 父 kit 必须可单独 `git clone --recurse-submodules` 后独立开发；提交结构固定为规则 submodule。
 - 在完整 `uilo-stack` 内本地开发时，可用 `pnpm rules:link` 把规则目录临时替换为相对软链；软链不提交，提交与发布始终以 submodule 结构为准（见 §25.1.1）。
 - 每个组件 / 基础 / 工具目录必须是独立 Git 仓，包名遵循 `@uilo/kit-<name>`。

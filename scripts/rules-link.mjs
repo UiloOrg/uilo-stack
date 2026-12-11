@@ -26,20 +26,18 @@ export const RULE_LINKS = {
   'packages/platform/sdk': ['core', 'testing', 'api'],
   'packages/platform/shared': ['core', 'testing'],
   'packages/cli/packages/test-utils': ['core', 'testing'],
-  'packages/cli/packages/lint-config': ['core'],
   'packages/cli': ['core', 'testing', 'release'],
   'packages/cli/packages/create': ['core', 'testing', 'release'],
   'packages/cli/packages/dev': ['core', 'testing', 'release'],
   'packages/cli/packages/build': ['core', 'testing', 'release', 'security'],
   'packages/cli/packages/validate': ['core', 'testing', 'release', 'security'],
   'packages/cli/packages/publish': ['core', 'testing', 'release', 'security'],
-  'packages/cli/packages/config': ['core', 'testing', 'release'],
   'packages/cli/packages/docs': ['core', 'testing', 'release'],
-  'packages/cli/packages/rules': ['core', 'testing', 'release'],
+  'packages/cli/packages/config': ['core', 'testing', 'release'],
   'packages/kit': ['core', 'testing', 'frontend', 'workspace'],
 };
 
-import { discoverRuleRoots } from '../packages/cli/packages/rules/src/agents.mjs';
+import { discoverRuleRoots } from '../packages/cli/packages/config/src/rules/agents.mjs';
 
 export { discoverRuleRoots };
 

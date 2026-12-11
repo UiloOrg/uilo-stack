@@ -26,7 +26,7 @@ const leafRepos = [
 const aggregateRepos = ['packages/kit', 'packages/cli'];
 
 const devDependencies = {
-  '@uilo/lint-config': 'workspace:*',
+  '@uilo/config': '^0.2.0',
   eslint: '^9.17.0',
   'lint-staged': '^15.2.11',
   prettier: '^3.4.2',
@@ -99,13 +99,13 @@ const writeStylelintFiles = (repo, aggregate) => {
   if (aggregate) {
     write(
       `${repo}/stylelint.config.mjs`,
-      "import config from '@uilo/lint-config/stylelint';\n\nexport default { ...config, ignoreFiles: [...config.ignoreFiles, 'packages/**'] };\n",
+      "import config from '@uilo/config/lint/stylelint';\n\nexport default { ...config, ignoreFiles: [...config.ignoreFiles, 'packages/**'] };\n",
     );
     write(`${repo}/.stylelintignore`, `${stylelintIgnore}packages/\n`);
     return;
   }
 
-  write(`${repo}/stylelint.config.mjs`, "export { default } from '@uilo/lint-config/stylelint';\n");
+  write(`${repo}/stylelint.config.mjs`, "export { default } from '@uilo/config/lint/stylelint';\n");
   write(`${repo}/.stylelintignore`, stylelintIgnore);
 };
 
@@ -135,11 +135,8 @@ const updatePackage = (repo, withStylelint) => {
 const applyRepoConfig = (repo) => {
   const withStylelint = hasStyleFiles(repo);
 
-  write(`${repo}/eslint.config.mjs`, "export { default } from '@uilo/lint-config/eslint';\n");
-  write(
-    `${repo}/lint-staged.config.mjs`,
-    "export { default } from '@uilo/lint-config/lint-staged';\n",
-  );
+  write(`${repo}/eslint.config.mjs`, "export { default } from '@uilo/config/lint/eslint';\n");
+  write(`${repo}/lint-staged.config.mjs`, "export { default } from '@uilo/config/lint-staged';\n");
 
   if (withStylelint) {
     writeStylelintFiles(repo, false);
@@ -156,12 +153,9 @@ const applyAggregateConfig = (repo) => {
 
   write(
     `${repo}/eslint.config.mjs`,
-    "import config from '@uilo/lint-config/eslint';\n\nexport default [...config, { ignores: ['packages/**'] }];\n",
+    "import config from '@uilo/config/lint/eslint';\n\nexport default [...config, { ignores: ['packages/**'] }];\n",
   );
-  write(
-    `${repo}/lint-staged.config.mjs`,
-    "export { default } from '@uilo/lint-config/lint-staged';\n",
-  );
+  write(`${repo}/lint-staged.config.mjs`, "export { default } from '@uilo/config/lint-staged';\n");
 
   if (withStylelint) {
     writeStylelintFiles(repo, true);
@@ -176,12 +170,12 @@ const applyAggregateConfig = (repo) => {
 const configureRoot = () => {
   write(
     'eslint.config.mjs',
-    "import config from '@uilo/lint-config/eslint';\n\nexport default [...config, { ignores: ['packages/**', 'docs/**'] }];\n",
+    "import config from '@uilo/config/lint/eslint';\n\nexport default [...config, { ignores: ['packages/**', 'docs/**'] }];\n",
   );
-  write('lint-staged.config.mjs', "export { default } from '@uilo/lint-config/lint-staged';\n");
+  write('lint-staged.config.mjs', "export { default } from '@uilo/config/lint-staged';\n");
   write(
     'stylelint.config.mjs',
-    "import config from '@uilo/lint-config/stylelint';\n\nexport default { ...config, ignoreFiles: [...config.ignoreFiles, 'packages/**', 'docs/**'] };\n",
+    "import config from '@uilo/config/lint/stylelint';\n\nexport default { ...config, ignoreFiles: [...config.ignoreFiles, 'packages/**', 'docs/**'] };\n",
   );
 
   const rootPkgFile = path.join(root, 'package.json');

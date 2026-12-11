@@ -1,7 +1,6 @@
 # Uilo Stack — 项目规则
 
 > 分级：通用规则以全局 `~/.config/kilo/AGENTS.md` 为准，此处不重复；本文件只放 Stack 常驻必读（差异/架构/红线/门禁）；细则按规则索引按需读取。
-> 修改 `packages/runtime/launcher`、`packages/hub/server`、发布/更新逻辑前，必须先读对应的 `docs/agents/` 专题。
 
 ## 一、与全局的差异清单（Stack 特有 · 必读）
 
@@ -55,18 +54,3 @@
 3. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/testing/测试环境与纪律.md`。
 4. 临时脚本删除；测试现场按通过/失败分别处理。
 5. 未收到明确提交指令，不执行 `git commit` / `git push`；提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；不重写已推送历史。
-
-## 五、规则维护（改规则时必读）
-
-- **唯一源**：项目规则正文只写 `docs/agents/` 主题子仓；根只保留定位、差异、红线与门禁。
-- **project 只写真实差异**：`AGENTS.project.md` 只在通用规则覆盖不了本仓差异时编写，且只写差异（≤5 条）；无差异不创建，缺失只告警。禁止为过门禁批量生成模板化项目规则或把命令、`docs:gen`、依赖源等通用内容复制到子仓。
-- **配置**：根 `rules.config.ts` 是唯一配置源；`always` 为会话必读，`resident` 构建时全文内联；子仓配置由 `postinstall` 生成。
-- **规则维护**：分层、格式、校验、子库与 submodule 模式见 `docs/agents/core/规则体系.md` 与 `规则维护.md`。
-
-## 六、安装初始化（必读）
-
-- `pnpm install` 的根 `postinstall`（`scripts/init-workspace.mjs`）自动生成根/子仓 `AGENTS.md`，并为子仓生成 `rules.config.mjs`。
-- 根 `rules.config.ts` 是唯一配置源；`always` 为会话必读，`resident` 构建时全文内联到 `AGENTS.md`（frontmatter 的 name/description 渲染为引用块）。
-- 配置支持 `.ts` / `.mjs` / `.js` / `.json`，按顺序读取第一个；公共函数 `defineRulesConfig` 与类型在 `@uilo/cli-rules/config`。
-- 非 CI 在 `prepare` 自动执行 `pnpm rules:link`，CI 跳过（由 `rules:link:check` 门禁兜底）；AGENTS 生成逻辑在 `postinstall`，避免与子仓 postinstall 并发 deinit。
-- `packages/hub/server` 的 `postinstall` 自动执行 `prisma generate`；`prisma migrate` 不自动执行，需手动运行。

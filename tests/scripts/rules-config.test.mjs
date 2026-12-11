@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { readRulesConfig } from '../../packages/cli/packages/rules/src/index.mjs';
+import { readRulesConfig } from '../../packages/cli/packages/config/src/rules/index.mjs';
 
 const makeRoot = () => fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-rules-config-'));
 

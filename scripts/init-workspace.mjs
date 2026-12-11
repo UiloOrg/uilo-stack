@@ -4,12 +4,12 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { discoverRuleRoots } from '../packages/cli/packages/rules/src/agents.mjs';
-import { collectRules, readRulesConfig } from '../packages/cli/packages/rules/src/index.mjs';
+import { discoverRuleRoots } from '../packages/cli/packages/config/src/rules/agents.mjs';
+import { resolveDomain } from '../packages/cli/packages/config/src/rules/config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rulesCore = path.join(root, 'docs', 'agents', 'core');
-const cli = path.join(root, 'packages', 'cli', 'packages', 'rules', 'src', 'cli.mjs');
+const cli = path.join(root, 'packages', 'cli', 'packages', 'config', 'src', 'rules', 'cli.mjs');
 const CONFIG_FILES = [
   'rules.config.ts',
   'rules.config.mjs',
@@ -27,23 +27,24 @@ const runNode = (script, args = [], label) => {
   return !result.error && result.status === 0;
 };
 
-const writeRepoConfig = (repo, config) => {
-  if (CONFIG_FILES.some((name) => fs.existsSync(path.join(repo, name)))) return false;
-  const { rules } = collectRules(repo, { useCache: false });
-  const known = new Set(rules.map((rule) => rule.id));
-  const always = config.always.filter((id) => known.has(id));
-  const resident = config.resident.filter((id) => known.has(id));
-  if (!always.length) always.push('core/规则体系');
-  const format = (ids) => `[${ids.map((id) => `'${id}'`).join(', ')}]`;
-  const content = [
-    "import { defineRulesConfig } from '@uilo/cli-rules/config';",
-    '',
-    'export default defineRulesConfig({',
-    `  always: ${format(always)},`,
-    `  resident: ${format(resident)},`,
-    '});',
-    '',
-  ].join('\n');
+const FORCE_CONFIG = process.argv.includes('--force-config');
+
+const writeRepoConfig = (repo, rel) => {
+  const domain = resolveDomain(rel);
+  if (!domain) {
+    console.warn(`[init] 无法识别 ${rel} 的规则域，跳过配置生成。`);
+    return false;
+  }
+  const content = `import { ${domain} } from '@uilo/config/rules';\n\nexport default ${domain};\n`;
+  const existing = CONFIG_FILES.find((name) => fs.existsSync(path.join(repo, name)));
+  if (existing) {
+    if (!FORCE_CONFIG) return false;
+    if (existing !== 'rules.config.mjs') {
+      console.warn(`[init] ${rel} 使用 ${existing}，请手动迁移后删除该文件。`);
+      return false;
+    }
+    if (fs.readFileSync(path.join(repo, existing), 'utf8') === content) return false;
+  }
   fs.writeFileSync(path.join(repo, 'rules.config.mjs'), content);
   return true;
 };
@@ -64,14 +65,9 @@ if (process.argv.includes('--link')) {
   process.exit(0);
 }
 
-const rootConfig = readRulesConfig(root);
-if (rootConfig.error) {
-  console.warn(`[init] 根规则配置无法加载：${rootConfig.error}`);
-} else {
-  for (const rel of discoverRuleRoots(root)) {
-    if (writeRepoConfig(path.resolve(root, rel), rootConfig)) {
-      console.log(`[init] 生成 ${rel}/rules.config.mjs`);
-    }
+for (const rel of discoverRuleRoots(root)) {
+  if (writeRepoConfig(path.resolve(root, rel), rel)) {
+    console.log(`[init] 生成 ${rel}/rules.config.mjs`);
   }
 }
 

@@ -90,7 +90,7 @@ graph LR
 
 - [x] 21 个 UiloOrg 仓库创建、推送，根仓 11 个二级 + ui/cli 9 个三级 submodule 关联。
 - [x] 规则体系：`AGENTS.md` + `docs/agents/*` + `rules-check.mjs`，`pnpm test:rules` 通过。
-- [x] 统一 lint：`@uilo/lint-config` + 各子仓 ESLint/lint-staged，样式按需 Stylelint。
+- [x] 统一 lint：`@uilo/config` + 各子仓 ESLint/lint-staged，样式按需 Stylelint。
 - [x] 各仓库 lint 18/18、typecheck 31/31、test 36/36。
 - [x] hub-server 骨架：Fastify、洋葱圈错误模型、Zod 校验、health/market 控制器、Swagger `/openapi.json`。
 - [x] 项目元信息统一 `package.json`（AGENTS 红线 + `代码规范.md`）。
@@ -113,7 +113,7 @@ graph LR
 - [x] 各子仓 README 补齐：用途、运行命令、环境变量、测试命令。
 - [x] 规则仓化：`UiloOrg/agent-rules` 父仓 + 8 个主题子仓（core/testing/frontend/security/identity/release/desktop/api），默认 private；根仓 `docs/agents` 递归挂父仓，子仓按矩阵挂主题子仓到 `docs/agents/<主题>/`；移除生成副本与 `SUBSET.json`；批量 bump 指针脚本 + `test:rules` 校验 submodule 初始化与指路有效。
 - [x] 双模式规则加载：`scripts/rules-link.mjs`（`pnpm rules:link` / `rules:unlink` / `rules:link:check`）；完整项目用相对软链指向 `docs/agents`，独立子仓用 submodule；软链不提交、不带绝对路径、有未提交改动时拒绝替换。
-- [x] 子仓自包含：`.nvmrc`/`.editorconfig`/`.gitattributes`/`.prettierignore`/`.npmrc`、`scripts/ci.mjs`、`scripts/rules-check.mjs`、`packageManager`；prettier 与 tsconfig 走 `@uilo/lint-config` 导出；根 `local-ci` 改为逐仓调用 `pnpm ci`。
+- [x] 子仓自包含：`.nvmrc`/`.editorconfig`/`.gitattributes`/`.prettierignore`/`.npmrc`、`scripts/ci.mjs`、`scripts/rules-check.mjs`、`packageManager`；prettier 与 tsconfig 走 `@uilo/config` 导出；根 `local-ci` 改为逐仓调用 `pnpm ci`。
 - [x] 内部包分发：临时 Verdaccio（`127.0.0.1:4873`）发布 16 个 `@uilo/*` 包，20 个子仓 `pnpm install --ignore-workspace` 生成并提交独立 `pnpm-lock.yaml`；验证 registry 版本（非 workspace 软链）与独立测试通过；正式 Verdaccio 部署归 M10 Compose。
 - [x] 各子仓 `.gitignore` 增加 `tests/artifacts/`，测试产物不入库（20 个子仓已加）。
 - [x] 根 `test:coverage` 聚合：`scripts/coverage.mjs` 串行运行 17 个包，coverage 落到 `tests/artifacts/<runId>/coverage/`。
@@ -387,12 +387,12 @@ graph LR
 
 | 决策                                                       | 所属阶段 | 产出                                                          |
 | ---------------------------------------------------------- | -------- | ------------------------------------------------------------- |
-| 自签证书生成与分发                                         | M3       | `docs/agents/release/发布与更新.md` 扩展章节              |
-| macOS 正式证书与公证的采购与流程                           | M10      | `docs/agents/security/安全与签名.md` 更新                 |
+| 自签证书生成与分发                                         | M3       | `docs/agents/release/发布与更新.md` 扩展章节                  |
+| macOS 正式证书与公证的采购与流程                           | M10      | `docs/agents/security/安全与签名.md` 更新                     |
 | 邮件服务凭据（SMTP/API key）                               | M2       | 由项目负责人提供，配置到本地 `packages/hub/server/.env.local` |
 | 本地 CI 与服务器就绪时间                                   | M1/M10   | 本地脚本先行；Actions/部署后接                                |
 | 子仓升级策略（submodule --remote）                         | M1       | `架构与仓库.md` 补充                                          |
-| electron-updater 是否直接承载 launcher-full（评估）        | M7       | `docs/agents/release/发布与更新.md`                       |
+| electron-updater 是否直接承载 launcher-full（评估）        | M7       | `docs/agents/release/发布与更新.md`                           |
 | RPAT2 旧 asar 保留与按需生成策略                           | M7       | 最近 N 个活跃构建 + LRU；无基准回落 asar/full                 |
 | GitHub/Gitee Release 凭据与应用仓库绑定                    | M10      | 发布者授权后存服务端密钥，不入库                              |
 | custom 源域名白名单与所有权验证流程                        | M10      | `发布与更新.md` 补充                                          |

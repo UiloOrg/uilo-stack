@@ -6,29 +6,29 @@
 
 ## 1. 当前基线
 
-| 项       | 现状                                                                                           | 证据                                         |
-| -------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| 仓库     | 根 + kit 69 个组件子仓、cli 11、platform 5、hub 2、runtime 2、规则 8 主题                      | `.git`/`.gitmodules` 统计                    |
-| 技术栈   | TypeScript 5.x、Node 24、pnpm + Turbo + Changesets                                             | 各 `package.json`                            |
-| Hub      | NestJS 11 + Fastify、Postgres/Prisma、Redis/BullMQ                                             | `packages/hub/server/package.json`           |
-| Launcher | Electron 33.2.1、Vue3、自研更新器、Rust 引导壳                                                 | `packages/runtime/launcher/package.json`     |
-| 多语言   | 自研 `@uilo/i18n`（不是 `@uilo/kit-i18n`）                                                     | `packages/platform/i18n/package.json`        |
-| 规则     | 规则父仓 + 8 主题子仓；每仓 `AGENTS.project.md` + `AGENTS.local.md` → 生成 `AGENTS.md`（忽略） | 本仓规则文档与 `packages/cli/packages/rules` |
+| 项       | 现状                                                                                           | 证据                                          |
+| -------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 仓库     | 根 + kit 69 个组件子仓、cli 11、platform 5、hub 2、runtime 2、规则 8 主题                      | `.git`/`.gitmodules` 统计                     |
+| 技术栈   | TypeScript 5.x、Node 24、pnpm + Turbo + Changesets                                             | 各 `package.json`                             |
+| Hub      | NestJS 11 + Fastify、Postgres/Prisma、Redis/BullMQ                                             | `packages/hub/server/package.json`            |
+| Launcher | Electron 33.2.1、Vue3、自研更新器、Rust 引导壳                                                 | `packages/runtime/launcher/package.json`      |
+| 多语言   | 自研 `@uilo/i18n`（不是 `@uilo/kit-i18n`）                                                     | `packages/platform/i18n/package.json`         |
+| 规则     | 规则父仓 + 8 主题子仓；每仓 `AGENTS.project.md` + `AGENTS.local.md` → 生成 `AGENTS.md`（忽略） | 本仓规则文档与 `packages/cli/packages/config` |
 
 ## 2. 已发生的方案变更
 
-| 主题     | 原方案                                                     | 现方案                                                                                                                                                                  | 证据                                                           |
-| -------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| 规则体系 | 根 `AGENTS.md` + `docs/agents` + `scripts/rules-check.mjs` | 规则父仓 + 8 主题子仓；submodule 注册 + 父仓软链优化；`AGENTS.project.md`/`AGENTS.local.md` 合并生成 `AGENTS.md` 并忽略；`uilo-rules validate/check-rules/index/agents` | `54fd4da`、`bdc5ac8`、`fbc27ef`；`packages/cli/packages/rules` |
-| kit 定位 | 55 个 UI 组件仓                                            | 前端库：69 个子仓，含 commons/hooks/functions；移除 `USidebar`、路由并入 `ULink`、新增 `kit-sub-components`                                                             | `55be31b`、`408fda2`、`c628d8f`、`e94f2a1`                     |
-| 组件结构 | 普通 SFC + 分散元数据                                      | 统一 SFC 类型 + `package.json` 元数据；文档默认英文、meta 多来源                                                                                                        | `0ab8a65`、`83496cc`                                           |
-| 多语言   | `vue-i18n`                                                 | 自研 `@uilo/i18n`（核心 + CLI + 三端接入）                                                                                                                              | `4d670b9`、`c894502`；`M13`                                    |
-| Hub      | 裸 Fastify                                                 | NestJS 11 + Fastify adapter                                                                                                                                             | `packages/hub/server/package.json`；`architecture.md` §21      |
-| 更新算法 | blockmap 主选                                              | RPAT2（文件级 + CDC）主选；blockmap 仅 launcher-full/兜底                                                                                                               | `architecture.md` §14/§26；`platform/shared/src/patch`         |
-| Electron | 33.x                                                       | 目标 45.x（未升级，M10/M11 前置）                                                                                                                                       | `architecture.md` §26；`launcher/package.json`                 |
-| 测试     | jsdom 单测                                                 | Vitest Browser Mode（Playwright Chromium），禁止 jsdom                                                                                                                  | 规则差异清单；`@vitest/browser` 2.1.9                          |
-| 规则校验 | `scripts/rules-check.mjs`                                  | CLI 命令 `check-rules`（子仓可复用）                                                                                                                                    | `fbc27ef` 之前的实现提交                                       |
-| 规则挂载 | 软链仓不注册 submodule                                     | 所有子仓 submodule 注册；父仓内软链只做空间优化                                                                                                                         | `architecture.md` §25.1.1                                      |
+| 主题     | 原方案                                                     | 现方案                                                                                                                                                                  | 证据                                                            |
+| -------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 规则体系 | 根 `AGENTS.md` + `docs/agents` + `scripts/rules-check.mjs` | 规则父仓 + 8 主题子仓；submodule 注册 + 父仓软链优化；`AGENTS.project.md`/`AGENTS.local.md` 合并生成 `AGENTS.md` 并忽略；`uilo-rules validate/check-rules/index/agents` | `54fd4da`、`bdc5ac8`、`fbc27ef`；`packages/cli/packages/config` |
+| kit 定位 | 55 个 UI 组件仓                                            | 前端库：69 个子仓，含 commons/hooks/functions；移除 `USidebar`、路由并入 `ULink`、新增 `kit-sub-components`                                                             | `55be31b`、`408fda2`、`c628d8f`、`e94f2a1`                      |
+| 组件结构 | 普通 SFC + 分散元数据                                      | 统一 SFC 类型 + `package.json` 元数据；文档默认英文、meta 多来源                                                                                                        | `0ab8a65`、`83496cc`                                            |
+| 多语言   | `vue-i18n`                                                 | 自研 `@uilo/i18n`（核心 + CLI + 三端接入）                                                                                                                              | `4d670b9`、`c894502`；`M13`                                     |
+| Hub      | 裸 Fastify                                                 | NestJS 11 + Fastify adapter                                                                                                                                             | `packages/hub/server/package.json`；`architecture.md` §21       |
+| 更新算法 | blockmap 主选                                              | RPAT2（文件级 + CDC）主选；blockmap 仅 launcher-full/兜底                                                                                                               | `architecture.md` §14/§26；`platform/shared/src/patch`          |
+| Electron | 33.x                                                       | 目标 45.x（未升级，M10/M11 前置）                                                                                                                                       | `architecture.md` §26；`launcher/package.json`                  |
+| 测试     | jsdom 单测                                                 | Vitest Browser Mode（Playwright Chromium），禁止 jsdom                                                                                                                  | 规则差异清单；`@vitest/browser` 2.1.9                           |
+| 规则校验 | `scripts/rules-check.mjs`                                  | CLI 命令 `check-rules`（子仓可复用）                                                                                                                                    | `fbc27ef` 之前的实现提交                                        |
+| 规则挂载 | 软链仓不注册 submodule                                     | 所有子仓 submodule 注册；父仓内软链只做空间优化                                                                                                                         | `architecture.md` §25.1.1                                       |
 
 ## 3. 实现进度
 

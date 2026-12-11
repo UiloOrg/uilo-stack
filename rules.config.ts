@@ -1,6 +1,3 @@
-import { defineRulesConfig } from '@uilo/cli-rules/config';
+import { root } from '@uilo/config/rules';
 
-export default defineRulesConfig({
-  always: ['core/规则体系', 'core/架构与仓库', 'core/代码规范'],
-  resident: ['security/安全基线'],
-});
+export default root;

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { checkSubComponents } from '../packages/cli/packages/rules/src/sub-components.mjs';
+import { checkSubComponents } from '../packages/cli/packages/config/src/rules/sub-components.mjs';
 
 const failures = [];
 const count = checkSubComponents({

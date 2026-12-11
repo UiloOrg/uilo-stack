@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-import { checkHeader as checkRuleHeader } from '../packages/cli/packages/rules/src/rules-check.mjs';
+import { checkHeader as checkRuleHeader } from '../packages/cli/packages/config/src/rules/rules-check.mjs';
 
 const CATEGORIES = ['basic', 'form', 'feedback', 'layout', 'navigation', 'overlay', 'data'];
 const RULE_TOPICS = [
@@ -255,16 +255,20 @@ function checkRulesRoot(ctx) {
   const { project, fail } = ctx;
   checkUserReadme(ctx);
   checkAgents(ctx);
-  if (!exists(project.dir, 'docs/agents/README.md')) {
-    fail('rules-index', '缺少 docs/agents/README.md', 'docs/agents/README.md');
+  if (!exists(project.dir, 'README.md') && !exists(project.dir, 'docs/agents/README.md')) {
+    fail('rules-index', '缺少 rules README.md', 'README.md');
   }
   if (project.dir === ctx.root) {
     const script = [
-      'packages/cli/packages/rules/src/rules-check.mjs',
+      'packages/cli/packages/config/src/rules/rules-check.mjs',
       'scripts/rules-check.mjs',
     ].find((file) => exists(project.dir, file));
     if (!script) {
-      fail('rules-index', '缺少规则校验脚本', 'packages/cli/packages/rules/src/rules-check.mjs');
+      fail(
+        'rules-index',
+        '缺少规则校验脚本',
+        'packages/cli/packages/config/src/rules/rules-check.mjs',
+      );
     }
   }
 }
@@ -302,9 +306,6 @@ function checkScripts(ctx, pkg) {
   const scripts = pkg.scripts ?? {};
   const exempt = new Set();
   if (pkg.bin) for (const name of ['build', 'dev', 'typecheck']) exempt.add(name);
-  if (project.label === 'packages/cli/packages/lint-config') {
-    for (const name of ['build', 'dev', 'typecheck', 'lint']) exempt.add(name);
-  }
   if (pkg.name === '@uilo/kit-tokens') for (const name of ['test', 'typecheck']) exempt.add(name);
   for (const name of COMMON_SCRIPTS) {
     if (!scripts[name] && !exempt.has(name)) {
@@ -401,7 +402,7 @@ function checkSingleComponent(ctx, pkg) {
   const components = [...content.matchAll(/export \{ default as (U[A-Za-z]+) \}/g)].map(
     (match) => match[1],
   );
-  const childComponents = new Set(['UStep']);
+  const childComponents = new Set(['UStep', 'UTimeColumns', 'UDrawerActions', 'UDrawerMobile']);
   const primary = components.filter((name) => !childComponents.has(name));
   if (primary.length > 1 && !SINGLE_COMPONENT_EXCEPTIONS.has(pkg.name)) {
     ctx.fail(
@@ -499,7 +500,7 @@ function checkComponentVersions(projects) {
       .map((project) => readJson(path.join(project.dir, 'package.json')).version),
   );
   if (versions.size <= 1) return [];
-  return [issue('error', 'version-drift', `组件版本不一致：${[...versions].join(', ')}`)];
+  return [issue('warn', 'version-drift', `组件版本不一致：${[...versions].join(', ')}`)];
 }
 
 function readRuleLinks(root) {

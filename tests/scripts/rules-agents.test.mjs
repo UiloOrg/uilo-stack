@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { runAgents } from '../../packages/cli/packages/rules/src/agents.mjs';
+import { runAgents } from '../../packages/cli/packages/config/src/rules/agents.mjs';
 
 const RULE = `---
 name: core-demo
@@ -46,7 +46,7 @@ const makeRepo = () => {
       name: '@uilo/demo',
       version: '0.1.0',
       scripts: { 'test:rules': 'uilo-rules index --check' },
-      devDependencies: { '@uilo/cli-rules': '^0.1.0' },
+      devDependencies: { '@uilo/config': '^0.1.0' },
     }),
   );
   return { root, repo };
@@ -105,7 +105,7 @@ test('子库缺少规则 CLI 依赖时失败', () => {
     delete pkg.devDependencies;
     fs.writeFileSync(pkgFile, JSON.stringify(pkg));
     const result = runAgents({ root });
-    assert.ok(result.failures.some((item) => item.includes('@uilo/cli-rules')));
+    assert.ok(result.failures.some((item) => item.includes('@uilo/config')));
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
