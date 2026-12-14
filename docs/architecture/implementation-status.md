@@ -6,20 +6,20 @@
 
 ## 1. 当前基线
 
-| 项       | 现状                                                                                           | 证据                                          |
-| -------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| 仓库     | 根 + kit 69 个组件子仓、cli 11、platform 5、hub 2、runtime 2、规则 8 主题                      | `.git`/`.gitmodules` 统计                     |
-| 技术栈   | TypeScript 5.x、Node 24、pnpm + Turbo + Changesets                                             | 各 `package.json`                             |
-| Hub      | NestJS 11 + Fastify、Postgres/Prisma、Redis/BullMQ                                             | `packages/hub/server/package.json`            |
-| Launcher | Electron 33.2.1、Vue3、自研更新器、Rust 引导壳                                                 | `packages/runtime/launcher/package.json`      |
-| 多语言   | 自研 `@uilo/i18n`（不是 `@uilo/kit-i18n`）                                                     | `packages/platform/i18n/package.json`         |
-| 规则     | 规则父仓 + 8 主题子仓；每仓 `AGENTS.project.md` + `AGENTS.local.md` → 生成 `AGENTS.md`（忽略） | 本仓规则文档与 `packages/cli/packages/config` |
+| 项       | 现状                                                                                                    | 证据                                          |
+| -------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 仓库     | 根 + kit 91 个组件/功能子仓（另 4 个规则 submodule）、cli 11、platform 5、hub 2、runtime 2、规则 9 主题 | `.git`/`.gitmodules` 统计                     |
+| 技术栈   | TypeScript 5.x、Node 24、pnpm + Turbo + Changesets                                                      | 各 `package.json`                             |
+| Hub      | NestJS 11 + Fastify、Postgres/Prisma、Redis/BullMQ                                                      | `packages/hub/server/package.json`            |
+| Launcher | Electron 33.2.1、Vue3、自研更新器、Rust 引导壳                                                          | `packages/runtime/launcher/package.json`      |
+| 多语言   | 自研 `@uilo/i18n`（不是 `@uilo/kit-i18n`）                                                              | `packages/platform/i18n/package.json`         |
+| 规则     | 规则父仓 + 9 主题子仓；每仓 `AGENTS.project.md` + `AGENTS.local.md` → 生成 `AGENTS.md`（忽略）          | 本仓规则文档与 `packages/cli/packages/config` |
 
 ## 2. 已发生的方案变更
 
 | 主题     | 原方案                                                     | 现方案                                                                                                                                                                  | 证据                                                            |
 | -------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| 规则体系 | 根 `AGENTS.md` + `docs/agents` + `scripts/rules-check.mjs` | 规则父仓 + 8 主题子仓；submodule 注册 + 父仓软链优化；`AGENTS.project.md`/`AGENTS.local.md` 合并生成 `AGENTS.md` 并忽略；`uilo-rules validate/check-rules/index/agents` | `54fd4da`、`bdc5ac8`、`fbc27ef`；`packages/cli/packages/config` |
+| 规则体系 | 根 `AGENTS.md` + `docs/agents` + `scripts/rules-check.mjs` | 规则父仓 + 9 主题子仓；submodule 注册 + 父仓软链优化；`AGENTS.project.md`/`AGENTS.local.md` 合并生成 `AGENTS.md` 并忽略；`uilo-rules validate/check-rules/index/agents` | `54fd4da`、`bdc5ac8`、`fbc27ef`；`packages/cli/packages/config` |
 | kit 定位 | 55 个 UI 组件仓                                            | 前端库：69 个子仓，含 commons/hooks/functions；移除 `USidebar`、路由并入 `ULink`、新增 `kit-sub-components`                                                             | `55be31b`、`408fda2`、`c628d8f`、`e94f2a1`                      |
 | 组件结构 | 普通 SFC + 分散元数据                                      | 统一 SFC 类型 + `package.json` 元数据；文档默认英文、meta 多来源                                                                                                        | `0ab8a65`、`83496cc`                                            |
 | 多语言   | `vue-i18n`                                                 | 自研 `@uilo/i18n`（核心 + CLI + 三端接入）                                                                                                                              | `4d670b9`、`c894502`；`M13`                                     |
@@ -39,7 +39,7 @@
 - Launcher 主进程：安装、启动、单实例、深链、更新检查/下载/应用、登录会话、遥测、安全策略。
 - Rust 引导壳；`@uilo/shared`（patch/locale/错误码/UA）；`@uilo/tracker`。
 - 多语言核心：`@uilo/i18n` 注册/fallback/ICU/CLI/三端接入。
-- kit：69 个子仓、文档站、独立发布与 lockfile。
+- kit：91 个组件/功能子仓（另 4 个规则 submodule）、文档站、独立发布与 lockfile。
 - 规则系统：当前方案已落地并接入全部子仓。
 
 ### 部分完成
@@ -68,10 +68,11 @@
 
 ## 4. 文档偏差（需后续修正）
 
-- `architecture.md` §1 的 kit 数量已改为 69；§27 改为“数量以 `.gitmodules` 为准”。
+- `architecture.md` §1 的 kit 数量与 §3.4 已同步为 91 个组件/功能子仓（另 4 个规则 submodule）；§27 改为“数量以 `.gitmodules` 为准”。
 - `architecture.md` §25.2 未写 Vitest Browser Mode / 禁止 jsdom。
 - `execution-plan.md` 当前状态停在 2026-11-08，未反映规则产物化、kit 规模与 i18n 命名。
 - 历史记录 `execution-plan.md`、`reference/*` 保留原文，不按当前实现改写。
+- 已修正（2026-12-14）：§3.4/§3.5/§25.1/§28.3 的规则主题数与文档站描述已按 9 主题、`uilo-docs` 五站更新；新增 `docs/architecture/docs-site-matrix-plan.md` 与 `docs/architecture/rules-publication-plan.md`。
 
 ## 5. 建议顺序
 
