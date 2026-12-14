@@ -1,4 +1,6 @@
 packages:
+  - 'packages/runtime'
+  - 'packages/platform'
   - 'packages/runtime/*'
   - 'packages/platform/*'
   - 'packages/hub/*'

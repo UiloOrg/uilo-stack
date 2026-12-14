@@ -20,6 +20,9 @@ importers:
       '@uilo/config':
         specifier: ^0.2.0
         version: link:packages/cli/packages/config
+      '@uilo/docs-theme':
+        specifier: ^0.1.0
+        version: link:packages/cli/packages/docs-theme
       '@uilo/test-utils':
         specifier: ^0.1.2
         version: link:packages/cli/packages/test-utils
@@ -56,6 +59,9 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
@@ -90,6 +96,9 @@ importers:
         specifier: ^12.1.0
         version: 12.1.0
     devDependencies:
+      '@uilo/docs-theme':
+        specifier: ^0.1.0
+        version: link:packages/docs-theme
       eslint:
         specifier: ^9.17.0
         version: 9.39.5(jiti@2.7.0)
@@ -108,6 +117,9 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
@@ -310,6 +322,9 @@ importers:
       '@uilo/config':
         specifier: ^0.2.0
         version: link:../config
+      ejs:
+        specifier: ^3.1.10
+        version: 3.1.10
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -323,6 +338,47 @@ importers:
       prettier:
         specifier: ^3.4.2
         version: 3.9.10
+
+  packages/cli/packages/docs-plugins:
+    dependencies:
+      '@uilo/cli-docs':
+        specifier: ^0.3.5
+        version: link:../docs
+    devDependencies:
+      '@uilo/config':
+        specifier: ^0.2.0
+        version: link:../config
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      lint-staged:
+        specifier: ^15.2.11
+        version: 15.5.2
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+      simple-git-hooks:
+        specifier: ^2.11.1
+        version: 2.14.0
+
+  packages/cli/packages/docs-theme:
+    dependencies:
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.13(typescript@5.9.3)
+    devDependencies:
+      '@uilo/config':
+        specifier: ^0.2.0
+        version: link:../config
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
 
   packages/cli/packages/publish:
     devDependencies:
@@ -948,6 +1004,9 @@ importers:
       '@uilo/config':
         specifier: ^0.2.0
         version: link:../cli/packages/config
+      '@uilo/docs-theme':
+        specifier: ^0.1.0
+        version: link:../cli/packages/docs-theme
       '@uilo/test-utils':
         specifier: ^0.1.2
         version: link:../cli/packages/test-utils
@@ -8382,6 +8441,21 @@ importers:
         specifier: ^2.2.0
         version: 2.2.12(typescript@5.9.3)
 
+  packages/platform:
+    devDependencies:
+      '@uilo/cli-docs':
+        specifier: ^0.3.5
+        version: link:../cli/packages/docs
+      '@uilo/config':
+        specifier: ^0.2.0
+        version: link:../cli/packages/config
+      '@uilo/docs-theme':
+        specifier: ^0.1.0
+        version: link:../cli/packages/docs-theme
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
+
   packages/platform/bridge:
     dependencies:
       '@uilo/shared':
@@ -8595,6 +8669,21 @@ importers:
       vitest:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
+
+  packages/runtime:
+    devDependencies:
+      '@uilo/cli-docs':
+        specifier: ^0.3.5
+        version: link:../cli/packages/docs
+      '@uilo/config':
+        specifier: ^0.2.0
+        version: link:../cli/packages/config
+      '@uilo/docs-theme':
+        specifier: ^0.1.0
+        version: link:../cli/packages/docs-theme
+      vitepress:
+        specifier: ^1.6.4
+        version: 1.6.4(@algolia/client-search@5.61.0)(@types/node@22.20.5)(postcss@8.5.32)(search-insights@2.17.3)(typescript@5.9.3)
 
   packages/runtime/launcher:
     dependencies:
@@ -11989,6 +12078,11 @@ packages:
   effect@3.21.0:
     resolution: {integrity: sha512-PPN80qRokCd1f015IANNhrwOnLO7GrrMQfk4/lnZRE/8j7UPWrNNjPV0uBrZutI/nHzernbW+J0hdqQysHiSnQ==}
 
+  ejs@3.1.10:
+    resolution: {integrity: sha512-UeJmFfOrAQS8OJWPZ4qtgHyWExa088/MtK5UEyoJGFH67cDEXkZSviOiKRCZ4Xij0zxI3JECgYs3oKx+AizQBA==}
+    engines: {node: '>=0.10.0'}
+    hasBin: true
+
   electron-to-chromium@1.5.475:
     resolution: {integrity: sha512-S9tceHJbIsHH8VRwh9x+8lJO50SYwTdwVGdEjdz2FERyP59j1N6rdXOSklIusrhxt9GG/WN4V/kRgmDHl9MM5w==}
 
@@ -12380,6 +12474,9 @@ packages:
   file-type@21.3.4:
     resolution: {integrity: sha512-Ievi/yy8DS3ygGvT47PjSfdFoX+2isQueoYP1cntFW1JLYAuS4GD7NUPGg4zv2iZfV52uDyk5w5Z0TdpRS6Q1g==}
     engines: {node: '>=20'}
+
+  filelist@1.0.6:
+    resolution: {integrity: sha512-5giy2PkLYY1cP39p17Ech+2xlpTRL9HLspOfEgm0L6CwBXBTgsK5ou0JtzYuepxkaQ/tvhCFIJ5uXo0OrM2DxA==}
 
   fill-range@7.1.1:
     resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
@@ -12944,6 +13041,11 @@ packages:
 
   jackspeak@3.4.3:
     resolution: {integrity: sha512-OGlZQpz2yfahA/Rd1Y8Cd9SIEsqvXkLVoSw/cgwhnhFMDbsQFeZYoJJ7bIZBS9BcamUW96asq/npPWugM+RQBw==}
+
+  jake@10.9.4:
+    resolution: {integrity: sha512-wpHYzhxiVQL+IV05BLE2Xn34zW1S223hvjtqk0+gsPrwd/8JNLXJgZZM/iPFsYc1xyphF+6M6EvdE5E9MBGkDA==}
+    engines: {node: '>=10'}
+    hasBin: true
 
   jest-changed-files@29.7.0:
     resolution: {integrity: sha512-fEArFiwf1BpQ+4bXSprcDc3/x4HSzL4al2tozwVpDFpsxALjLYdyiIK4e5Vz66GQJIbXJ82+35PtysofptNX2w==}
@@ -18386,6 +18488,10 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       fast-check: 3.23.2
 
+  ejs@3.1.10:
+    dependencies:
+      jake: 10.9.4
+
   electron-to-chromium@1.5.475: {}
 
   electron-vite@3.1.0(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)):
@@ -19000,6 +19106,10 @@ snapshots:
       uint8array-extras: 1.6.0
     transitivePeerDependencies:
       - supports-color
+
+  filelist@1.0.6:
+    dependencies:
+      minimatch: 5.1.9
 
   fill-range@7.1.1:
     dependencies:
@@ -19641,6 +19751,12 @@ snapshots:
       '@isaacs/cliui': 8.0.2
     optionalDependencies:
       '@pkgjs/parseargs': 0.11.0
+
+  jake@10.9.4:
+    dependencies:
+      async: 3.2.6
+      filelist: 1.0.6
+      picocolors: 1.1.1
 
   jest-changed-files@29.7.0:
     dependencies:

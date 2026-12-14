@@ -22,3 +22,5 @@ tests/artifacts/
 
 # 本地缓存
 /.cache/
+site/.vitepress/dist/
+site/.vitepress/cache/

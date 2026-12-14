@@ -9,7 +9,7 @@ import { resolveDomain } from '../packages/cli/packages/config/src/rules/config.
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rulesCore = path.join(root, 'docs', 'agents', 'core');
-const cli = path.join(root, 'packages', 'cli', 'packages', 'config', 'src', 'rules', 'cli.mjs');
+const cli = path.join(root, 'packages', 'cli', 'packages', 'rules', 'src', 'cli.mjs');
 const CONFIG_FILES = [
   'rules.config.ts',
   'rules.config.mjs',

@@ -1,22 +1,10 @@
-[submodule "packages/runtime/launcher"]
-	path = packages/runtime/launcher
-	url = git@github.com:UiloOrg/launcher.git
+[submodule "packages/runtime"]
+	path = packages/runtime
+	url = git@github.com:UiloOrg/runtime.git
 	branch = main
-[submodule "packages/platform/bridge"]
-	path = packages/platform/bridge
-	url = git@github.com:UiloOrg/bridge.git
-	branch = main
-[submodule "packages/platform/sdk"]
-	path = packages/platform/sdk
-	url = git@github.com:UiloOrg/sdk.git
-	branch = main
-[submodule "packages/platform/shared"]
-	path = packages/platform/shared
-	url = git@github.com:UiloOrg/shared.git
-	branch = main
-[submodule "packages/platform/tracker"]
-	path = packages/platform/tracker
-	url = git@github.com:UiloOrg/tracker.git
+[submodule "packages/platform"]
+	path = packages/platform
+	url = git@github.com:UiloOrg/platform.git
 	branch = main
 [submodule "packages/hub/server"]
 	path = packages/hub/server
@@ -37,12 +25,4 @@
 [submodule "docs/agents"]
 	path = docs/agents
 	url = git@github.com:UiloOrg/agent-rules.git
-	branch = main
-[submodule "packages/runtime/shell"]
-	path = packages/runtime/shell
-	url = git@github.com:UiloOrg/shell.git
-	branch = main
-[submodule "packages/platform/i18n"]
-	path = packages/platform/i18n
-	url = git@github.com:UiloOrg/i18n.git
 	branch = main

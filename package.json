@@ -63,7 +63,9 @@
     "test:tokens": "node packages/kit/packages/commons/tokens/scripts/generate-token-types.mjs --check && node scripts/check-tokens.mjs && node scripts/check-focus-ring.mjs",
     "test:units": "pnpm --filter @uilo/kit units:check",
     "typecheck": "turbo run typecheck",
-    "verify:components": "node scripts/verify-component-install.mjs"
+    "verify:components": "node scripts/verify-component-install.mjs",
+    "site:dev": "vitepress dev site",
+    "site:build": "vitepress build site"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
@@ -82,7 +84,9 @@
     "simple-git-hooks": "^2.11.1",
     "stylelint": "^16.12.0",
     "playwright": "1.65.1",
-    "@uilo/config": "^0.2.0"
+    "@uilo/config": "^0.2.0",
+    "@uilo/docs-theme": "^0.1.0",
+    "vitepress": "^1.6.4"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged && node packages/kit/scripts/sync-components.mjs --check"
