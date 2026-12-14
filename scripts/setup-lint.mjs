@@ -27,6 +27,7 @@ const aggregateRepos = ['packages/kit', 'packages/cli'];
 
 const devDependencies = {
   '@uilo/config': '^0.2.0',
+  '@uilo/cli-rules': '^0.2.0',
   eslint: '^9.17.0',
   'lint-staged': '^15.2.11',
   prettier: '^3.4.2',
