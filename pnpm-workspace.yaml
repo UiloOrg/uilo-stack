@@ -8,3 +8,4 @@ packages:
   - 'packages/cli'
   - 'packages/kit/packages/*/*'
   - 'packages/cli/packages/*'
+minimumReleaseAge: 0
