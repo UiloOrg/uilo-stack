@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-import { checkHeader as checkRuleHeader } from '../packages/cli/packages/config/src/rules/rules-check.mjs';
+import { checkHeader as checkRuleHeader } from '../packages/cli/packages/rules/src/rules-check.mjs';
 
 const CATEGORIES = ['basic', 'form', 'feedback', 'layout', 'navigation', 'overlay', 'data'];
 const RULE_TOPICS = [
@@ -260,14 +260,14 @@ function checkRulesRoot(ctx) {
   }
   if (project.dir === ctx.root) {
     const script = [
-      'packages/cli/packages/config/src/rules/rules-check.mjs',
+      'packages/cli/packages/rules/src/rules-check.mjs',
       'scripts/rules-check.mjs',
     ].find((file) => exists(project.dir, file));
     if (!script) {
       fail(
         'rules-index',
         '缺少规则校验脚本',
-        'packages/cli/packages/config/src/rules/rules-check.mjs',
+        'packages/cli/packages/rules/src/rules-check.mjs',
       );
     }
   }
