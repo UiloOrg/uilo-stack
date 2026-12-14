@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { discoverRuleRoots } from '../../packages/cli/packages/config/src/rules/agents.mjs';
+import { discoverRuleRoots } from '../../packages/cli/packages/rules/src/agents.mjs';
 import {
   component,
   defineRulesConfig,
@@ -19,7 +19,7 @@ import {
   composeAgents,
   readRulesConfig,
   validateRules,
-} from '../../packages/cli/packages/config/src/rules/index.mjs';
+} from '../../packages/cli/packages/rules/src/index.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 

@@ -57,7 +57,7 @@ Uilo 由四部分组成：
 ### 3.1 分层
 
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
-- **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、config）、`docs/agents`（规则父仓）。
+- **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、config、rules）、`docs/agents`（规则父仓）。
 - **L2 聚合内三级**：`kit` 下按分类的组件/功能子仓 + 规则主题；`cli` 下工具包子仓；`docs/agents` 下 8 个规则主题仓（数量以 `.gitmodules` 为准）。
 - **规则挂载**：独立仓（kit、56 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/agents/core/架构与仓库.md`）。
 
@@ -92,7 +92,7 @@ uilo-stack/
 │   │       ├── commons/            # kit-tokens、kit-style、kit-config、kit-overlay
 │   │       └── functions/          # 前端函数/类库：clipboard、canvas、script、env、location、i18n
 │   └── cli/                        # @uilo/cli 聚合
-│       └── packages/               # config、docs、create、dev、build、validate、publish、skeleton、test-utils
+│       └── packages/               # config、rules、docs、create、dev、build、validate、publish、skeleton、test-utils
 └── tests/                          # 根级部署、i18n、集成与脚本测试
 ```
 
@@ -118,7 +118,7 @@ packages:
 
 - **应用层**：`launcher` → `shared` / `tracker` / `kit-tokens` / `kit-i18n`；`hub-admin` → `shared` / `kit` / `kit-tokens` / `kit-i18n`；子应用 → `sdk` → `bridge` / `tracker` / `shared` / `kit-i18n`。
 - **前端 kit 层**：`@uilo/kit`（聚合）→ 组件（UI）/ hooks / functions（前端函数与类库，含 location、i18n）/ commons；组件 → `kit-config` / `kit-overlay` / hooks；functions 不依赖组件，组件可选依赖 functions。
-- **工具层**：`@uilo/cli` → 9 个工具包子仓（含 `test-utils`、`config`）；组件仓与各子仓以 devDependency 使用 `@uilo/config`。
+- **工具层**：`@uilo/cli` → 10 个工具包（含 `test-utils`、`config`、`rules`）；组件仓与各子仓以 devDependency 使用 `@uilo/config`（配置）与 `@uilo/cli-rules`（`uilo-rules` 命令）。
 - **服务层**：`hub-server` 无内部包依赖，独立部署；平台服务端（`@uilo/i18n`）可依赖 kit 的纯逻辑库（`@uilo/kit-i18n`）以复用格式化核心。
 - **禁止反向**：`platform/*` 不得依赖 kit 的 UI 组件、hooks 与浏览器 DOM 工具（纯逻辑库除外），不得依赖 `hub/*`；`kit` 不依赖应用层；三级包不反向依赖聚合包。
 
@@ -126,7 +126,7 @@ packages:
 
 - 根仓：12 个二级子模块。
 - `kit`：按分类组织的组件/功能子仓 + 规则主题（数量以 `.gitmodules` 为准）。
-- `cli`：9 个子模块（`create/dev/build/validate/publish/config/docs/skeleton/test-utils`）。
+- `cli`：9 个包子模块（`create/dev/build/validate/publish/config/docs/skeleton/test-utils`），另有仓内 `rules` 工具包。
 - `docs/agents`：8 个规则主题子模块。
 - 仓库数量以各层 `.gitmodules` 与 GitHub API 为准，新增/移除后同步更新本节。
 - 子仓独立 Git、分支 `main`；先提交推送子仓，再更新父仓指针；软链仓不记录指针。

@@ -37,7 +37,7 @@ export const RULE_LINKS = {
   'packages/kit': ['core', 'testing', 'frontend', 'workspace'],
 };
 
-import { discoverRuleRoots } from '../packages/cli/packages/config/src/rules/agents.mjs';
+import { discoverRuleRoots } from '../packages/cli/packages/rules/src/agents.mjs';
 
 export { discoverRuleRoots };
 
