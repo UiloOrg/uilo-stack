@@ -11,10 +11,10 @@ import {
   composeAgents,
   readRulesConfig,
   validateRules,
-} from '../../packages/cli/packages/rules/src/index.mjs';
+} from '../../packages/cli/packages/config/src/rules/index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const cli = path.join(root, 'packages/cli/packages/rules/src/cli.mjs');
+const cli = path.join(root, 'packages/cli/packages/config/src/rules/cli.mjs');
 
 const front = ({ name, description }) => `---\nname: ${name}\ndescription: ${description}\n---\n\n`;
 

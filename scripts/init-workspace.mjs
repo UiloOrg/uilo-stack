@@ -4,7 +4,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { discoverRuleRoots } from '../packages/cli/packages/rules/src/agents.mjs';
+import { discoverRuleRoots } from '../packages/cli/packages/config/src/rules/agents.mjs';
 import { resolveDomain } from '../packages/cli/packages/config/src/rules/config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

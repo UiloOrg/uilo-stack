@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { runAgents } from '../../packages/cli/packages/rules/src/agents.mjs';
+import { runAgents } from '../../packages/cli/packages/config/src/rules/agents.mjs';
 
 const RULE = `---
 name: core-demo
