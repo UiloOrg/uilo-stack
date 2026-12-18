@@ -33,14 +33,13 @@ Import `@uilo/kit-tokens/style.css` once at the app entry; components and pages 
 
 ## Light and dark
 
-Use `setTheme` to follow the system, force light or dark, and persist the choice with `persistKey`; `system` mode listens for system changes.
+Use `uiloConfig.set({ theme })` to follow the system, force light or dark; pass `persistThemeKey` when creating the instance to persist the choice, and `system` mode listens for system changes.
 
 ```ts
-import { setTheme } from '@uilo/kit-tokens';
+import { uiloConfig } from '@uilo/kit-config';
 
-const dispose = setTheme('system', { persistKey: 'uilo-theme' });
-setTheme('dark');
-dispose();
+uiloConfig.set({ theme: 'system' });
+uiloConfig.set({ theme: 'dark' });
 ```
 
 Avoid the first-paint flash by writing `data-theme` before the app script using `localStorage` and `prefers-color-scheme`.
@@ -56,9 +55,9 @@ Brands override semantic tokens only; never touch primitives or component select
 ```
 
 ```ts
-import { setBrand } from '@uilo/kit-tokens';
+import { uiloConfig } from '@uilo/kit-config';
 
-setBrand('acme');
+uiloConfig.set({ brand: 'acme' });
 ```
 
 ## Brand and action colors
@@ -81,31 +80,34 @@ Override variables on a container to affect only that subtree; components inside
 
 The right-side panel is the full token list and can be adjusted visually and exported. Per-key descriptions, light defaults, dark overrides and the JSON Schema live in [`docs/tokens.md`](https://github.com/UiloOrg/kit-tokens/blob/main/docs/tokens.md) in `@uilo/kit-tokens`.
 
-Import a config from the exported JSON, or call `setTokens(payload.tokens, { reset: true })` in code.
+Import a config from the exported JSON, or call `uiloConfig.reset()` then `uiloConfig.set({ tokens: payload.tokens })` in code.
 
 ## How to customize
 
-Open the panel with the “Customize theme” floating button on the right, then edit tokens one by one. Every change is written to the docs root element, so components and pages update instantly. Relations come from project configuration and the panel follows them. Override tokens in code with `setTokens`:
+Open the panel with the “Customize theme” floating button on the right, then edit tokens one by one. Every change is written to the docs root element, so components and pages update instantly. Relations come from project configuration and the panel follows them. Override tokens in code with `uiloConfig.set({ tokens })`:
 
 ```ts
-import { setTokens } from '@uilo/kit-tokens';
+import { uiloConfig } from '@uilo/kit-config';
 
-setTokens({
-  'color-action-primary': '#7c3aed',
-  'radius-md': '10px',
+uiloConfig.set({
+  tokens: {
+    'color-action-primary': '#7c3aed',
+    'radius-md': '10px',
+  },
 });
 ```
 
-Keys may omit the `--uilo-` prefix. Use `applyTokens` for paired temporary overrides and `setTheme` for light or dark mode.
+Keys may omit the `--uilo-` prefix. Use `createUiloConfig({ tokens: ... })` and call `dispose()` for paired temporary overrides; use `uiloConfig.set({ theme })` for light or dark mode.
 
 ## How to import a theme
 
-Click “Import” in the panel and choose an exported JSON file to restore every token; you can also read the file and pass it to `setTokens`:
+Click “Import” in the panel and choose an exported JSON file to restore every token; you can also read the file, reset, and write the tokens:
 
 ```ts
 import theme from './uilo-theme.json';
 
-setTokens(theme.tokens, { reset: true });
+uiloConfig.reset();
+uiloConfig.set({ tokens: theme.tokens });
 ```
 
 The export shape is `{ "version": 1, "tokens": { "--uilo-color-brand-600": "#7c3aed" } }`. A flat token map is accepted on import too.

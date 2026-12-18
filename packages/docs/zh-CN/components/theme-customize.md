@@ -33,14 +33,13 @@ Uilo 的视觉由 CSS 变量 `--uilo-*` 驱动，分为 Primitive、Semantic、C
 
 ## 深浅色
 
-通过 `setTheme` 切换系统、浅色或深色，传入 `persistKey` 可记住用户选择；`system` 模式会监听系统变化。
+通过 `uiloConfig.set({ theme })` 切换系统、浅色或深色；创建实例时传 `persistThemeKey` 可记住用户选择，`system` 模式会监听系统变化。
 
 ```ts
-import { setTheme } from '@uilo/kit-tokens';
+import { uiloConfig } from '@uilo/kit-config';
 
-const dispose = setTheme('system', { persistKey: 'uilo-theme' });
-setTheme('dark');
-dispose();
+uiloConfig.set({ theme: 'system' });
+uiloConfig.set({ theme: 'dark' });
 ```
 
 首屏防闪烁：在应用脚本前根据 `localStorage` 与 `prefers-color-scheme` 写入 `data-theme`。
@@ -56,9 +55,9 @@ dispose();
 ```
 
 ```ts
-import { setBrand } from '@uilo/kit-tokens';
+import { uiloConfig } from '@uilo/kit-config';
 
-setBrand('acme');
+uiloConfig.set({ brand: 'acme' });
 ```
 
 ## 品牌与操作色的关联
@@ -81,31 +80,34 @@ setBrand('acme');
 
 右侧面板就是完整的 token 列表，可直接可视化调整并导出；逐键说明、浅色默认值、深色覆盖与 JSON Schema 见 `@uilo/kit-tokens` 的 [`docs/tokens.md`](https://github.com/UiloOrg/kit-tokens/blob/main/docs/tokens.md)。
 
-导入配置使用导出的 JSON，或在代码中调用 `setTokens(payload.tokens, { reset: true })`。
+导入配置使用导出的 JSON，或先 `uiloConfig.reset()` 再 `uiloConfig.set({ tokens: payload.tokens })`。
 
 ## 如何定制主题
 
-点击页面右侧的「定制主题」浮动按钮展开面板，逐项修改设计变量；所有改动会立即写入文档站根元素，组件与页面同步更新。联动关系由项目配置文件决定，面板按配置提示与填充；代码中使用 `setTokens` 统一覆盖：
+点击页面右侧的「定制主题」浮动按钮展开面板，逐项修改设计变量；所有改动会立即写入文档站根元素，组件与页面同步更新。联动关系由项目配置文件决定，面板按配置提示与填充；代码中使用 `uiloConfig.set({ tokens })` 统一覆盖：
 
 ```ts
-import { setTokens } from '@uilo/kit-tokens';
+import { uiloConfig } from '@uilo/kit-config';
 
-setTokens({
-  'color-action-primary': '#7c3aed',
-  'radius-md': '10px',
+uiloConfig.set({
+  tokens: {
+    'color-action-primary': '#7c3aed',
+    'radius-md': '10px',
+  },
 });
 ```
 
-键名可省略 `--uilo-` 前缀；需要成对恢复的临时覆盖用 `applyTokens`。深浅色切换用 `setTheme`。
+键名可省略 `--uilo-` 前缀；需要成对恢复的临时覆盖用 `createUiloConfig({ tokens: ... })` 并在结束时 `dispose()`；深浅色切换用 `uiloConfig.set({ theme })`。
 
 ## 如何导入主题配置
 
-在面板中点击「导入配置」选择导出的 JSON，即可恢复整套变量；也可以读取文件后交给 `setTokens`：
+在面板中点击「导入配置」选择导出的 JSON，即可恢复整套变量；也可以读取文件后重置并写入 tokens：
 
 ```ts
 import theme from './uilo-theme.json';
 
-setTokens(theme.tokens, { reset: true });
+uiloConfig.reset();
+uiloConfig.set({ tokens: theme.tokens });
 ```
 
 导出文件结构为 `{ "version": 1, "tokens": { "--uilo-color-brand-600": "#7c3aed" } }`，导入同时接受扁平的变量映射。

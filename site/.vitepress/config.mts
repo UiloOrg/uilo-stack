@@ -1,5 +1,4 @@
-import { defineDocsSiteConfig } from '@uilo/config/docs-site';
-import { tableComponentPlugin } from '@uilo/docs-theme/markdown-table';
+import { defineDocsSiteConfig } from '@uilo/docs-theme/config';
 
 export default defineDocsSiteConfig({
   siteId: 'root',
@@ -12,5 +11,4 @@ export default defineDocsSiteConfig({
   themeConfig: {
     socialLinks: [{ icon: 'github', link: 'https://github.com/UiloOrg' }],
   },
-  markdown: { config: (md) => md.use(tableComponentPlugin) },
 });

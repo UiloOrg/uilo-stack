@@ -36,17 +36,17 @@
 
 ### 1. 包与边界
 
-| 包                       | 位置                                 | 职责                                                                                                                  |
-| ------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `@uilo/cli-docs`         | `packages/cli/packages/docs`         | 核心引擎、CLI、插件协议、公开 API                                                                                     |
-| `@uilo/cli-docs-plugins` | `packages/cli/packages/docs-plugins` | 官方插件：changelog、reports、playground                                                                              |
-| `@uilo/docs-theme`       | `packages/cli/packages/docs-theme`   | VitePress 主题、DocCode/DocLink/ContentTable/FunctionTable/ValueTable/ClassTable、站点切换器、locale 与 markdown 插件 |
-| `@uilo/config`           | `packages/cli/packages/config`       | `uilo.config.ts` 加载、类型、站点矩阵                                                                                 |
+| 包                       | 位置                                 | 职责                                                                                                            |
+| ------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `@uilo/cli-docs`         | `packages/cli/packages/docs`         | 核心引擎、CLI、插件协议、公开 API                                                                               |
+| `@uilo/cli-docs-plugins` | `packages/cli/packages/docs-plugins` | 官方插件：changelog、reports、playground                                                                        |
+| `@uilo/docs-theme`       | `packages/cli/packages/docs-theme`   | VitePress 主题、DocCode/DocLink/DocTable/ContentTable/API 表格、PropsTable、站点切换器、locale 与 markdown 插件 |
+| `@uilo/config`           | `packages/cli/packages/config`       | `uilo.config.ts` 加载、类型、站点矩阵                                                                           |
 
 - 核心保持 `.mjs`，不引入构建步骤；公开 API 用 `src/index.mjs` + 手写 `src/index.d.ts`。`bin` 仍指向 `src/cli.mjs`，现有子仓通过 `node_modules/@uilo/cli-docs/src/cli.mjs` 调用的方式不变。`exports` 改为 `"."` 指向 `src/index.mjs`（API），bin 单独指向 `src/cli.mjs`。
 - 插件包 `peerDependencies` 依赖核心同 minor，避免协议漂移。
 - 测试/覆盖率/截图采集、组件覆盖矩阵、发布与监听脚本属于测试或发布工具，留在 kit，不算文档插件。
-- 核心不得依赖 `@uilo/kit`、`@uilo/shared` 或任何运行时包；`@uilo/docs-theme` 只依赖具体 kit 子包（如 `@uilo/kit-tokens`、`@uilo/kit-table`），不依赖聚合 `@uilo/kit`，避免 kit 的 devDependency 与主题形成环。
+- 核心不得依赖 `@uilo/kit`、`@uilo/shared` 或任何运行时包；`@uilo/docs-theme` 只依赖具体 kit 子包（如 `@uilo/kit-tokens`、`@uilo/kit-table`、`@uilo/kit-icon`、`@uilo/kit-clipboard`），不依赖聚合 `@uilo/kit`，避免 kit 的 devDependency 与主题形成环。
 
 ### 2. 配置模型
 
@@ -66,21 +66,15 @@ export interface DocsPackageConfig {
   examplesOrder?: string[];
   flushExamples?: boolean;
   readmeBanner?: ReadmeBanner;
-  i18n?: { source: string; locales: string[] };
-  source?: { entry?: string; types?: string[] }; // library 入口
   commands?: CliCommandDoc[]; // kind: 'cli'
-  templates?: DocsTemplateConfig; // EJS 模板，相对包根
-}
-
-export interface DocsTemplateConfig {
-  readme?: string; // README 模板，如 templates/readme.ejs
-  page?: string; // 站点页面模板
+  input?: DocsPackageInput; // 按角色配置入口、源码、类型、示例、内容、i18n 与模板
+  output?: DocsPackageOutput; // 按角色配置输出根目录与 README 路径
 }
 
 export interface DocsSiteConfig {
   siteId: 'kit' | 'cli' | 'runtime' | 'platform' | 'root';
-  outDir: string; // 相对仓库根，如 docs / site
-  sources: DocsSource[]; // 直接子仓，禁止跨层
+  input?: DocsSiteInput; // 输入基准目录与 entries 条目
+  output?: DocsSiteOutput; // 输出根目录与 pages / sidebar / manifest / missing 路径
   routes?: Partial<Record<DocKind, string>>; // 页面前缀，默认 component→components、library→packages、cli→cli、guide→guide
   categories?: Record<string, { label: Record<string, string>; order?: number }>;
   templates?: { overview?: string; theme?: string }; // 站点级 EJS 模板
@@ -94,13 +88,9 @@ export interface UiloConfig {
   docs?: { package?: DocsPackageConfig; site?: DocsSiteConfig };
   release?: ReleaseConfig;
 }
-
-export interface DocsSource {
-  dir: string; // 如 packages/basic
-  group: string; // 如 basic
-  category?: 'component' | 'library' | 'cli' | 'guide'; // 可选一致性校验
-}
 ```
+
+`DocsPackageInput` / `DocsPackageOutput` / `DocsSiteInput` / `DocsSiteOutput` 的字段定义以 `@uilo/config/docs` 为准；旧 `docs.package.source` / `templates` / `i18n`、`docs.site.sources` / `outDir` 与路径字符串/数组简写已移除。
 
 - 发现顺序 `uilo.config.ts > .mjs > .js > .json`，与 `rules.config` 一致；`loadUiloConfig(root)` 带缓存。
 - 旧 `rules.config.*` 迁移到 `rules` 段，兼容读取一个 minor 并告警，之后删除。
@@ -214,7 +204,7 @@ export function definePlugin<T>(plugin: DocsPlugin & { options?: T }): DocsPlugi
 ### 5. EJS 模板
 
 - 依赖 `ejs`；模板路径相对仓库根，限制在仓库内，忽略 `node_modules` 与绝对路径。
-- `docs.package.templates.readme` 覆盖 README 渲染；`docs.package.templates.page` 覆盖单页渲染；`docs.site.templates.overview` 覆盖总览页。
+- `docs.package.input.templates.readme` 覆盖 README 渲染；`docs.package.input.templates.page` 覆盖单页渲染；`docs.site.templates.overview` 覆盖总览页。
 - 渲染上下文固定：`entry`（`DocEntryModel`）、`locale`、`site`（矩阵项）、`siteUrl`、`title`、`description`、`content`、`examples`、`api`、`commands`、`text`（内置文案）、`helpers`（`installBlock`、`renderExamples`、`renderApi`）。
 - 使用 `ejs.renderFile`，`async: true` + `root` 限定模板目录；`<%= %>` 默认转义，Markdown 原文用 `<%- %>`，由站点作者显式选择。
 - 未配置模板时保持现有内置渲染，保证迁移前后输出字节一致；配置模板后仍由生成器写盘，禁止手改。
@@ -270,8 +260,8 @@ uilo-docs translate          # 消费 docs/i18n-missing.json，写回 en-US.json
 
 ### 8. 聚合与站点矩阵
 
-- 聚合器只读 `docs.site.sources` 的直接子目录，每个子目录必须有 `uilo.config.ts`；缺失直接报错，不再按目录名猜。
-- `@uilo/config/docs-sites` 导出站点矩阵与 `siteUrl`：
+- 聚合器只读 `docs.site.input.entries` 匹配到的包目录，每个目录必须有 `uilo.config.ts`；缺失直接报错，不再按目录名猜。
+- `@uilo/config/docs-site` 导出站点矩阵与 `siteUrl`：
 
 ```ts
 export const docsSites = {
@@ -323,7 +313,7 @@ packages/cli/packages/docs/src/
 ### 阶段一：工具层 + kit
 
 1. 更新规则：`docs/agents/core/配置体系.md` 增加 `uilo.config.ts`；`docs/agents/frontend/组件文档与示例.md` 改元数据来源与插件边界；规则仓提交后更新子仓指针。
-2. `@uilo/config`：loader、类型、`docs-sites`、兼容读取与测试。
+2. `@uilo/config`：loader、类型、`docs-site`、兼容读取与测试。
 3. `@uilo/cli-docs`：模块拆分、四种 adapter、`readme`/`check`、manifest、诊断、公开 API、EJS 模板渲染与基线对比测试。
 4. `@uilo/cli-docs-plugins`：`changelog`、`reports`、`playground` 与测试。
 5. `@uilo/docs-theme`：从 kit `.vitepress` 抽主题与通用组件；kit 保留演练场/画廊。
@@ -392,7 +382,7 @@ packages/cli/packages/docs/src/
 - 新增 `@uilo/config/docs-site` 的 `defineDocsSiteConfig`，统一 base、locales、站点切换器、`srcExclude` 与默认 themeConfig；cli/runtime/platform/root 四份配置已改为调用工厂。
 - 配置复核：ESLint/Vite/Vitest/tsconfig 已是 `@uilo/config` 的一行 re-export 或 extends，无逐包重复正文。
 - README 生成覆盖：kit 91（含根与 tokens）、cli 12（含根）、runtime 2（launcher/shell）、platform 5、hub 2、root 1；对应 `check --readmes` 通过。
-- kit 已注册 `@uilo/docs-theme` 共享组件（本地 ContentTable 覆盖），`docs:build` 通过。
+- kit 已迁移到 `@uilo/docs-theme/theme` 与 `@uilo/docs-theme/config` 共享主题/工厂，删除本地通用组件与插件副本，`components: 'theme'` 与 `docs:build` 通过。
 
 待完成：
 
