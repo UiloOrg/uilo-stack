@@ -7,6 +7,10 @@ import { fileURLToPath } from 'node:url';
 
 import { discoverRuleRoots } from '../../packages/cli/packages/rules/src/agents.mjs';
 import {
+  KIT_COMPONENT_CATEGORY_IDS,
+  KIT_LIBRARY_CATEGORY_IDS,
+} from '../../packages/kit/categories.ts';
+import {
   component,
   defineRulesConfig,
   domains,
@@ -59,10 +63,10 @@ test('组件与函数子库按目录映射到对应域', () => {
   for (const rel of discoverRuleRoots(rootDir)) {
     if (!rel.startsWith('packages/kit/packages/')) continue;
     const group = rel.split('/')[3];
-    if (['basic', 'form', 'feedback', 'layout', 'navigation', 'overlay', 'data'].includes(group)) {
+    if (KIT_COMPONENT_CATEGORY_IDS.includes(group)) {
       assert.equal(resolveDomain(rel), 'component', rel);
     }
-    if (['functions', 'hooks', 'commons'].includes(group)) {
+    if (KIT_LIBRARY_CATEGORY_IDS.includes(group)) {
       assert.equal(resolveDomain(rel), 'functions', rel);
     }
   }

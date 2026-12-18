@@ -3,26 +3,11 @@ import { access, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const COMPONENT_CATEGORIES = new Set([
-  'basic',
-  'form',
-  'feedback',
-  'layout',
-  'navigation',
-  'overlay',
-  'data',
-]);
+import { KIT_CATEGORIES, KIT_COMPONENT_CATEGORY_IDS } from '../packages/kit/categories.ts';
+
+const COMPONENT_CATEGORIES = new Set(KIT_COMPONENT_CATEGORY_IDS);
 const CATEGORY_LABELS = {
-  basic: { 'zh-CN': '基础', 'en-US': 'Basic' },
-  form: { 'zh-CN': '表单', 'en-US': 'Form' },
-  feedback: { 'zh-CN': '反馈', 'en-US': 'Feedback' },
-  layout: { 'zh-CN': '布局', 'en-US': 'Layout' },
-  navigation: { 'zh-CN': '导航', 'en-US': 'Navigation' },
-  overlay: { 'zh-CN': '浮层', 'en-US': 'Overlay' },
-  data: { 'zh-CN': '数据', 'en-US': 'Data' },
-  commons: { 'zh-CN': '通用', 'en-US': 'Commons' },
-  functions: { 'zh-CN': '函数', 'en-US': 'Functions' },
-  hooks: { 'zh-CN': '组合式函数', 'en-US': 'Hooks' },
+  ...Object.fromEntries(KIT_CATEGORIES.map((category) => [category.id, category.label])),
   cli: { 'zh-CN': '命令行', 'en-US': 'CLI' },
   tools: { 'zh-CN': '工具', 'en-US': 'Tools' },
   runtime: { 'zh-CN': '桌面运行时', 'en-US': 'Runtime' },

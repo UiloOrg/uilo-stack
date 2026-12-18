@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url';
 
 import { checkHeader as checkRuleHeader } from '../packages/cli/packages/rules/src/rules-check.mjs';
 
-const CATEGORIES = ['basic', 'form', 'feedback', 'layout', 'navigation', 'overlay', 'data'];
+import { KIT_CATEGORIES } from '../packages/kit/categories.ts';
+
 const RULE_TOPICS = [
   'core',
   'testing',
@@ -79,8 +80,8 @@ function addProject(projects, root, dir, { type, repo = true }) {
 }
 
 function collectCategories(dir, root, projects) {
-  for (const category of CATEGORIES) {
-    const categoryDir = path.join(dir, 'packages', category);
+  for (const category of KIT_CATEGORIES.filter((item) => item.kind === 'component')) {
+    const categoryDir = path.join(dir, category.dir);
     if (!fs.existsSync(categoryDir)) continue;
     for (const name of fs.readdirSync(categoryDir)) {
       const componentDir = path.join(categoryDir, name);
@@ -92,13 +93,13 @@ function collectCategories(dir, root, projects) {
 }
 
 function collectGroups(dir, root, projects) {
-  for (const group of ['hooks', 'commons', 'functions']) {
-    const groupDir = path.join(dir, 'packages', group);
+  for (const group of KIT_CATEGORIES.filter((item) => item.kind === 'library')) {
+    const groupDir = path.join(dir, group.dir);
     if (!fs.existsSync(groupDir)) continue;
     for (const name of fs.readdirSync(groupDir)) {
       const child = path.join(groupDir, name);
       if (fs.existsSync(path.join(child, 'package.json'))) {
-        addProject(projects, root, child, { type: 'library', repo: group !== 'commons' });
+        addProject(projects, root, child, { type: 'library', repo: group.id !== 'commons' });
       }
     }
   }
@@ -264,11 +265,7 @@ function checkRulesRoot(ctx) {
       'scripts/rules-check.mjs',
     ].find((file) => exists(project.dir, file));
     if (!script) {
-      fail(
-        'rules-index',
-        '缺少规则校验脚本',
-        'packages/cli/packages/rules/src/rules-check.mjs',
-      );
+      fail('rules-index', '缺少规则校验脚本', 'packages/cli/packages/rules/src/rules-check.mjs');
     }
   }
 }

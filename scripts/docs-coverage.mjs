@@ -2,10 +2,11 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { KIT_CATEGORIES } from '../packages/kit/categories.ts';
+
 const root = resolve(import.meta.dirname, '..');
 const kitPackages = join(root, 'packages/kit/packages');
 const baselinePath = join(root, 'docs/docs-coverage-baseline.json');
-const categories = ['basic', 'form', 'feedback', 'layout', 'navigation', 'overlay', 'data'];
 
 const propNames = (types) => {
   const block = types.match(/interface Props[^{]*\{([\s\S]*?)\n\}/)?.[1] ?? '';
@@ -53,9 +54,9 @@ const collectPackage = (category, name) => {
 
 const collect = () => {
   const gaps = {};
-  for (const category of categories) {
-    for (const name of readdirSync(join(kitPackages, category))) {
-      const result = collectPackage(category, name);
+  for (const category of KIT_CATEGORIES.filter((item) => item.kind === 'component')) {
+    for (const name of readdirSync(join(kitPackages, category.id))) {
+      const result = collectPackage(category.id, name);
       if (result && result.missing.length > 0) gaps[result.key] = result.missing;
     }
   }
