@@ -21,7 +21,7 @@ importers:
         specifier: workspace:^0.2.0
         version: link:packages/cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.18
+        specifier: ^0.2.19
         version: link:packages/cli/packages/config
       '@uilo/docs-theme':
         specifier: ^0.1.13
@@ -81,7 +81,7 @@ importers:
         specifier: ^0.1.2
         version: link:packages/dev
       '@uilo/cli-docs':
-        specifier: ^0.4.9
+        specifier: ^0.5.0
         version: link:packages/docs
       '@uilo/cli-i18n':
         specifier: ^0.1.0
@@ -96,7 +96,7 @@ importers:
         specifier: ^0.1.2
         version: link:packages/validate
       '@uilo/config':
-        specifier: ^0.2.18
+        specifier: ^0.2.19
         version: link:packages/config
       commander:
         specifier: ^12.1.0
@@ -397,7 +397,7 @@ importers:
         specifier: ^0.2.0
         version: link:../rules
       '@uilo/config':
-        specifier: ^0.2.18
+        specifier: ^0.2.19
         version: link:../config
       ejs:
         specifier: ^3.1.10
@@ -422,7 +422,7 @@ importers:
   packages/cli/packages/docs-plugins:
     dependencies:
       '@uilo/cli-docs':
-        specifier: ^0.4.8
+        specifier: ^0.5.0
         version: link:../docs
     devDependencies:
       '@uilo/config':
@@ -1133,7 +1133,7 @@ importers:
         specifier: ^0.1.0
         version: link:../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.4.9
+        specifier: ^0.5.0
         version: link:../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
@@ -1145,7 +1145,7 @@ importers:
         specifier: ^0.1.5
         version: link:../cli/packages/skeleton
       '@uilo/config':
-        specifier: ^0.2.18
+        specifier: ^0.2.19
         version: link:../cli/packages/config
       '@uilo/docs-theme':
         specifier: ^0.1.13
@@ -8866,10 +8866,10 @@ importers:
   packages/platform:
     devDependencies:
       '@uilo/cli-docs':
-        specifier: ^0.4.9
+        specifier: ^0.5.0
         version: link:../cli/packages/docs
       '@uilo/config':
-        specifier: ^0.2.18
+        specifier: ^0.2.19
         version: link:../cli/packages/config
       '@uilo/docs-theme':
         specifier: ^0.1.13
@@ -9113,10 +9113,10 @@ importers:
   packages/runtime:
     devDependencies:
       '@uilo/cli-docs':
-        specifier: ^0.4.9
+        specifier: ^0.5.0
         version: link:../cli/packages/docs
       '@uilo/config':
-        specifier: ^0.2.18
+        specifier: ^0.2.19
         version: link:../cli/packages/config
       '@uilo/docs-theme':
         specifier: ^0.1.13
