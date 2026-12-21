@@ -3,7 +3,7 @@
 > 日期：2026-12-18
 > 范围：`packages/kit/docs/.vitepress`、`packages/kit/scripts`、`packages/kit/package.json`、相关测试与规则文档；`packages/cli/packages/docs-theme`；`packages/cli/packages/config/src/docs-site`；cli / runtime / platform / root 文档站配置。
 > 方法：配置接入专家、主题组件与样式专家、构建测试与工程治理专家三路独立只读审查，再按代码事实交叉核对。审查期间未修改实现代码，仅新增本报告。结论分 P0/P1/P2；每条均给出 `file:line` 证据。
-> 状态说明：当前 `@uilo/docs-theme` 工作区存在尚未纳入 git 的新文件（`DocTable.vue`、`theme/type-links.ts`、`tests/`），本报告将其视为“当前工作区状态”记录，不代表已发布包状态。
+> 状态说明：本报告为 2026-12-18 的审查基线记录；文中问题已按后续抽取/收口改动处理，现行约束与实现以 `docs/architecture.md`、`docs/architecture/docs-site-matrix-plan.md` 及对应包文档为准。
 
 ## 1. 总结论
 

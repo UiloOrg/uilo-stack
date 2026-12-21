@@ -45,7 +45,7 @@ const makeRepo = () => {
     JSON.stringify({
       name: '@uilo/demo',
       version: '0.1.0',
-      scripts: { 'test:rules': 'uilo-rules index --check' },
+      scripts: { 'test:rules': 'uilo-rules check --only agents' },
       devDependencies: { '@uilo/config': '^0.1.0', '@uilo/cli-rules': '^0.1.0' },
     }),
   );

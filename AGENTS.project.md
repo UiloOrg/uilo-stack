@@ -20,7 +20,7 @@
 - **会话唯一源在 Launcher**：`refreshToken` 只存 Launcher（`safeStorage`），不下发子应用。
 - **平台能力走白名单**：Electron 能力经 Launcher 封装，Hub 与 bridge 按 `appId` + `scope` 限制，不暴露内部模块。
 - **发布可回滚**：产物签名、内容指纹、发布锁定、回滚路径必须同时具备。
-- **内部包可独立安装**：发布依赖用 semver，禁止只靠 `workspace:*`；子仓自带 lockfile、CI 与规则挂载，并能独立运行 `uilo-rules validate`、`check-rules`、`index --check`；新增能力必须下沉到叶子子仓，父仓只编排。
+- **内部包可独立安装**：发布依赖用 semver，禁止只靠 `workspace:*`；子仓自带 lockfile、CI 与规则挂载，并能独立运行 `uilo-rules check`（只读）与 `uilo-rules fix --only agents`；新增能力必须下沉到叶子子仓，父仓只编排。
 - **父仓只统合**：父仓只做聚合导出、组件文档站与命令编排；测试、文档源、CI 与配置留在子仓；生成物不入库（组件 README 例外）。
 - **前端 kit 体系**：`@uilo/kit` 只做聚合导出与组件文档站；每子库 = 独立 Git 仓 + npm 包 + submodule，一库一仓一包。
 - **规则挂载**：所有子仓规则都注册为 submodule；父仓内用软链复用根规则（节省空间），独立 clone 用 `--recurse-submodules`；细则见 `docs/agents/core/架构与仓库.md`。

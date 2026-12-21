@@ -92,8 +92,8 @@ export interface UiloConfig {
 
 `DocsPackageInput` / `DocsPackageOutput` / `DocsSiteInput` / `DocsSiteOutput` 的字段定义以 `@uilo/config/docs` 为准；旧 `docs.package.source` / `templates` / `i18n`、`docs.site.sources` / `outDir` 与路径字符串/数组简写已移除。
 
-- 发现顺序 `uilo.config.ts > .mjs > .js > .json`，与 `rules.config` 一致；`loadUiloConfig(root)` 带缓存。
-- 旧 `rules.config.*` 迁移到 `rules` 段，兼容读取一个 minor 并告警，之后删除。
+- 发现顺序 `uilo.config.ts > .mjs > .js > .json`；`loadUiloConfig(root)` 带缓存，`@uilo/cli-rules` 通过它读取 `rules` 段。
+- 内置包已迁移到 `uilo.config.*` 的 `rules` 段；旧 `rules.config.*` 仅保留迁移期兼容兜底并告警，后续按发布版本删除。
 - 旧 `package.json.uilo` 迁移到 `docs.package`，兼容读取一个 minor 并告警。
 - 叶子包只写 `docs.package`；聚合仓写 `docs.site`，可同时写自身 `docs.package`。
 
@@ -129,7 +129,7 @@ export interface CliCommandDoc {
 export interface DocAdapter {
   kind: DocKind;
   collect(entry: EntryContext): Promise<DocEntryModel>;
-  validate?(model: DocEntryModel, ctx: SiteContext): Diagnostic[];
+  validate?(model: DocEntryModel, ctx: DocsPluginContext): Diagnostic[];
 }
 ```
 
@@ -161,32 +161,31 @@ export interface DocAdapter {
 export interface DocsPlugin {
   name: string;
   order?: number;
-  beforeCollect?(ctx: SiteContext): Promise<void> | void;
-  afterCollect?(ctx: SiteContext): Promise<void> | void;
-  render?(ctx: SiteContext): Promise<DocPage[]>;
-  transformPage?(page: DocPage, ctx: SiteContext): DocPage | Promise<DocPage>;
-  afterRender?(ctx: SiteContext): Promise<void> | void;
-  validate?(ctx: SiteContext): Diagnostic[];
+  beforeCollect?(ctx: DocsPluginContext): Promise<void> | void;
+  afterCollect?(ctx: DocsPluginContext): Promise<void> | void;
+  render?(ctx: DocsPluginContext): Promise<void> | void;
+  afterRender?(ctx: DocsPluginContext): Promise<void> | void;
+  validate?(ctx: DocsPluginContext): Promise<void> | void;
 }
 
-export function definePlugin<T>(plugin: DocsPlugin & { options?: T }): DocsPlugin;
+export function definePlugin<T extends DocsPlugin>(plugin: T): T;
 ```
 
-`SiteContext`：
+`DocsPluginContext`（完整声明见 `packages/cli/packages/docs/src/index.d.mts`）：
 
 ```ts
 {
-  root, docsDir, siteId, locales, config,
+  root, docsDir, siteId, locales,
   entries,                    // 全量 entries，按站点配置排序
-  only?: Set<string>,         // group/name；只影响写页，不影响全量索引
-  manifest, diagnostics,
+  only: Set<string> | null,   // group/name；只影响写页，不影响全量索引
+  siteConfig, packageConfig,
+  pages, files,               // 待写页面与非页面文件；check / --dry-run 不写盘
+  sidebar, nav, diagnostics,
   siteUrl(path, locale?): string,
-  renderExample(entry, example, locale): string,
-  writePage(relPath, content): Promise<void>,   // --check 时只比较不写
-  emitFile(relPath, content): Promise<void>,    // meta.ts / json 等非页面产物
+  writePage(relPath, content): void,
+  emitFile(relPath, content): void,
   addSidebar(locale, group): void,
   addNav(locale, item): void,
-  t(key, zh): string,          // 站点级 i18n
 }
 ```
 
@@ -194,7 +193,7 @@ export function definePlugin<T>(plugin: DocsPlugin & { options?: T }): DocsPlugi
 - 执行顺序按 `order` 再按 `name`，输出确定。
 - 渲染管线固定为：核心 collect → 核心渲染 `DocPage` → 插件 `render` 追加页面 → 插件 `transformPage` 处理**全部页面**（含核心页面，用于报告链接等）→ `afterRender` 写全局产物 → 校验 → 无 error 才写盘。
 - `--only` 时核心加载全部 entries、重建 sidebar/nav/index，只写匹配 entry 的页面与插件页；插件可用 `ctx.only` 跳过无关页，但全局索引必须全量重建。
-- 站点级文案（插件页标题、changelog 摘要等）写 `docs/.uilo-docs/i18n/en-US.json`，中文源由插件/配置提供；缺失项统一进 `docs/i18n-missing.json`，`translate` 同时处理包级与站点级。
+- 站点级文案（插件页标题、changelog 摘要等）由插件/站点配置提供；当前 `translate` 只处理缺失报告中的包级 i18n 与 CLI 元数据条目，不自动翻译站点级插件文案。
 - 官方插件：
   - `changelog({ files, basePath, locales })`：读 `CHANGELOG*.md`，生成页面与 sidebar 组。
   - `reports({ dataDir, publicDir, basePath, injectLinks })`：读测试报告数据，生成报告页，并通过 `transformPage` 给组件页加报告链接。
@@ -204,7 +203,7 @@ export function definePlugin<T>(plugin: DocsPlugin & { options?: T }): DocsPlugi
 ### 5. EJS 模板
 
 - 依赖 `ejs`；模板路径相对仓库根，限制在仓库内，忽略 `node_modules` 与绝对路径。
-- `docs.package.input.templates.readme` 覆盖 README 渲染；`docs.package.input.templates.page` 覆盖单页渲染；`docs.site.templates.overview` 覆盖总览页。
+- `docs.package.input.templates.readme` 覆盖 README 渲染；`docs.package.input.templates.page` 覆盖单页渲染；`docs.site.templates.overview` / `theme` 覆盖总览页与主题页。
 - 渲染上下文固定：`entry`（`DocEntryModel`）、`locale`、`site`（矩阵项）、`siteUrl`、`title`、`description`、`content`、`examples`、`api`、`commands`、`text`（内置文案）、`helpers`（`installBlock`、`renderExamples`、`renderApi`）。
 - 使用 `ejs.renderFile`，`async: true` + `root` 限定模板目录；`<%= %>` 默认转义，Markdown 原文用 `<%- %>`，由站点作者显式选择。
 - 未配置模板时保持现有内置渲染，保证迁移前后输出字节一致；配置模板后仍由生成器写盘，禁止手改。
@@ -214,16 +213,19 @@ export function definePlugin<T>(plugin: DocsPlugin & { options?: T }): DocsPlugi
 ### 6. CLI 命令面
 
 ```bash
-uilo-docs                    # 按 docs.site 构建站点（默认）
+uilo-docs                    # 按 docs.site 构建站点（默认命令 build）
 uilo-docs readme             # 按 docs.package 生成 README 与 README.zh-CN.md
 uilo-docs check              # 校验配置、entries、content、i18n、链接，不写盘
-uilo-docs translate          # 消费 docs/i18n-missing.json，写回 en-US.json
+uilo-docs translate          # 消费 i18n 缺失报告，写回 en-US.json
 ```
 
-- 公共参数：`--config <file>`、`--root <dir>`、`--docs <dir>`、`--only <group/name,...>`、`--locale <id>`、`--dry-run`。
-- 兼容：`--standalone` 映射 `readme`，`--component` 映射 `--only`，`--meta` 保留一个 minor 并告警。
-- 编程 API：`buildSite(options)`、`buildReadme(options)`、`loadEntries(options)`、`definePlugin`；返回 `{ pages, diagnostics, manifest }`。
-- 退出码：0 成功；1 诊断错误；2 配置/参数错误。
+- 命令与别名：`build`/`b`、`readme`/`r`、`check`/`c`、`translate`/`t`；每个命令只接受自身选项，默认命令为 `build`。
+- 通用选项：`--root <dir>`、`--lang <locale>`、`--json`；`build` 另支持 `--docs`、`--readmes`、`--only`、`--template`、`--page-template`、`--dry-run`；`readme` / `check` 支持 `--component`、`--meta`、`--only`、`--template`；`check` 另支持 `--docs`、`--readmes`、`--standalone`、`--page-template`；`translate` 支持 `--docs`、`--only`。
+- 兼容旧写法：裸 `--standalone` 映射 `readme`；`--with-readmes` / `-w` 等价 `build --readmes`；`--component` 仅用于 `readme` / `check`，站点局部更新用 `--only`。
+- 编程 API：`buildSite(options)`、`buildReadme(options)`、`checkDocs(options)`、`definePlugin(plugin)`；返回 `DocsBuildResult`：`{ command, entries, outputDir, siteId?, readmes }`。
+- CLI 文档：由 Commander 静态链式声明解析；声明为 `{ hidden: true }` / `{ noHelp: true }` 的隐藏命令跳过，不生成命令文档。
+- 导航与配置：插件 `addNav` 写入 `docs.site.output.nav`，站点配置用 `@uilo/config/docs-site` 的 `readDocsNav` / `mergeDocsNav` 合并；`docs.site.nav` / `sidebar` 参与合并，`docs.site.ignore` 接受路径或 glob。
+- 退出码：0 成功；1 配置、校验、生成、翻译或参数错误；错误走 stderr（`--json` 输出单行 JSON）。
 
 ### 7. 产物与 manifest
 
@@ -387,4 +389,4 @@ packages/cli/packages/docs/src/
 待完成：
 
 - `UiloOrg/runtime`、`UiloOrg/platform` 聚合仓尚未真正创建与切换根指针（需远程仓库创建 + 子仓提交/推送授权）。
-- 旧 `rules.config.*` 与 `package.json.uilo` 清理需按发布版本节点执行。
+- 内置包已移除 `rules.config.*`；`package.json.uilo` 清理与旧配置兼容读取移除需按发布版本节点执行。

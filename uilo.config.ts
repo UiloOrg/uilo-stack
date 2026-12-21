@@ -1,6 +1,8 @@
 import { defineUiloConfig } from '@uilo/config/docs';
+import { root } from '@uilo/config/rules';
 
 export default defineUiloConfig({
+  rules: root,
   docs: {
     package: {
       kind: 'guide',

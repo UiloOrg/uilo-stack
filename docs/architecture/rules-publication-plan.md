@@ -132,9 +132,9 @@ description: '在改 Uilo 包结构、子仓边界或内部包发布时使用；
 - 合并顺序：`theme`（公开）→ `custom`（私有差异）→ `project` → `local`；`AGENTS.md` 结构不变。
 - `always` / `resident`：跨 scope 解析；关键主题的「公开 + 定制」成对写入 `always`。
 - 索引：定制条目的 `description` 写同一触发场景，正文首句要求先读公开 id。
-- `check-rules`：校验定制文件引用的公开 id 存在、未复制通用正文、只在已挂载对应公开主题的仓出现。
-- `rules-link` / `.gitmodules` / `agents --check`：新增 `docs/agents.custom` 软链与 submodule 注册，按仓过滤实际挂载。
-- 公开仓独立校验：`uilo-rules validate`、`check-rules`、`index --check` 可单独运行，不依赖本项目。
+- `check --only rules`：校验定制文件引用的公开 id 存在、未复制通用正文、只在已挂载对应公开主题的仓出现。
+- `rules-link` / `.gitmodules` / `uilo-rules check --only agents`：新增 `docs/agents.custom` 软链与 submodule 注册，按仓过滤实际挂载。
+- 公开仓独立校验：`uilo-rules check`（可组合 `--only rules|agents`）可单独运行，不依赖本项目。
 
 ### 4.1 公开规则与定制规则的结合机制
 
@@ -157,13 +157,13 @@ description: '在改 Uilo 包结构、子仓边界或内部包发布时使用；
 
 **语义层**
 
-- 定制文件只写增量；出现相反约束时必须单列 `## 覆盖`，写明覆盖公开规则的哪一节；否则 `check-rules` 视为非法覆盖。
+- 定制文件只写增量；出现相反约束时必须单列 `## 覆盖`，写明覆盖公开规则的哪一节；否则 `uilo-rules check --only rules` 视为非法覆盖。
 - 公开规则保持独立、可执行；定制规则不复制通用正文，长度与标题结构受校验。
 - 冲突优先级：`覆盖` > 定制增量 > 公开默认；单仓项目规则 > 定制；本机不得覆盖项目红线。
 
 **验证层**
 
-- `check-rules`：每个定制文件必须被恰好一个 entry 引用；entry 必须覆盖该主题全部定制文件；定制不得单独出现在索引；entry 引用的文件存在；挂载矩阵正确；公开文件无 `-custom` 引用。
+- `uilo-rules check --only rules`：每个定制文件必须被恰好一个 entry 引用；entry 必须覆盖该主题全部定制文件；定制不得单独出现在索引；entry 引用的文件存在；挂载矩阵正确；公开文件无 `-custom` 引用。
 - 生成器单测：每主题一条索引、id 解析到 entry、`always` / `resident` 集合与迁移前逐项一致、entry 顺序稳定。
 - 快照 diff：`always` / `resident` 集合、索引主题数、entry 覆盖关系逐项一致。
 - 行为抽样：只喂 `AGENTS.md` 与 entry，断言 agent 同时读到公开方法与定制约束；缺一即视为方案失败。
@@ -235,7 +235,7 @@ description: '在改 Uilo 包结构、子仓边界或内部包发布时使用；
 
 - **同名仓切换**：旧 URL 可能被新公开仓接管；必须先改完 `-custom` URL 再建公开仓。
 - **拆分后只读一半**：靠 `always` 成对、定制文件首句引用、同场景 `description` 兜底。
-- **双源漂移**：定制文件只写差异，`check-rules` 校验引用与长度。
+- **双源漂移**：定制文件只写差异，`uilo-rules check --only rules` 校验引用与长度。
 - **生成器复杂度**：新增 scope、合并、always 解析；用快照测试锁行为。
 - **公开治理成本**：英文 README、许可证、PR 流程与安全评审需要持续投入。
 - **语言门槛**：规则正文中文会限制海外采用；英文全文翻译需单独评估。

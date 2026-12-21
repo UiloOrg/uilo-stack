@@ -135,9 +135,9 @@ packages:
 
 - **构建**：根 `turbo run build` 编排 npm 包；`launcher` 用 electron-vite，`hub-server` 用 NestJS，`hub-admin` 用 Vue3，`kit` 用 tsc，`cli` 工具包直接运行 `.mjs` 或用 tsup。`shell` 是 Rust 项目，用 `cargo build`，**不在 turbo 编排内**。
 - **测试**：前端与包用 Vitest，`hub-server` 用 Jest，E2E 用 Playwright（launcher + 组件仓），`shell` 用 `cargo test`。
-- **文档**：`uilo-docs`（`@uilo/cli-docs`）按包内 `uilo.config.ts` 的 `docs.package` / `docs.site` 读取 `content/*.md`、`src/i18n`、`examples/*.vue` 与入口 TSDoc，生成组件、库、CLI、指南四类页面与 sidebar、README、manifest；`uilo-docs readme` 是 README 唯一生成方式，禁止手写。站点分 kit / cli / runtime / platform 四域站 + 根矩阵首页，独立构建、互相链接；域名与路径统一来自 `@uilo/config/docs-sites`（`siteId` + `sitePath` + `siteUrl`），`UILO_DOCS_ORIGIN` 可覆盖。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文。骨架示例用 `flushExamples` 贴边，缺失英文翻译记录到 `docs/i18n-missing.json`。方案与阶段见 `docs/architecture/docs-site-matrix-plan.md`。
+- **文档**：`uilo-docs`（`@uilo/cli-docs`）按包内 `uilo.config.ts` 的 `docs.package` / `docs.site` 读取 `content/*.md`、`src/i18n`、`examples/*.vue` 与入口 TSDoc，生成组件、库、CLI、指南四类页面与 sidebar、README、manifest；`uilo-docs readme` 是 README 唯一生成方式，禁止手写。站点分 kit / cli / runtime / platform 四域站 + 根矩阵首页，独立构建、互相链接；域名与路径统一来自 `@uilo/config/docs-site`（`siteId` + `sitePath` + `siteUrl`），`UILO_DOCS_ORIGIN` 可覆盖。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文。骨架示例用 `flushExamples` 贴边，缺失英文翻译记录到 `docs/i18n-missing.json`。方案与阶段见 `docs/architecture/docs-site-matrix-plan.md`。
 - **发布**：根 Changesets 管理聚合版本；组件独立版本；内部包发布顺序 `kit-tokens` → `kit-style` → `kit-config` / `kit-overlay` / hooks → 组件 → `@uilo/kit`。当前内部包发布到本地 Verdaccio：`pnpm publish:internal`（预览）/ `pnpm publish:internal:apply`，按依赖拓扑发布并以 npm pack SRI 做同版本覆盖判定；组件仓在空目录安装并连续两次 `ci` 通过（`pnpm verify:components`）。
-- **规则**：`docs/agents` 为唯一手改来源；子仓 `test:rules` 统一执行 `uilo-rules check`（含 `check-sub-components`、`check-i18n`）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
+- **规则**：`docs/agents` 为唯一手改来源；子仓 `test:rules` 统一执行只读的 `uilo-rules check`（默认聚合 `rules`、`agents`、`components`、`i18n` 与适用的 `sub-components` facets；写入用 `uilo-rules fix --only agents`）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
 
 ### 3.6 约定
 
@@ -842,7 +842,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 - 子仓根 `AGENTS.md` 指路路径为 `docs/agents/<主题>/<文件>.md`。
 - 全部规则仓默认 private；需要公开时逐个调整可见性，公开子仓只能引用已公开的规则子仓。
 - 公开与定制双层（`agent-rules-<theme>` 公开 + `agent-rules-<theme>-custom` 私有差异）目前是规划，见 `docs/architecture/rules-publication-plan.md`；当前仍为单层私有主题仓。
-- `uilo-rules check-rules` 校验 submodule 已初始化、指针有效、`AGENTS.md` 指路存在。
+- `uilo-rules check --only rules` 校验 submodule 已初始化、指针有效、`AGENTS.md` 指路存在。
 
 ### 25.1.1 双模式：完整项目软链 / 独立子仓 submodule
 
@@ -866,7 +866,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 > 迁移已完成：根仓不再保留规则散篇副本，规则实体在 `docs/agents` 父仓与 9 个主题子仓；各子仓规则目录由 submodule 或软链提供。
 
-- 每个专题以 Skill frontmatter（`name` + `description`）开头，首屏结论建议前置；校验用 `uilo-rules validate` 与 `uilo-rules check-rules`。
+- 每个专题以 Skill frontmatter（`name` + `description`）开头，首屏结论建议前置；校验用 `uilo-rules check --only rules`。
 - `npm run test:rules` 执行校验；frontmatter 缺失或死链视为失败。
 - 改动面 → 先读 → 必须跑矩阵写在根 `AGENTS.project.md`；`AGENTS.md` 由它 + `AGENTS.local.md` + 规则索引生成并被 git 忽略。
 
@@ -1189,5 +1189,5 @@ commons / hooks / functions（基础与前端类库）
 - 语言包 key 一律扁平点分（`examples.BasicDemo`、`props.title`），禁止嵌套对象；生成器按扁平 key 读取。
 - 含中文的示例需为每个非源语言提供 `<示例名>.<locale>.vue`（默认 `.en-US.vue`），英文示例不得残留中文；每个非源语言需配置 `examples.<Name>`。
 - README 与文档页同结构，包含全部示例源码和文档站链接；README 由 `uilo-docs readme` 生成，`pnpm docs:gen` 末尾批量同步所有子仓 README。
-- 校验：组件仓 `pnpm test:rules` 自动执行 `check-i18n`；根仓 `pnpm test:i18n`。以源语言为基准，非源语言必须覆盖源 key 且无空值，允许额外 `props/slots/events/examples` 文档 key；未配置 `src/i18n` 或 `uilo.i18n=false` 时跳过。
+- 校验：组件仓 `pnpm test:rules` 自动执行 `uilo-rules check`（包含 `i18n` facet）；根仓 `pnpm test:i18n`。以源语言为基准，非源语言必须覆盖源 key 且无空值，允许额外 `props/slots/events/examples` 文档 key；未配置 `src/i18n` 或 `uilo.i18n=false` 时跳过。
 - 站内链接统一经 `packages/kit/docs/.vitepress/locale-path.ts`，禁止硬编码 `/en/`；页面骨架示例用 `uilo.flushExamples`。

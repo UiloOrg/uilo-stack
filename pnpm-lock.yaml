@@ -18,10 +18,10 @@ importers:
         specifier: ^22.10.2
         version: 22.20.5
       '@uilo/cli-rules':
-        specifier: workspace:^0.2.0
+        specifier: workspace:^
         version: link:packages/cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.19
+        specifier: workspace:^
         version: link:packages/cli/packages/config
       '@uilo/docs-theme':
         specifier: ^0.1.13
@@ -81,7 +81,7 @@ importers:
         specifier: ^0.1.2
         version: link:packages/dev
       '@uilo/cli-docs':
-        specifier: ^0.5.0
+        specifier: ^0.5.1
         version: link:packages/docs
       '@uilo/cli-i18n':
         specifier: ^0.1.0
@@ -90,13 +90,13 @@ importers:
         specifier: ^0.1.2
         version: link:packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:packages/rules
       '@uilo/cli-validate':
         specifier: ^0.1.2
         version: link:packages/validate
       '@uilo/config':
-        specifier: ^0.2.19
+        specifier: ^0.2.20
         version: link:packages/config
       commander:
         specifier: ^12.1.0
@@ -142,10 +142,10 @@ importers:
         specifier: ^0.1.2
         version: link:../publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -185,10 +185,10 @@ importers:
         specifier: ^0.1.2
         version: link:../publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
       eslint:
         specifier: ^9.17.0
@@ -213,7 +213,7 @@ importers:
         specifier: ^0.1.0
         version: link:../cli-ci
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
       eslint:
         specifier: ^9.17.0
@@ -319,10 +319,10 @@ importers:
         specifier: ^0.1.2
         version: link:../publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -358,10 +358,10 @@ importers:
         specifier: ^0.1.2
         version: link:../publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -394,7 +394,7 @@ importers:
         specifier: ^0.1.0
         version: link:../cli-i18n
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       '@uilo/config':
         specifier: ^0.2.19
@@ -422,11 +422,11 @@ importers:
   packages/cli/packages/docs-plugins:
     dependencies:
       '@uilo/cli-docs':
-        specifier: ^0.5.0
+        specifier: ^0.5.1
         version: link:../docs
     devDependencies:
       '@uilo/config':
-        specifier: ^0.2.14
+        specifier: ^0.2.20
         version: link:../config
       eslint:
         specifier: ^9.17.0
@@ -444,7 +444,7 @@ importers:
   packages/cli/packages/docs-theme:
     dependencies:
       '@uilo/config':
-        specifier: ^0.2.17
+        specifier: ^0.2.20
         version: link:../config
       '@uilo/kit-clipboard':
         specifier: ^0.1.3
@@ -481,7 +481,7 @@ importers:
         specifier: ^0.1.0
         version: link:../cli-i18n
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
       commander:
         specifier: ^12.1.0
@@ -491,7 +491,7 @@ importers:
         specifier: ^0.1.0
         version: link:../cli-ci
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -524,7 +524,7 @@ importers:
         specifier: ^0.1.0
         version: link:../cli-i18n
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.19
         version: link:../config
       commander:
         specifier: ^12.1.0
@@ -555,7 +555,7 @@ importers:
         specifier: ^0.1.0
         version: link:../cli-i18n
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
       commander:
         specifier: ^12.1.0
@@ -571,7 +571,7 @@ importers:
         specifier: ^0.1.2
         version: link:../publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       eslint:
         specifier: ^9.17.0
@@ -595,10 +595,10 @@ importers:
         specifier: ^0.1.2
         version: link:../publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -625,7 +625,7 @@ importers:
         specifier: ^0.1.0
         version: link:../cli-i18n
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../config
     devDependencies:
       '@uilo/cli-ci':
@@ -635,7 +635,7 @@ importers:
         specifier: ^0.1.2
         version: link:../publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../rules
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -693,10 +693,10 @@ importers:
         specifier: ^0.1.0
         version: link:../../cli/packages/cli-ci
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../cli/packages/config
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
@@ -808,10 +808,10 @@ importers:
         specifier: ^0.1.0
         version: link:../../cli/packages/cli-ci
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../cli/packages/config
       eslint:
         specifier: ^9.17.0
@@ -1133,19 +1133,19 @@ importers:
         specifier: ^0.1.0
         version: link:../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.5.0
+        specifier: ^0.5.1
         version: link:../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../cli/packages/rules
       '@uilo/cli-skeleton':
         specifier: ^0.1.5
         version: link:../cli/packages/skeleton
       '@uilo/config':
-        specifier: ^0.2.19
+        specifier: ^0.2.20
         version: link:../cli/packages/config
       '@uilo/docs-theme':
         specifier: ^0.1.13
@@ -1239,16 +1239,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -1324,16 +1324,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -1409,16 +1409,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-icon':
         specifier: ^0.2.2
@@ -1497,16 +1497,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -1588,16 +1588,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -1682,16 +1682,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -1767,16 +1767,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -1852,16 +1852,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -1937,10 +1937,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
@@ -1992,10 +1992,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
@@ -2037,10 +2037,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/browser':
         specifier: 2.1.9
@@ -2076,7 +2076,7 @@ importers:
   packages/kit/packages/commons/tokens:
     dependencies:
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
     devDependencies:
       '@uilo/cli-ci':
@@ -2086,7 +2086,7 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       conventional-changelog:
         specifier: ^8.1.3
@@ -2135,16 +2135,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -2223,16 +2223,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -2311,16 +2311,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -2399,16 +2399,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -2487,16 +2487,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -2569,16 +2569,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -2660,16 +2660,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-badge':
         specifier: ^0.2.2
@@ -2748,16 +2748,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -2839,16 +2839,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -2921,16 +2921,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3018,16 +3018,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-skeleton':
         specifier: ^0.2.2
@@ -3109,16 +3109,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3203,16 +3203,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3288,16 +3288,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3370,16 +3370,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3458,16 +3458,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3543,16 +3543,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3640,16 +3640,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3740,16 +3740,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3828,16 +3828,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -3931,16 +3931,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -4013,16 +4013,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -4101,16 +4101,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -4198,16 +4198,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -4304,16 +4304,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -4404,16 +4404,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -4489,16 +4489,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -4613,16 +4613,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-icon':
         specifier: ^0.2.2
@@ -4710,16 +4710,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-form-field':
         specifier: ^0.2.2
@@ -4801,16 +4801,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-icon':
         specifier: ^0.2.2
@@ -4898,16 +4898,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -4980,16 +4980,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-icon':
         specifier: ^0.2.2
@@ -5080,16 +5080,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -5162,16 +5162,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -5244,16 +5244,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -5326,16 +5326,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -5426,16 +5426,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -5517,16 +5517,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-label':
         specifier: ^0.2.2
@@ -5602,16 +5602,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -5687,16 +5687,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -5799,16 +5799,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -5902,16 +5902,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -6002,16 +6002,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -6084,16 +6084,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-label':
         specifier: ^0.2.2
@@ -6169,10 +6169,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/browser':
         specifier: 2.1.9
@@ -6221,10 +6221,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/browser':
         specifier: 2.1.9
@@ -6273,10 +6273,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/browser':
         specifier: 2.1.9
@@ -6328,10 +6328,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -6380,10 +6380,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/browser':
         specifier: 2.1.9
@@ -6441,10 +6441,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitejs/plugin-vue':
         specifier: ^5.2.1
@@ -6496,10 +6496,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/browser':
         specifier: 2.1.9
@@ -6541,10 +6541,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/browser':
         specifier: 2.1.9
@@ -6593,10 +6593,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vitest/browser':
         specifier: 2.1.9
@@ -6648,10 +6648,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vue/test-utils':
         specifier: ^2.4.6
@@ -6694,10 +6694,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@vue/test-utils':
         specifier: ^2.4.6
@@ -6743,16 +6743,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-menu':
         specifier: ^0.2.2
@@ -6828,16 +6828,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -6910,16 +6910,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -7001,16 +7001,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7086,16 +7086,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7171,16 +7171,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7253,16 +7253,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7338,16 +7338,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7423,16 +7423,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7520,16 +7520,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7608,16 +7608,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -7693,16 +7693,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7778,16 +7778,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-app-shell':
         specifier: ^0.2.2
@@ -7863,16 +7863,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -7948,16 +7948,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -8033,16 +8033,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -8130,16 +8130,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -8233,16 +8233,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -8324,16 +8324,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -8421,16 +8421,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -8518,16 +8518,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -8606,16 +8606,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -8697,16 +8697,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -8794,16 +8794,16 @@ importers:
         specifier: ^0.1.0
         version: link:../../../../cli/packages/cli-ci
       '@uilo/cli-docs':
-        specifier: ^0.3.5
-        version: 0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
+        specifier: ^0.5.1
+        version: link:../../../../cli/packages/docs
       '@uilo/cli-publish':
         specifier: ^0.1.2
         version: link:../../../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../../../cli/packages/config
       '@uilo/kit-button':
         specifier: ^0.2.2
@@ -8866,10 +8866,10 @@ importers:
   packages/platform:
     devDependencies:
       '@uilo/cli-docs':
-        specifier: ^0.5.0
+        specifier: ^0.5.1
         version: link:../cli/packages/docs
       '@uilo/config':
-        specifier: ^0.2.19
+        specifier: ^0.2.20
         version: link:../cli/packages/config
       '@uilo/docs-theme':
         specifier: ^0.1.13
@@ -8894,10 +8894,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../cli/packages/config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -8943,10 +8943,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../cli/packages/config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -8995,10 +8995,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../cli/packages/config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -9034,10 +9034,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../cli/packages/config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -9080,10 +9080,10 @@ importers:
         specifier: ^0.1.2
         version: link:../../cli/packages/publish
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../cli/packages/config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -9113,10 +9113,10 @@ importers:
   packages/runtime:
     devDependencies:
       '@uilo/cli-docs':
-        specifier: ^0.5.0
+        specifier: ^0.5.1
         version: link:../cli/packages/docs
       '@uilo/config':
-        specifier: ^0.2.19
+        specifier: ^0.2.20
         version: link:../cli/packages/config
       '@uilo/docs-theme':
         specifier: ^0.1.13
@@ -9174,10 +9174,10 @@ importers:
         specifier: ^0.1.0
         version: link:../../cli/packages/cli-ci
       '@uilo/cli-rules':
-        specifier: ^0.2.0
+        specifier: ^0.3.0
         version: link:../../cli/packages/rules
       '@uilo/config':
-        specifier: ^0.2.12
+        specifier: ^0.2.20
         version: link:../../cli/packages/config
       '@uilo/test-utils':
         specifier: ^0.1.2
@@ -11356,21 +11356,6 @@ packages:
   '@typescript-eslint/visitor-keys@8.72.1':
     resolution: {integrity: sha512-SB8xqipSzZHUePCCLNeYxqnxq83X61/qzNhjQGbTfjxGZIeOEP7tBgWYX05Tcd6CgE02WdTJnh5b8kMZJ/+bnQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
-
-  '@uilo/cli-docs@0.3.5':
-    resolution: {integrity: sha512-u4+i9FxgepJxtqYAN7IJ3vw/0V+gYxFeV7CLcp2irHc38av0OR47T8mthVjZ0yV/K2vJm5zlRgaleQQY2rx3/w==, tarball: http://127.0.0.1:4873/@uilo/cli-docs/-/cli-docs-0.3.5.tgz}
-    engines: {node: '>=24'}
-    hasBin: true
-
-  '@uilo/config@0.2.0':
-    resolution: {integrity: sha512-bsBEseQjR+4Ymp61omKbRspc8ChnHQMYPJZO2zxuQuEXjcLkFAEh6aJwdinScKU/go/X6cMcEWTYvJjb4etTVA==, tarball: http://127.0.0.1:4873/@uilo/config/-/config-0.2.0.tgz}
-    engines: {node: '>=24'}
-    hasBin: true
-    peerDependencies:
-      '@playwright/test': ^1.49.1
-      '@vitejs/plugin-vue': ^5.2.1
-      vite: ^6.0.5
-      vitest: ^2.1.8
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
@@ -17705,96 +17690,6 @@ snapshots:
     dependencies:
       '@typescript-eslint/types': 8.72.1
       eslint-visitor-keys: 5.0.1
-
-  '@uilo/cli-docs@0.3.5(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)':
-    dependencies:
-      '@uilo/config': 0.2.0(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - '@playwright/test'
-      - '@typescript-eslint/utils'
-      - '@vitejs/plugin-vue'
-      - eslint-import-resolver-node
-      - jiti
-      - supports-color
-      - vite
-      - vitest
-
-  '@uilo/cli-docs@0.3.5(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)':
-    dependencies:
-      '@uilo/config': 0.2.0(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - '@playwright/test'
-      - '@typescript-eslint/utils'
-      - '@vitejs/plugin-vue'
-      - eslint-import-resolver-node
-      - jiti
-      - supports-color
-      - vite
-      - vitest
-
-  '@uilo/config@0.2.0(@playwright/test@1.64.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)':
-    dependencies:
-      '@eslint/js': 9.39.5
-      '@playwright/test': 1.64.1
-      '@vitejs/plugin-vue': 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3))
-      conventional-changelog-conventionalcommits: 10.4.1
-      eslint: 9.39.5(jiti@2.7.0)
-      eslint-config-prettier: 9.1.2(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-import-x: 4.17.1(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-promise: 7.3.0(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-sonarjs: 4.2.2(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-unicorn: 56.0.1(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-vue: 9.33.0(eslint@9.39.5(jiti@2.7.0))
-      globals: 15.15.0
-      postcss-html: 1.8.1
-      prettier: 3.9.10
-      stylelint: 16.26.1(typescript@5.9.3)
-      stylelint-config-standard: 36.0.1(stylelint@16.26.1(typescript@5.9.3))
-      stylelint-declaration-strict-value: 1.12.1(stylelint@16.26.1(typescript@5.9.3))
-      stylelint-order: 6.0.4(stylelint@16.26.1(typescript@5.9.3))
-      typescript-eslint: 8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
-      vite: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
-      vite-plugin-lib-inject-css: 2.2.2(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))
-      vitest: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
-    transitivePeerDependencies:
-      - '@typescript-eslint/utils'
-      - eslint-import-resolver-node
-      - jiti
-      - supports-color
-      - typescript
-
-  '@uilo/config@0.2.0(@playwright/test@1.65.1)(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3)))(jiti@2.7.0)(typescript@5.9.3)(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vitest@2.1.9)':
-    dependencies:
-      '@eslint/js': 9.39.5
-      '@playwright/test': 1.65.1
-      '@vitejs/plugin-vue': 5.2.4(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))(vue@3.5.13(typescript@5.9.3))
-      conventional-changelog-conventionalcommits: 10.4.1
-      eslint: 9.39.5(jiti@2.7.0)
-      eslint-config-prettier: 9.1.2(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-import-x: 4.17.1(@typescript-eslint/utils@8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-promise: 7.3.0(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-sonarjs: 4.2.2(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-unicorn: 56.0.1(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-vue: 9.33.0(eslint@9.39.5(jiti@2.7.0))
-      globals: 15.15.0
-      postcss-html: 1.8.1
-      prettier: 3.9.10
-      stylelint: 16.26.1(typescript@5.9.3)
-      stylelint-config-standard: 36.0.1(stylelint@16.26.1(typescript@5.9.3))
-      stylelint-declaration-strict-value: 1.12.1(stylelint@16.26.1(typescript@5.9.3))
-      stylelint-order: 6.0.4(stylelint@16.26.1(typescript@5.9.3))
-      typescript-eslint: 8.72.1(eslint@9.39.5(jiti@2.7.0))(typescript@5.9.3)
-      vite: 6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
-      vite-plugin-lib-inject-css: 2.2.2(vite@6.4.5(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1))
-      vitest: 2.1.9(@types/node@22.20.5)(@vitest/browser@2.1.9)(jsdom@25.0.1)(msw@2.15.0(@types/node@22.20.5)(typescript@5.9.3))
-    transitivePeerDependencies:
-      - '@typescript-eslint/utils'
-      - eslint-import-resolver-node
-      - jiti
-      - supports-color
-      - typescript
 
   '@ungap/structured-clone@1.4.0': {}
 

@@ -10,6 +10,23 @@ const makeRoot = () => fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-rules-config-
 
 const write = (root, name, content) => fs.writeFileSync(path.join(root, name), content);
 
+test('读取 uilo.config 的 rules 段并优先于旧 rules.config', () => {
+  const root = makeRoot();
+  try {
+    write(
+      root,
+      'uilo.config.mjs',
+      "export default { rules: { always: ['core/uilo'], resident: [] } };\n",
+    );
+    write(root, 'rules.config.mjs', "export default { always: ['core/legacy'] };\n");
+    const config = readRulesConfig(root);
+    assert.equal(config.error, null);
+    assert.deepEqual(config.always, ['core/uilo']);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('读取 .ts 配置', () => {
   const root = makeRoot();
   try {
