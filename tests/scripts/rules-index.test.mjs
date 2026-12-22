@@ -82,6 +82,7 @@ test('必读规则在产物顶部生成门禁并列路径', () => {
     assert.match(agents, /^> 生成物：/);
     assert.match(agents, /# 必读门禁（强制，先于一切操作）/);
     assert.match(agents, /违反视为任务未完成/);
+    assert.ok(agents.includes(`> 基准目录：\`${fs.realpathSync(dir)}\``));
     assert.match(agents, /`docs\/agents\/core\/a\.md` — 启动必读全文。/);
     assert.ok(agents.indexOf('# 必读门禁') < agents.indexOf('## 规则索引'));
     assert.doesNotMatch(agents, /### 必读门禁/);
@@ -154,8 +155,10 @@ test('resident 内联正文并把 frontmatter 渲染为引用块，索引不含 
     assert.doesNotMatch(agents, /---\nname:/);
     assert.doesNotMatch(agents, /### 常驻/);
     assert.doesNotMatch(agents, /### 必读/);
-    assert.match(agents, /### 按需/);
-    assert.doesNotMatch(agents, /### 按需[\s\S]*- core\/a/);
+    assert.match(agents, /### 公共规则/);
+    assert.doesNotMatch(agents, /### 公共规则[\s\S]*- core\/a/);
+    assert.doesNotMatch(agents, /### 按需/);
+    assert.doesNotMatch(agents, /### 必读/);
     assert.doesNotMatch(agents, /RULES-INDEX/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

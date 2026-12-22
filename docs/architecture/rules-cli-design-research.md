@@ -3,7 +3,7 @@
 > 日期：2026-12-21
 > 范围：`@uilo/cli-rules` 的命令结构、选项、别名、输出格式、退出码、帮助与迁移路径；含最终实施记录。
 > 方法：核对当前源码与仓库内调用面，调研 CLI 设计指南、同类检查工具和 Node CLI 框架官方文档；调用面统计使用 `rg` 扫描仓库内 `package.json`。
-> 状态：已实施（2026-12-21）。第 2 节保留改造前事实，最终落地契约见第 4 节与第 8 节。
+> 状态：已实施（2026-12-21）；第 9 节为同日定位修订（规则文档构建器，默认 `build`），与旧 `check` 默认 / `fix` 主契约冲突处以第 9 节为准。
 
 ## 1. 结论
 
@@ -261,3 +261,34 @@ Examples:
 - docs 调用方收尾：76 个 kit 组件包的 `docs:gen` 改为 `uilo-docs readme --root .`，升级 `@uilo/cli-docs ^0.5.0` / `@uilo/config ^0.2.19` 并更新各自独立锁文件；`packages/kit/scripts/sync-readmes.mjs` 改用显式 `readme` 命令；kit 父仓锁文件同步；`@uilo/docs` 静态解析隐藏命令行为已写入文档并重新生成 README 与 CLI 文档站点。
 - 验证补充：rules 包 42 项测试、docs 包 71 项测试、config 包 44 项测试、根仓规则脚本 39 项测试、kit 脚本 59 项测试、根仓 `pnpm test:rules` 全链路通过；`pnpm --filter @uilo/cli test:rules`、`packages/kit`、badge 组件与 rules 包自身 `test:rules`/`docs:gen` 通过；rules 与 docs 包 standalone 文档校验通过。
 - 发布与依赖同步：`@uilo/config@0.2.20`（lint-staged 新命令）、`@uilo/cli-rules@0.3.0`（`check`/`fix` 新契约）、`@uilo/cli-docs@0.5.1`（隐藏命令文档过滤）已发布到本地 Verdaccio；内置调用方依赖范围统一升级为 `@uilo/config ^0.2.20` / `@uilo/cli-docs ^0.5.1` / `@uilo/cli-rules ^0.3.0`，各包独立锁文件与工作区锁文件同步解析到新版本。
+
+## 9. 定位修订：规则文档构建器（2026-12-21）
+
+`@uilo/cli-rules` 的核心职责是**按配置构建规则文档**，不是规则校验器；因此包名与 `uilo-rules` 命令保持不变，文档定位改为“规则文档构建器”，主命令与默认命令调整为构建。
+
+- **配置**：`uilo.config.*` 的 `rules.outputs` 声明输出文件，仅允许 `AGENTS.md` / `CLAUDE.md`，省略默认 `['AGENTS.md']`；`always` 生成必读门禁，`resident` 内联正文，三层规则源与 `AGENTS.project.md` / `AGENTS.local.md` 组装同一份规则文档。非法、空数组或重复 outputs 作为配置校验错误。
+- **默认命令**：`uilo-rules` / `uilo-rules build` 默认构建配置的全部输出（原子写入、幂等、`--dry-run` 不落盘；`--workspace` 同步嵌套规则仓）；`--json` 输出 `command: "build"`，`facets: []`，附 `fixes`。build 不执行规则结构 / 组件 / i18n 校验。
+- **显式校验**：`uilo-rules check` 保留为只读校验与 CI 门禁，聚合 `rules` / `agents` / `components` / `i18n` / `sub-components` facets；`agents` 与 `rules` 校验配置的全部规则文档（缺失或不一致按错误报出）。
+- **兼容**：`fix` 降为隐藏兼容命令（映射 `build`，输出弃用提示）；旧 `validate` / `index` / `agents` / `check-i18n` / `check-sub-components` 适配器保留；`test:rules` 等 CI 脚本继续显式调用 `uilo-rules check`，不依赖默认命令。
+- **调用方**：根 `scripts/init-workspace.mjs`、`rules:agents` / `rules:sync` 改用 `build`；`docs/agents/core`、规则父仓、`docs/architecture.md`、Rules 包中英文文档与类型声明同步。
+
+## 10. 附加扩展：自定义 Skills 目录索引（已实现）
+
+定位：Skill 接入是**非核心附加能力**；核心仍是规则文档构建、上下文分层与索引。面向已有统一 `skills/` 存储、但各 Agent 原生 Skill 目录约定不同的项目，不搬迁、不复制、不安装、不分发 Skill，只把已有 Skill 的元数据编入规则文档的独立索引。
+
+- **配置**：`rules.skills` 为分组列表，每项 `{ name, glob, exclude? }`（一个 glob 一个组；也允许字符串简写，组名取 glob、基准取静态前缀）；glob 为根相对模式，支持 `*` / `**` / `?` / `{a,b}` 等与 `exclude` 排除模式；例如 `skills: [{ name: '项目 Skill', glob: 'skills/*' }, { name: 'Kit Skill', glob: 'packages/kit/skills/*' }]`。禁止绝对路径、`..` 越界与软链逃逸仓库。
+- **匹配语义**：glob 命中 `SKILL.md` 直接收录；命中目录时只读取该目录根 `SKILL.md`（不递归扫资源目录；深层 Skill 用 `skills/**/SKILL.md` 显式匹配）。先应用正向模式再去重，`!` 排除优先；按 `name`、路径稳定排序。正向模式未命中任何 `SKILL.md` 或同一 `name` 重复时校验失败；纯排除模式未命中不报错。
+- **输出**：与规则索引分开生成 `## Skill 索引（按需）`，每个 glob 分组独立子段并只声明一次绝对基准目录；只列 `name — description` 与相对分组基准目录的 `SKILL.md` 入口，不内联正文、不复制 `resources/`、不写入各 Agent 原生 skills 目录；Skill 索引不计入规则文档 16KB 正文上限。未配置 `rules.skills` 时不生成该段。
+- **校验**：`rules` facet 校验 glob 形态、匹配结果、`SKILL.md` frontmatter 与 `name` / `description`（沿用 Skill 规范：kebab-case、长度限制、唯一 `name`）；`agents` facet 比较索引产物与当前 Skill 元数据，变化后 `build` 更新、`check` 报过期。
+- **边界**：这是规则文档驱动的按需发现，不保证 Agent 原生 Skill 自动注册/自动调用；需要各 Agent 原生 skills 目录同步时另设分发适配器，不与核心定位混合。
+
+## 11. 索引目录基准（已实现）
+
+为支持全局与项目规则/Skill 同时接入时仍能被 Agent 正确解析，每个索引段使用**一个统一基准目录**，而不是逐条重复绝对路径。
+
+- **规则索引段**：每个 glob 来源分组形成独立子段；子段顶部声明一个绝对基准目录（如项目根的 `docs/agents` 或规则仓根），条目继续只写相对 ID / 相对路径；`docs/agents.project` 等不同来源根使用独立分组或独立基准声明。
+- **Skill 索引段**：每个 glob 分组形成独立子段并显示组名；子段顶部声明一个绝对基准目录（如项目 `skills/`）；Skill 条目只写 `name — description` 与相对入口 `SKILL.md`。
+- **多 glob 分组**：不同 glob 即使命中同一父目录也不合并为同一池；每个分组单独展示、单独设基准目录，组内按 `name` / 路径稳定排序；跨组重复 `name` 视为校验错误。
+- **全局 + 项目混合**：不同来源根不共用约定的相对基准，拆分为各自带绝对基准目录的分组；同一分组内只出现一次绝对目录，避免逐条重复。
+- **生成物边界**：绝对基准仅写入本地生成的 `AGENTS.md` / `CLAUDE.md`（gitignored），不写回规则源、配置或提交产物；跨机器由各自 `build` 解析，源内容仍可移植。核心规则中“不写绝对路径”的旧约束已同步修订。
+- **实现**：`index.mjs` 新增 `collectSkills` / `ruleOutputFiles` 与分组索引组装；`agents.mjs` 与 `check-runner.mjs` 在 build / check / workspace 链路接入 Skill 预检；配置类型在 `@uilo/config` 声明 `skills` 分组；核心规则、规则父仓 README 与 rules / config 包中英文文档同步；补充 Skill glob 分组、排除、越界、元数据、绝对基准、workspace 与 CLI 回归测试。

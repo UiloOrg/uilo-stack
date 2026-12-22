@@ -66,7 +66,7 @@ test('子库写入 Skill 式索引并可校验', () => {
     assert.match(agents, /违反视为任务未完成/);
     assert.match(agents, /docs\/agents\/core\/演示\.md` — 启动必读全文。/);
     assert.ok(agents.indexOf('# 必读门禁') < agents.indexOf('## 规则索引'));
-    assert.ok(!agents.includes(root));
+    assert.ok(agents.includes(fs.realpathSync(repo)));
 
     const check = runAgents({ root, mode: 'check' });
     assert.deepEqual(check.failures, []);

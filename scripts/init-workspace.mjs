@@ -34,8 +34,8 @@ if (process.argv.includes('--link')) {
   process.exit(0);
 }
 
-if (!runNode(cli, ['fix', '--only', 'agents', '--workspace', '--lenient'], '生成规则索引')) {
-  console.error('[init] 生成规则索引失败，初始化中止。');
+if (!runNode(cli, ['build', '--workspace', '--lenient'], '构建规则文档')) {
+  console.error('[init] 构建规则文档失败，初始化中止。');
   process.exit(1);
 }
 
