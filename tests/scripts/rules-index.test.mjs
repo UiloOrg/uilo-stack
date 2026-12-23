@@ -189,3 +189,24 @@ test('AGENTS.md 正文超过 16KB 时报错', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('rules.limit 可调整正文上限', () => {
+  const dir = makeProject();
+  try {
+    write(dir, 'AGENTS.project.md', `# 项目\n\n${'x'.repeat(17000)}\n`);
+    write(dir, 'uilo.config.json', JSON.stringify({ rules: { always: [], limit: 20000 } }));
+    assert.ok(
+      !validateRules(dir, { stateDir: path.join(dir, '.state') }).errors.some((error) =>
+        error.includes('超过 20000 字节'),
+      ),
+    );
+    write(dir, 'uilo.config.json', JSON.stringify({ rules: { always: [], limit: 100 } }));
+    assert.ok(
+      validateRules(dir, { stateDir: path.join(dir, '.state') }).errors.some((error) =>
+        error.includes('超过 100 字节'),
+      ),
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
