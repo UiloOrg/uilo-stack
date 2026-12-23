@@ -3,7 +3,7 @@
 > 日期：2026-12-21
 > 范围：`@uilo/cli-rules` 的命令结构、选项、别名、输出格式、退出码、帮助与迁移路径；含最终实施记录。
 > 方法：核对当前源码与仓库内调用面，调研 CLI 设计指南、同类检查工具和 Node CLI 框架官方文档；调用面统计使用 `rg` 扫描仓库内 `package.json`。
-> 状态：已实施（2026-12-21）；第 9 节为同日定位修订（规则文档构建器，默认 `build`），与旧 `check` 默认 / `fix` 主契约冲突处以第 9 节为准。
+> 状态：已实施（2026-12-21）；第 9 节为定位修订（规则文档构建器，默认 `build`），第 12 节为旧命令兼容移除（仅保留 `build` / `check`）；与旧 `check` 默认 / `fix` / 旧命令兼容表述冲突处以第 9、12 节为准。
 
 ## 1. 结论
 
@@ -269,7 +269,7 @@ Examples:
 - **配置**：`uilo.config.*` 的 `rules.outputs` 声明输出文件，仅允许 `AGENTS.md` / `CLAUDE.md`，省略默认 `['AGENTS.md']`；`always` 生成必读门禁，`resident` 内联正文，三层规则源与 `AGENTS.project.md` / `AGENTS.local.md` 组装同一份规则文档。非法、空数组或重复 outputs 作为配置校验错误。
 - **默认命令**：`uilo-rules` / `uilo-rules build` 默认构建配置的全部输出（原子写入、幂等、`--dry-run` 不落盘；`--workspace` 同步嵌套规则仓）；`--json` 输出 `command: "build"`，`facets: []`，附 `fixes`。build 不执行规则结构 / 组件 / i18n 校验。
 - **显式校验**：`uilo-rules check` 保留为只读校验与 CI 门禁，聚合 `rules` / `agents` / `components` / `i18n` / `sub-components` facets；`agents` 与 `rules` 校验配置的全部规则文档（缺失或不一致按错误报出）。
-- **兼容**：`fix` 降为隐藏兼容命令（映射 `build`，输出弃用提示）；旧 `validate` / `index` / `agents` / `check-i18n` / `check-sub-components` 适配器保留；`test:rules` 等 CI 脚本继续显式调用 `uilo-rules check`，不依赖默认命令。
+- **兼容（已由第 12 节移除）**：`fix` 曾降为隐藏兼容命令（映射 `build`，输出弃用提示）；旧 `validate` / `index` / `agents` / `check-i18n` / `check-sub-components` 适配器曾保留；`test:rules` 等 CI 脚本继续显式调用 `uilo-rules check`，不依赖默认命令。
 - **调用方**：根 `scripts/init-workspace.mjs`、`rules:agents` / `rules:sync` 改用 `build`；`docs/agents/core`、规则父仓、`docs/architecture.md`、Rules 包中英文文档与类型声明同步。
 
 ## 10. 附加扩展：自定义 Skills 目录索引（已实现）
@@ -292,3 +292,26 @@ Examples:
 - **全局 + 项目混合**：不同来源根不共用约定的相对基准，拆分为各自带绝对基准目录的分组；同一分组内只出现一次绝对目录，避免逐条重复。
 - **生成物边界**：绝对基准仅写入本地生成的 `AGENTS.md` / `CLAUDE.md`（gitignored），不写回规则源、配置或提交产物；跨机器由各自 `build` 解析，源内容仍可移植。核心规则中“不写绝对路径”的旧约束已同步修订。
 - **实现**：`index.mjs` 新增 `collectSkills` / `ruleOutputFiles` 与分组索引组装；`agents.mjs` 与 `check-runner.mjs` 在 build / check / workspace 链路接入 Skill 预检；配置类型在 `@uilo/config` 声明 `skills` 分组；核心规则、规则父仓 README 与 rules / config 包中英文文档同步；补充 Skill glob 分组、排除、越界、元数据、绝对基准、workspace 与 CLI 回归测试。
+
+## 12. 旧命令兼容移除（2026-12-22）
+
+旧命令迁移兼容层完成回收，`uilo-rules` 仅保留 `build` / `check` 两个命令。
+
+- **CLI 清理**：删除隐藏旧命令 `fix`、`validate`、`check-rules`、`index`、`agents`、`check-i18n`、`check-sub-components`、短别名与 `--components` / `--lenient` / `--file` 兼容选项；删除 `warnDeprecated`、旧命令专用报告与语言文案、`agents.mjs` 的旧直连 CLI 入口，以及 `runAgents` 的 `lenient` 降级分支。旧命令或旧选项现在按未知命令/选项返回退出码 `2`。
+- **调用方迁移**：`scripts/init-workspace.mjs` 改为 `uilo-rules build --workspace`；根仓移除 `rules:index` / `rules:validate` 旧脚本别名，其余脚本统一调用 `build` / `check`；规则包与根仓规则测试迁移到 `build`、`check --only rules|agents|i18n|sub-components`，并补充旧命令/旧选项移除回归测试。
+- **文档同步**：rules 包中英文内容、README 与 CLI 文档站页面移除旧命令迁移表和隐藏兼容选项，改为说明旧命令已移除；规则体系 / 规则维护 / 规则父仓 README 中的 `validate` 表述统一改为 `check --only rules`；旧命令兼容不再作为契约或优势。
+
+## 13. 统一文档源与生成物定稿（2026-12-22，取代第 10–11 节的分组设计）
+
+文档源统一为单一通用模型 `rules.sources`，规则、Skill 与其他 Markdown 共用扫描、元数据、ID、索引与校验流程；使用方式由可选 `desc` 说明，正文是否直接内联由 `inline` 决定。
+
+- **通用文档源**：`sources: [{ name, desc?, glob, exclude?, inline? }]`；`name` 必填唯一，作为分组标题；`desc` 可选，仅在与默认使用方式不同（如 Skill）时覆盖默认说明；`glob` 必填（字符串或非空数组），`exclude` 可选；不区分规则 / Skill / 其他文档。
+- **扫描语义**：`glob` / `exclude` 支持仓库根相对或仓库内绝对模式，禁止 `~`、`..` 与越界；非 inline 源必须含通配符且同组多个 glob 共享同一基准目录（第一个通配符前的静态前缀）；显式源未匹配 `.md` 报错，内置默认源允许缺失；跳过 `node_modules`、`.git`、构建/覆盖率目录与 `templates`，跟随规则软链挂载。
+- **文档 ID 与路径**：文档 ID = `glob` 中通配符匹配到的路径段按顺序用 `/` 拼接并去掉 `.md`，无论多少通配符均不限制层级，固定字面段不进 ID；配置与规则源写仓库相对路径，本地 gitignored 生成物内全部解析为绝对路径。
+- **inline 声明**：`inline: false`/省略全部进入索引，`inline: true` 整组内联，`inline: string[]` 按选择器只内联组内部分文档；选择器支持文档 ID（组内基准目录后的 ID）、仓库内相对/绝对 `.md` 路径与仓库根相对/绝对 glob，空数组与未匹配选择器报错。内联文档不进入索引；有 frontmatter 时同样校验并剥离为引用块说明，无 frontmatter（`AGENTS.project.md` / `AGENTS.local.md`）原文输出；与索引源重叠时 inline 优先，多个 inline 源、多个索引源或与 `always` 冲突报错。
+- **`always` 匹配**：支持文档 ID（重复 ID 全部命中）、仓库根相对路径与仓库内绝对路径；命中结果按 `sources` 顺序展开并去重，门禁列出绝对文件路径；`always` 命中文档不进入索引；未命中跳过且不报错。
+- **产物结构**：生成说明 → `# 必读门禁` → 各 inline 源正文（`sources` 顺序）→ `## 按需索引`（分组按 `sources` 顺序，组内按 ID / 路径排序）；每组只写一次绝对基准目录，条目只写 `- <文档 ID> — <description>`，不写入口路径；统一索引不计入 16 KB 正文上限。
+- **默认源**：省略 `sources` 时使用内置默认源：`AGENTS.project.md`（inline，项目说明）、`docs/agents/**/*.md`（公共规则）、`docs/agents.project/**/*.md`（项目规则）、`AGENTS.local.md`（inline，本地说明）、`docs/agents.local/**/*.md`（本地规则）；规则仓默认 `**/*.md`（排除 README / AGENTS）。默认源均为可选源，缺失不报错。
+- **调用方与文档**：规则域配置、`rules` 包 tests 与文档全部迁移到 `sources` 模型；`uilo-rules` 中英文内容、README、config 中英文内容与 README、`docs/agents` 规则体系 / 规则维护 / 配置体系 / 架构与仓库、规则父仓 AGENTS / README、架构文档同步。
+- **命令选项收尾**：移除已无效果的隐藏 `--state` 选项及其转发；清理 locale 中过时的全局 `help.state` / `help.categories` 文案；`--categories` 明确仅 `components` facet 生效。CLI 选项保留 `--root`（可选，默认 cwd）、`--lang`、`--json`、`--no-color`、`build --dry-run|--workspace`、`check --only|--skip|--categories|--strict|--workspace`。
+- **文档补充**：rules / config 中英文内容与 README、规则父仓 README 与核心规则文档补充本版核心优势与设计思路（统一模型、内置默认开箱即用与显式全量声明、ID/索引省上下文、路径可移植、三级读取职责、集中预检与幂等）；默认配置修改统一改用 `@uilo/config` 的 `composeConfig` + `@uilo/config/rules` 导出的 `defaultRules` / `defaultRulesRepo` 与 `ops` / `customize`，不再手抄默认列表。

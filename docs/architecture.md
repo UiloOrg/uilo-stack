@@ -137,7 +137,7 @@ packages:
 - **测试**：前端与包用 Vitest，`hub-server` 用 Jest，E2E 用 Playwright（launcher + 组件仓），`shell` 用 `cargo test`。
 - **文档**：`uilo-docs`（`@uilo/cli-docs`）按包内 `uilo.config.ts` 的 `docs.package` / `docs.site` 读取 `content/*.md`、`src/i18n`、`examples/*.vue` 与入口 TSDoc，生成组件、库、CLI、指南四类页面与 sidebar、README、manifest；`uilo-docs readme` 是 README 唯一生成方式，禁止手写。站点分 kit / cli / runtime / platform 四域站 + 根矩阵首页，独立构建、互相链接；域名与路径统一来自 `@uilo/config/docs-site`（`siteId` + `sitePath` + `siteUrl`），`UILO_DOCS_ORIGIN` 可覆盖。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文。骨架示例用 `flushExamples` 贴边，缺失英文翻译记录到 `docs/i18n-missing.json`。方案与阶段见 `docs/architecture/docs-site-matrix-plan.md`。
 - **发布**：根 Changesets 管理聚合版本；组件独立版本；内部包发布顺序 `kit-tokens` → `kit-style` → `kit-config` / `kit-overlay` / hooks → 组件 → `@uilo/kit`。当前内部包发布到本地 Verdaccio：`pnpm publish:internal`（预览）/ `pnpm publish:internal:apply`，按依赖拓扑发布并以 npm pack SRI 做同版本覆盖判定；组件仓在空目录安装并连续两次 `ci` 通过（`pnpm verify:components`）。
-- **规则**：`docs/agents` 为唯一手改来源；规则文档由 `uilo-rules build`（默认命令，按 `rules.outputs` 生成 `AGENTS.md` / `CLAUDE.md`，按公共/项目来源与可选 `rules.skills` glob 分组生成索引，本地生成物每组各写一次统一绝对基准目录）构建，`test:rules` 统一执行只读的 `uilo-rules check`（默认聚合 `rules`、`agents`、`components`、`i18n` 与适用的 `sub-components` facets）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
+- **规则**：`docs/agents` 为唯一手改来源；规则文档由 `uilo-rules build`（默认命令，按 `rules.outputs` 生成 `AGENTS.md` / `CLAUDE.md`，按 `rules.sources` 的通用文档源分组生成 inline 正文与按需索引，本地生成物每组各写一次统一绝对基准目录）构建，`test:rules` 统一执行只读的 `uilo-rules check`（默认聚合 `rules`、`agents`、`components`、`i18n` 与适用的 `sub-components` facets）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
 
 ### 3.6 约定
 
@@ -868,7 +868,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 
 - 每个专题以 Skill frontmatter（`name` + `description`）开头，首屏结论建议前置；校验用 `uilo-rules check --only rules`，规则文档用 `uilo-rules build` 生成。
 - `npm run test:rules` 执行校验；frontmatter 缺失或死链视为失败。
-- 改动面 → 先读 → 必须跑矩阵写在根 `AGENTS.project.md`；`AGENTS.md` 由它 + `AGENTS.local.md` + 分组规则索引 + 可选 Skill 索引生成并被 git 忽略（绝对基准目录只留在本地生成物，不入库）。
+- 改动面 → 先读 → 必须跑矩阵写在根 `AGENTS.project.md`；`AGENTS.md` 由 `rules.sources` 的 inline 源（默认含 `AGENTS.project.md` / `AGENTS.local.md`）与按需索引生成并被 git 忽略（绝对路径只留在本地生成物，不入库）。
 
 ### 25.2 测试分层
 
@@ -897,7 +897,7 @@ UiloOrg/agent-rules              # 父仓：README、索引、子仓 .gitmodules
 - 样式规范：`docs/agents/frontend/前端样式规范.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
 - 组件规范：`docs/agents/frontend/组件规范.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
 - tokens：`packages/kit/packages/commons/tokens/src/styles/tokens.css`（primitive / semantic / dark 映射；`--uilo-unit` 布局、`--uilo-font-unit` 字号）。
-- skill：`.kilo/skills/uilo-ui-style/SKILL.md`，agent 写样式前自动加载。
+- skill：组件库 skill 由 kit 自身脚本 `scripts/gen-skill.mjs` 扫描子包目录与 README/i18n 生成，复用 rules 的通用文档源扫描与 frontmatter 约定（`uilo-rules` 通过 `rules.sources` 的 glob 分组生成按需索引，不区分 Skill 类型，不增加 skill facet）；输出英文 `packages/kit/skills/uilo-kit` 与中文 `packages/kit/skills/uilo-kit-zh-cn`（主 `SKILL.md` 索引 + `resources/*.md` 子技能），由 `pnpm docs:gen` 同步并随 `@uilo/kit` 发布；文档站首页、指南 `guide/agent-skill` 与 README 提供接入方案。
 - 外部参考：`docs/reference/design-systems.md`（Material 3、Apple HIG、Fluent 2、Primer、Carbon、Polaris、Spectrum、Ant Design、WAI-ARIA APG、DTCG）。
 - 主题：light/dark/system + brand + 局部 token 覆盖；`createUiloConfig` / `uiloConfig` 统一入口，Provider 只做子树作用域；切换不闪烁、不位移。
 - 保障：只用 token、复用 `@uilo/kit`、三态齐全、深色与窄屏验证、UI 改动必须截图。

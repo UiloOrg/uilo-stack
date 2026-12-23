@@ -36,12 +36,11 @@ const write = (dir, rel, content) => {
 const front = ({ name, description }) =>
   `---\nname: ${name}\ndescription: ${description}\n---\n\n# ${description}\n`;
 
-test('域配置都是 always/resident 数组', () => {
+test('域配置都是 always 数组', () => {
   for (const [name, config] of Object.entries(domains)) {
     assert.ok(Array.isArray(config.always), `${name}.always`);
-    assert.ok(Array.isArray(config.resident), `${name}.resident`);
     assert.equal(new Set(config.always).size, config.always.length, `${name}.always 重复`);
-    assert.equal(new Set(config.resident).size, config.resident.length, `${name}.resident 重复`);
+    assert.equal('resident' in config, false, `${name} 不应包含 resident`);
   }
 });
 
@@ -83,7 +82,7 @@ test('域配置引用的规则在根仓全量规则库中存在', () => {
   const { rules } = collectRules(rootDir, { useCache: false });
   const known = new Set(rules.map((rule) => rule.id));
   for (const [name, config] of Object.entries(domains)) {
-    for (const id of [...config.always, ...config.resident]) {
+    for (const id of config.always) {
       assert.ok(known.has(id), `${name} 引用不存在的规则：${id}`);
     }
   }
@@ -96,8 +95,8 @@ test('未挂载的域规则在生成时跳过且不报错', () => {
     write(dir, 'docs/agents/core/b.md', front({ name: '"core-b"', description: '"规则 B"' }));
     write(
       dir,
-      'rules.config.mjs',
-      "export default { always: ['core/a', 'security/未挂载'], resident: [] };\n",
+      'uilo.config.mjs',
+      "export default { rules: { always: ['core/a', 'security/未挂载'] } };\n",
     );
     const { errors } = validateRules(dir, { stateDir: path.join(dir, '.state') });
     assert.deepEqual(errors, []);
@@ -106,7 +105,7 @@ test('未挂载的域规则在生成时跳过且不报错', () => {
       useCache: false,
     });
     const agents = composeAgents(dir, rules, readRulesConfig(dir));
-    assert.match(agents, /`docs\/agents\/core\/a\.md` — 启动必读全文。/);
+    assert.match(agents, /`[^`]*docs\/agents\/core\/a\.md` — 启动必读全文。/);
     assert.doesNotMatch(agents, /security\/未挂载/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

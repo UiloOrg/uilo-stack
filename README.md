@@ -2,8 +2,6 @@
 
 English | [简体中文](https://github.com/UiloOrg/uilo-stack/blob/main/README.zh-CN.md)
 
-> Auto-generated. Edit `content/zh-CN.md` in this package, then run `pnpm docs:gen`.
-
 A desktop application platform where the Electron runtime is installed once and child apps ship their own native entry shells.
 
 - Category: Stack

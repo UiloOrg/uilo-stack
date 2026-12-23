@@ -2,8 +2,6 @@
 
 [English](https://github.com/UiloOrg/uilo-stack/blob/main/README.md) | 简体中文
 
-> 自动生成，请修改包内 `content/zh-CN.md` 后运行 `pnpm docs:gen`。
-
 Electron 运行时只装一份，子应用拥有独立原生入口的桌面应用平台。
 
 - 分类：方案

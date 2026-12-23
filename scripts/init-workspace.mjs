@@ -34,7 +34,7 @@ if (process.argv.includes('--link')) {
   process.exit(0);
 }
 
-if (!runNode(cli, ['build', '--workspace', '--lenient'], '构建规则文档')) {
+if (!runNode(cli, ['build', '--workspace'], '构建规则文档')) {
   console.error('[init] 构建规则文档失败，初始化中止。');
   process.exit(1);
 }

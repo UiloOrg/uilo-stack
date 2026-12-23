@@ -30,6 +30,10 @@ const makeRepo = () => {
   fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
   fs.mkdirSync(path.join(repo, 'docs', 'agents', 'core'), { recursive: true });
   fs.writeFileSync(path.join(repo, 'docs', 'agents', 'core', '演示.md'), RULE);
+  fs.writeFileSync(
+    path.join(repo, 'docs', 'agents', 'core', '其他.md'),
+    RULE.replace('core-demo', 'core-other').replace('演示', '其他'),
+  );
   fs.writeFileSync(path.join(repo, 'AGENTS.project.md'), '# 演示\n');
   fs.writeFileSync(
     path.join(repo, '.gitmodules'),
@@ -37,8 +41,8 @@ const makeRepo = () => {
   );
   fs.writeFileSync(path.join(repo, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
   fs.writeFileSync(
-    path.join(repo, 'rules.config.json'),
-    JSON.stringify({ always: ['core/演示'], resident: [] }),
+    path.join(repo, 'uilo.config.json'),
+    JSON.stringify({ rules: { always: ['core/演示'] } }),
   );
   fs.writeFileSync(
     path.join(repo, 'package.json'),
@@ -65,7 +69,7 @@ test('子库写入 Skill 式索引并可校验', () => {
     assert.match(agents, /# 必读门禁（强制，先于一切操作）/);
     assert.match(agents, /违反视为任务未完成/);
     assert.match(agents, /docs\/agents\/core\/演示\.md` — 启动必读全文。/);
-    assert.ok(agents.indexOf('# 必读门禁') < agents.indexOf('## 规则索引'));
+    assert.ok(agents.indexOf('# 必读门禁') < agents.indexOf('## 按需索引'));
     assert.ok(agents.includes(fs.realpathSync(repo)));
 
     const check = runAgents({ root, mode: 'check' });
@@ -80,8 +84,8 @@ test('规则变更后子库索引校验失败', () => {
   const { root, repo } = makeRepo();
   try {
     fs.writeFileSync(
-      path.join(repo, 'rules.config.json'),
-      JSON.stringify({ always: [], resident: ['core/演示'] }),
+      path.join(repo, 'uilo.config.json'),
+      JSON.stringify({ rules: { always: [] } }),
     );
     runAgents({ root });
     const file = path.join(repo, 'docs', 'agents', 'core', '演示.md');

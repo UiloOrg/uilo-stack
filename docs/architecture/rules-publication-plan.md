@@ -1,26 +1,33 @@
-# 规则拆分与公开方案
+# 规则拆分与公开方案（0.4.0 版）
 
-> 状态：方案（2026-12-11），未实施
-> 目标：通用规则按主题子仓公开，用户通过 submodule 接入；本项目使用「公开规则 + 私有定制」，规则效果不变
-> 关联：`docs/agents/README.md`、`docs/agents/core/规则体系.md`、`docs/agents/core/规则维护.md`、`docs/architecture.md` §25.1、`docs/architecture/docs-site-matrix-plan.md`
-> 影响：实施时同步规则仓 README / 规则体系 / 规则维护、`docs/architecture.md` 规则拓扑、`AGENTS.project.md` 与 `uilo.config.ts` 的 `rules` 配置模型
+> 状态：方案（2026-12-22），未实施
+> 基准：`@uilo/cli-rules` 0.4.0、`@uilo/config` 0.2.x 的 `uilo.config.*` `rules` 配置模型
+> 目标：通用规则按 9 个主题子仓公开，用户通过 submodule 接入；本项目使用「公开规则 + 私有定制」，规则效果不变
+> 关联：`docs/agents/README.md`、`docs/agents/core/规则体系.md`、`docs/agents/core/规则维护.md`
 
 ## 0. 结论
 
-可行，且保持现有主题子仓形态：
+工具 0.4.0 已把 `resident` / `skills` / `local` 标记收口为统一的 `sources` + `inline` / `always` 模型，旧方案里的 `custom` scope、entry manifest、生成器合并改造**不再需要**。
 
-- **公开侧**：9 个主题仓 + 1 个父仓，命名与当前一致（`agent-rules-core` 等），根 README 英文。
-- **本项目侧**：挂载公开主题仓，再加 9 个私有定制主题仓（只放 Uilo 差异）；生成器合并两层，`AGENTS.md` 效果与现在等价。
-- **外部用户**：只挂公开父仓或单个主题仓，不需要私有定制层。
+新方案：
 
-分两阶段：先发布公开仓（本项目仍用私有仓，零影响），再把本项目切到「公开 + 定制」并做快照等价验收。
+- **公开侧**：9 个主题仓 + 1 个父仓，命名与当前一致；父仓 README 英文。
+- **本项目侧**：挂载公开主题仓，再加 9 个私有定制主题仓（`docs/agents.custom/<theme>`）；定制作为独立 source 自动进入规则文档。
+- **结合方式**：定制差异默认 `inline`（短小、始终可见），公共规则保持按需索引；不修改 `always`，不生成合并规则文件。
+- **改动面**：`@uilo/config/rules` 默认源加一项 `项目定制`；`@uilo/cli-rules` 扩展 `docs/agents.custom` 挂载检查；不改 CLI 命令、解析与构建核心。
 
-## 1. 现状与约束
+## 1. 工具现状（认知同步）
 
-- 规则源是 9 个私有主题子仓，共 32 篇；使用侧只挂载、只更新指针。
-- kit 及组件只挂载 `core` / `testing` / `frontend` / `workspace`；`security` / `identity` / `release` / `desktop` / `api` 未被 kit 子仓使用。
-- 成熟度：L3 实战验证 16 篇、L2 局部验证 12 篇、L1 未验证 4 篇。
-- 约束：单一事实源、主题子仓可独立 submodule、项目差异不进公共仓、`test:rules` 必须通过。
+- **配置**：规则配置写在 `uilo.config.*` 的 `rules` 段，不再新建 `rules.config.*`；`@uilo/config/rules` 提供 `defaultRules` / `defaultRulesRepo`、域配置（`root` / `component` / `functions` / `cli` / `hub` / `shell` / `platform` / `aggregator`）、`defineRulesConfig` 与 `resolveDomain`；默认源修改用 `composeConfig` + `ops` / `customize`。
+- **规则模型**：`rules` 只有 `always`、`outputs`、`sources`。
+  - `always`：文档 ID 或仓库内路径选择器；生成顶部必读门禁，输出绝对路径；未命中跳过。
+  - `outputs`：`AGENTS.md` / `CLAUDE.md`，默认 `['AGENTS.md']`。
+  - `sources`：`{ name, desc?, glob, exclude?, inline?, optional? }`，统一处理规则、Skill 与其他 Markdown；`inline: true` 整组内联，`inline: string[]` 按 ID／路径／glob 选择子集；`optional` 允许缺失。
+  - 文档 ID 是 `glob` 通配符匹配到的路径段（去 `.md`）；索引每组只写一次绝对基准目录；`always` 与 inline 文档不进索引。
+  - 正文 16 KB 门禁统计生成说明、门禁与全部 inline 正文，索引不计入；超限 `check --only rules` 失败，不截断。
+- **已移除**：`resident`、`rules.skills`、`local` 字段与 `--no-local`；旧 `rules.config.*` 仅迁移期兼容读取并告警。
+- **CLI**：`uilo-rules` 已改用 commander；命令收口为 `build`（默认）与 `check`；`check` 支持 `--only` / `--skip` / `--categories` / `--strict` / `--workspace`，facets 为 `rules` / `agents` / `components` / `i18n` / `sub-components`；`--lang` 默认 `en-US`；`--json` 输出稳定 code。
+- **当前体量**：根仓 `rules: root`，`always: ['core/规则体系']`，正文约 10.3 KB，16 KB 余量约 6 KB。
 
 ## 2. 目标仓库结构
 
@@ -68,33 +75,79 @@ UiloOrg/agent-rules-custom         # 私有父仓，聚合 9 个定制主题
 本项目挂载：
 
 ```text
-docs/agents/core                 <- agent-rules-core（公开）
-docs/agents.custom/core          <- agent-rules-core-custom（私有差异）
+docs/agents/<theme>          <- 公开主题（用户也能用）
+docs/agents.custom/<theme>   <- 私有定制差异（仅本项目）
 ```
 
-生成顺序：`公开主题 → 私有定制 → 项目规则 → 本机规则`。定制层只写差异，不复制通用正文。
-
-### 2.2.1 定制层与现有项目规则层的区别
-
-- **定制层 = 本项目跨仓共享差异**：架构、Hub、Launcher、发布、安全等 Uilo 特有约束，被多个仓同时遵守，只维护一份。
-- **项目规则层 = 单仓特有差异**：`AGENTS.project.md` 与 `docs/agents.project/`，只属于当前仓。
-- 只有单个仓的项目可以把两者合并；Uilo 有 111 个仓，合并会造成 N 份副本、漂移，并破坏子仓独立 clone。
-- 对外表述可用「项目共享层 / org overlay」；生成器 scope 名 `custom` 只是实现细节。
+`AGENTS.project.md` 与 `docs/agents.project/` 仍保留给单仓特有差异；定制层只放跨仓共享的 Uilo 差异。
 
 ### 2.3 命名与切换安全
 
-公开仓要使用规范名（`agent-rules-<theme>`），与现有私有仓同名，必须按以下顺序迁移，避免旧 URL 被新公开仓接管：
+公开仓要使用规范名（`agent-rules-<theme>`），与现有私有仓同名，必须按以下顺序迁移：
 
 1. 私有主题仓重命名为 `agent-rules-<theme>-custom`；私有父仓重命名为 `agent-rules-custom`。
 2. 把所有使用侧 `.gitmodules` 与本地 remote 改到 `-custom` URL，验证 clone/update 正常。
 3. 再创建规范名的公开仓与公开父仓，写入通用内容。
 4. 本项目切换挂载时，同时把 `docs/agents` 指向公开仓，并新增 `docs/agents.custom` 指向定制父仓。
 
-若不愿承担 URL 切换风险，可退化为公开仓命名 `agent-rules-<theme>-public`；不建议长期使用。
-
 GitHub 重命名会提供旧 URL 跳转，但**重新创建同名仓会让跳转失效**；因此第 2 步必须先于第 3 步完成。
 
-## 3. 文件拆分规则
+## 3. 结合机制（基于 0.4.0）
+
+### 3.1 默认：定制差异 inline，公共规则索引
+
+在 `@uilo/config/rules` 的 `defaultRules.sources` 中，紧跟「公共规则」增加：
+
+```js
+{
+  name: '项目定制',
+  desc: '项目定制差异：与公共规则同 ID 的 `-custom` 条目必须一起读取。',
+  glob: 'docs/agents.custom/**/*.md',
+  exclude: ['**/README.md', '**/AGENTS.md'],
+  inline: true,
+  optional: true,
+}
+```
+
+效果：
+
+- 公开规则仍按需索引（ID 如 `core/架构与仓库`）；定制差异作为独立 inline source 输出正文，不进入索引。
+- 每个定制文件只写差异，首行固定「先读 `<base id>`」；文件 frontmatter `description` 重复公共规则触发场景。
+- 公开仓没有 `docs/agents.custom` 时 `optional: true` 不报错，公开用户零影响。
+- 本项目 `rules: root` / `component` / `hub` 等域配置无需修改，自动获得定制层。
+- 不修改 `always`、不生成合并规则文件、不新增 scope；16 KB 门禁约束 inline 总量。
+
+### 3.2 定制较长时：选择性子集 inline
+
+若某仓定制总量超过 16 KB，使用现有 `inline: string[]` 只内联关键定制，其余留在索引并靠 `desc` 提示配对：
+
+```ts
+import { composeConfig, ops, map } from '@uilo/config';
+import { defaultRules, root } from '@uilo/config/rules';
+
+rules: composeConfig(defaultRules, root, {
+  sources: ops(
+    map((source) =>
+      source.name === '项目定制'
+        ? { ...source, inline: ['core/架构与仓库-custom', 'security/安全基线-custom'] }
+        : source,
+    ),
+  ),
+});
+```
+
+- 索引中的定制条目紧随公共规则组之后；`desc` 与文件 `description` 负责提示「与同 ID 公共规则一起读」。
+- 选择器支持 ID、仓库相对/绝对路径、glob；未匹配即报错。
+- 不把定制改成 `always`，避免改变必读集合；确实必须全文注入时优先用 `inline`。
+
+### 3.3 校验
+
+- `uilo-rules check --only rules`：定制文件 frontmatter、name/ID 唯一、`-custom` 命名、引用公共 ID 存在、公开文件不得引用 `-custom` / `docs/agents.custom`、16 KB 总量。
+- `uilo-rules check --only agents`：`AGENTS.md` / `CLAUDE.md` 与配置一致；`--workspace` 覆盖嵌套仓。
+- `uilo-rules check --only agents --workspace`：`docs/agents.custom/<theme>` 必须注册为 submodule；软链模式同样校验。
+- 公开仓独立 clone：无 `docs/agents.custom` 时 `optional` 源跳过，`build` / `check` 通过。
+
+## 4. 文件拆分规则
 
 | 类型                | 处理                                                 | 文件                                                                                                      |
 | ------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -104,101 +157,68 @@ GitHub 重命名会提供旧 URL 跳转，但**重新创建同名仓会让跳转
 | 未验证              | 留私有，不进入公开仓                                 | hub-api、运维部署、隐私、账号生命周期                                                                     |
 | 全内部              | 不公开                                               | github-仓库与MCP                                                                                          |
 
-私有定制文件格式：
+定制文件格式：
 
 ```markdown
 ---
 name: core-architecture-custom
-description: '在改 Uilo 包结构、子仓边界或内部包发布时使用；需与 core-architecture 一起读。'
+description: '项目差异：在评审模块边界、依赖方向或新增目录时使用；需与 core-architecture 一起读。'
 ---
 
 # Uilo 定制：架构与仓库
 
-先读 `core-architecture`（公开方法）；本文件只写 Uilo 特有约束，不重复通用内容。
+先读 `core-architecture`；本文件只写差异，不重复通用内容。
 
 - 仓库拓扑与包职责：…
 - 内部包、registry 与安装路径：…
 ```
 
-约束：
+约束：定制文件只写差异（建议 ≤5 条、≤120 行）；公开文件必须可独立执行；敏感协议、凭据、配额/SLA、未发布 UX 不拆成定制文件。
 
-- 定制文件只写差异，建议 ≤5 条、≤120 行；开头显式引用公开 id。
-- 公开文件必须可独立执行，不依赖私有文件、内部路径或内部命名。
-- 敏感协议、凭据、配额/SLA、未发布 UX 不拆成定制文件，整篇留私有。
+## 5. 改动清单
 
-## 4. 生成器与挂载改动
+### 5.1 配置包 `@uilo/config/rules`
 
-- `collectRules`：新增 `custom` scope（`docs/agents.custom`），与 `theme` / `project` / `local` 并列；同 id 冲突直接报错。
-- 合并顺序：`theme`（公开）→ `custom`（私有差异）→ `project` → `local`；`AGENTS.md` 结构不变。
-- `always` / `resident`：跨 scope 解析；关键主题的「公开 + 定制」成对写入 `always`。
-- 索引：定制条目的 `description` 写同一触发场景，正文首句要求先读公开 id。
-- `check --only rules`：校验定制文件引用的公开 id 存在、未复制通用正文、只在已挂载对应公开主题的仓出现。
-- `rules-link` / `.gitmodules` / `uilo-rules check --only agents`：新增 `docs/agents.custom` 软链与 submodule 注册，按仓过滤实际挂载。
-- 公开仓独立校验：`uilo-rules check`（可组合 `--only rules|agents`）可单独运行，不依赖本项目。
+- `defaultRules.sources` 增加「项目定制」source（位置在「公共规则」之后，`inline: true`、`optional: true`）。
+- `defaultRulesRepo` 不增加（规则源仓库没有定制层）。
+- 更新类型/README/中英文文档与测试：默认源顺序、无目录跳过、有目录内联、16 KB 计入。
 
-### 4.1 公开规则与定制规则的结合机制
+### 5.2 规则工具 `@uilo/cli-rules`
 
-原则：**不修改任何规则的必读/常驻状态，也不合并正文**；用「一个主题只有一个入口」在生成期保证配对。
+- `agents.mjs` / `rules-check.mjs`：`docs/agents.custom` 纳入 submodule 注册检查与 `--workspace` 发现；公开仓无该目录时跳过。
+- `check --only rules`：增加定制文件命名、引用、公开文件反向引用检查；保持 `build` / `check` 命令不变。
+- 复用现有 commander、`--lang en-US`、`--json`、facets，不新增命令。
 
-**结构层**
+### 5.3 挂载与脚本
 
-- 规则单元是主题，不是文件：公开 `<theme>/<topic>`，定制 `<theme>/<topic>-custom`。
-- 有定制时，生成器为该主题生成唯一的**读取入口**（entry manifest）：只列公开文件、定制文件与读取顺序，不复制正文；索引与门禁只暴露这个入口。
-- 无定制时，入口就是公开文件本身；公开文件禁止引用定制文件。
-- 挂载约束：挂定制主题必须先挂对应公开主题；只挂公开主题时规则完整可用。
-- 单仓特有差异仍写 `AGENTS.project.md`，不进入定制仓。
+- `rules:link` / `rules:restore` / `rules:sync` 支持 `docs/agents.custom` 的软链、恢复与构建。
+- `.gitmodules` 增加定制主题注册；`pnpm test:rules` 通过 `uilo-rules check --workspace` 覆盖。
+- 清理会话遗留：旧 `rules.config.*` 兼容读取在版本节点移除；叶子仓规则指针一致性纳入迁移验收。
 
-**生成层**
+### 5.4 文档
 
-- 每个主题只生成一条索引项，id 仍为 `<theme>/<topic>`；描述沿用公开 `description`，末尾追加「含项目差异，按入口顺序读取」。
-- entry 固定内容：公开路径 → 定制路径 → 「必须按顺序读取全部文件」；entry 是引用清单，不是规则正文。
-- `always` / `resident` 配置保持不变，只引用主题 id；有定制时该 id 解析到 entry，生成器不得新增、移除或改写必读/常驻集合。
-- 生成物说明固定一条：`有项目差异的主题只有一个入口，必须按入口顺序读完全部文件`。
+- `规则体系.md` / `规则维护.md`：补充 `sources` 默认「项目定制」、定制文件规范、16 KB 计入规则。
+- `docs/agents/README.md`：英文为默认，补充可选定制层接入示例；`README.zh-CN.md` 保留中文。
+- `@uilo/config` / `@uilo/cli-rules` README 同步默认源与检查项。
 
-**语义层**
+## 6. 公开范围（沿用成熟度分级）
 
-- 定制文件只写增量；出现相反约束时必须单列 `## 覆盖`，写明覆盖公开规则的哪一节；否则 `uilo-rules check --only rules` 视为非法覆盖。
-- 公开规则保持独立、可执行；定制规则不复制通用正文，长度与标题结构受校验。
-- 冲突优先级：`覆盖` > 定制增量 > 公开默认；单仓项目规则 > 定制；本机不得覆盖项目红线。
+- **L3 实战验证 16 篇**：公开首选；其中低敏感 4 篇（函数拆分、代码规范、测试框架、测试环境与纪律）直接公开，其余通用化后公开。
+- **L2 局部验证 12 篇**：不进入公开索引；如展示放 `drafts/` 并标注实验性。
+- **L1 未验证 4 篇**：不进入公开仓。
+- **敏感类**：只提炼原则页，不发布原文与协议细节。
+- **项目规则**：38 个 `AGENTS.project.md` 与 `docs/agents.project/` 全部不公开。
 
-**验证层**
+## 7. 语言与 README
 
-- `uilo-rules check --only rules`：每个定制文件必须被恰好一个 entry 引用；entry 必须覆盖该主题全部定制文件；定制不得单独出现在索引；entry 引用的文件存在；挂载矩阵正确；公开文件无 `-custom` 引用。
-- 生成器单测：每主题一条索引、id 解析到 entry、`always` / `resident` 集合与迁移前逐项一致、entry 顺序稳定。
-- 快照 diff：`always` / `resident` 集合、索引主题数、entry 覆盖关系逐项一致。
-- 行为抽样：只喂 `AGENTS.md` 与 entry，断言 agent 同时读到公开方法与定制约束；缺一即视为方案失败。
-
-**禁止**
-
-- 禁止为配对新增、移除或改写 `always` / `resident`。
-- 禁止把公开正文与定制正文合并成 effective 规则。
-- 禁止定制规则单独作为索引项或门禁项。
-- 以上任一出现，生成或校验直接失败，不做自动兜底。
-
-**边界**
-
-- entry 是引用清单，不是正文合成。如果连「生成入口」也不接受，唯一能保证效果的是反向方案：**私有仓保留合并后的规则源，公开仓由它脱敏抽取生成**；项目直接读私有源，公开仓只是派生产物，不再做双仓配对。
-
-## 5. 公开范围
-
-公开 v1 只收 L3 且低敏感：
-
-- 必发：函数拆分、代码规范、测试框架、测试环境与纪律。
-- 通用化后发：前端样式、组件规范、国际化、组件文档与示例、复合组件、z-index、移动端、统一状态、骨架屏、规则体系、规则维护。
-- L2：不进入公开索引；如确需展示，放 `drafts/` 并标注实验性。
-- L1：不进入公开仓。
-- 敏感类：只提炼原则页，不发布原文与协议细节。
-
-## 6. 语言与 README
-
-- 公开父仓 `README.md` 英文，`README.zh-CN.md` 可选；主题仓 README 同样英文，保持对外一致。
-- 规则正文 v1 保持中文，frontmatter `description` 建议补英文摘要；英文全文翻译列入后续阶段，不阻塞首发。
+- 公开父仓 `README.md` 英文，主题仓 README 英文；`README.zh-CN.md` 可选。
+- 规则正文 v1 中文；frontmatter `description` 建议补英文摘要；英文全文翻译后续评估。
 - 本项目内部文档与定制规则保持中文。
-- 公开仓示例使用中性占位名（`demo-app`、`ui-kit`），不出现 Uilo 产品命名。
+- CLI 已默认 `en-US`，与公开侧语言策略一致。
 
-## 7. 脱敏与合规
+## 8. 脱敏与合规
 
-公开仓 CI 必须扫描并失败：
+公开仓 CI 扫描并失败：
 
 - 组织与仓库名：`UiloOrg`、内部仓清单、`uilo-*` 包名。
 - 凭据：PAT、Keychain service、签名/证书、真实 `.env` 值。
@@ -209,40 +229,42 @@ description: '在改 Uilo 包结构、子仓边界或内部包发布时使用；
 
 公开仓需明确许可证与安全披露方式；安全类原则页发布前走安全评审。
 
-## 8. 验收（不影响效果的证明）
+## 9. 验收
 
-1. **快照等价**：迁移前后对每个仓导出 `AGENTS.md` 结构化快照（`always`、`resident`、索引 `id — description`、关键约束），逐项 diff；只允许路径/命名变化。
-2. **规则校验**：根与抽样仓 `pnpm test:rules` 全绿；公开仓独立 clone 校验通过。
-3. **行为抽样**：前端组件、发布、规则维护三类任务，只喂生成后的 `AGENTS.md` 给隔离 agent，确认命中关键约束。
-4. **脱敏扫描**：第 7 节规则全部通过。
-5. **防漂移**：公开仓为通用事实源；定制文件只引用不复制；每个阶段前打 tag。
+1. **基线快照**：迁移前对每个仓记录 `uilo-rules build --dry-run` 与当前 `AGENTS.md`（门禁、inline 正文、索引分组/条目，绝对路径归一化）。
+2. **等价 diff**：迁移后允许新增「项目定制」inline 正文与对应索引变化，不允许原有规则丢失、ID/描述变化或门禁变化。
+3. **工具校验**：`uilo-rules check --only rules --workspace`、`uilo-rules check --only agents --workspace`、`pnpm test:rules` 全绿；公开仓独立 clone 通过。
+4. **16 KB**：根仓当前 10.3 KB；加入定制 inline 后必须仍 ≤16 KB，否则用 `inline: string[]` 收缩或精简。
+5. **行为抽样**：只喂生成后的 `AGENTS.md`，确认 agent 同时命中公共规则与定制约束。
+6. **脱敏扫描**：第 8 节规则全部通过。
 
-## 9. 迁移阶段
+## 10. 迁移阶段
 
-| 阶段      | 内容                                                             | 产出             | 退出条件                       |
-| --------- | ---------------------------------------------------------------- | ---------------- | ------------------------------ |
-| P0 清单   | 固化 32 篇的 L3/L2/L1 与公开/私有分类                            | 本方案附表       | 分类无争议                     |
-| P1 快照   | `rules-snapshot.mjs`，记录各仓 `AGENTS.md` 结构                  | 快照与 diff 报告 | 基线可重复生成                 |
-| P2 改名   | 私有 9 主题 + 父仓改名为 `-custom`，更新使用侧 URL 与本地 remote | `-custom` 仓库   | 所有仓 clone/update 正常       |
-| P3 公开仓 | 创建 9 个规范名公开主题仓 + 英文 README 父仓，写入通用规则       | 公开侧可独立校验 | 脱敏零命中、submodule 接入实测 |
-| P4 定制层 | 建 9 个私有定制主题仓，迁入差异；新增 `custom` scope 与双挂载    | 生成器与定制仓   | 快照等价、抽样行为通过         |
-| P5 切换   | 使用侧改为公开主题 + 定制主题，更新 111 仓指针                   | 全仓新挂载       | 全量 `test:rules` 通过         |
-| P6 治理   | 许可证、贡献流程、版本、英文全文翻译                             | 公开仓治理文件   | 可持续维护                     |
+| 阶段      | 内容                                                                          | 产出             | 退出条件                       |
+| --------- | ----------------------------------------------------------------------------- | ---------------- | ------------------------------ |
+| P0 清单   | 固化 32 篇成熟度与公开/私有分类                                               | 本方案附表       | 分类无争议                     |
+| P1 基线   | 记录各仓 `AGENTS.md` 与 `uilo-rules check --workspace` 结果                   | 基线报告         | 可重复生成                     |
+| P2 工具   | 默认源加「项目定制」、挂载/引用校验、发布 `@uilo/config` 与 `@uilo/cli-rules` | 新版本包         | 单测与全量规则测试通过         |
+| P3 改名   | 私有 9 主题 + 父仓改名为 `-custom`，更新使用侧 URL 与本地 remote              | `-custom` 仓库   | 所有仓 clone/update 正常       |
+| P4 公开仓 | 创建 9 个规范名公开主题仓 + 英文 README 父仓，写入通用规则                    | 公开侧可独立校验 | 脱敏零命中、submodule 接入实测 |
+| P5 定制层 | 建 9 个私有定制主题仓，迁入差异；挂载 `docs/agents.custom`                    | 公开+定制挂载    | 等价 diff、16 KB、行为抽样通过 |
+| P6 切换   | 使用侧改为公开主题 + 定制主题，更新 111 仓指针                                | 全仓新挂载       | 全量 `test:rules` 通过         |
+| P7 治理   | 许可证、贡献流程、版本、英文全文翻译                                          | 公开仓治理文件   | 可持续维护                     |
 
-回滚：每阶段前打 tag；P4 快照等价前不切换挂载；回滚恢复指针并移除 `docs/agents.custom`。
+回滚：每阶段前打 tag；P5 等价 diff 通过前不切换挂载；回滚恢复指针并移除 `docs/agents.custom`。
 
-## 10. 风险
+## 11. 风险
 
 - **同名仓切换**：旧 URL 可能被新公开仓接管；必须先改完 `-custom` URL 再建公开仓。
-- **拆分后只读一半**：靠 `always` 成对、定制文件首句引用、同场景 `description` 兜底。
-- **双源漂移**：定制文件只写差异，`uilo-rules check --only rules` 校验引用与长度。
-- **生成器复杂度**：新增 scope、合并、always 解析；用快照测试锁行为。
-- **公开治理成本**：英文 README、许可证、PR 流程与安全评审需要持续投入。
-- **语言门槛**：规则正文中文会限制海外采用；英文全文翻译需单独评估。
+- **16 KB 超限**：定制 inline 增加正文；用 `inline: string[]` 选择子集或精简，不放宽门禁。
+- **公开默认源变化**：`defaultRules` 增加「项目定制」对所有用户可见；需在 README 说明可移除/覆盖，公开仓无目录时无影响。
+- **双源漂移**：定制文件只写差异；`check --only rules` 校验引用与命名。
+- **工具版本联动**：`@uilo/config` 与 `@uilo/cli-rules` 需同批发布并更新 111 仓依赖/lockfile。
+- **语言门槛**：规则正文中文限制海外采用；英文全文翻译单独评估。
 
-## 11. 待定决策
+## 12. 待定决策
 
 1. 许可证：代码型规则建议 MIT/Apache-2.0；纯文档可考虑 CC BY 4.0。
 2. 公开仓贡献模式：接受 PR 还是仅维护者提交。
 3. 英文全文翻译的优先级与范围。
-4. 定制父仓是否单独存在，还是各仓只挂需要的定制主题仓。
+4. 定制层默认 `inline: true` 还是默认索引 + 仅关键项 inline（取决于 16 KB 实测）。

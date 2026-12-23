@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { checkProject } from '../../scripts/repo-check.mjs';
+import { checkGlobal, checkProject } from '../../scripts/repo-check.mjs';
 
 async function withTemp(fn) {
   const dir = await mkdtemp(join(tmpdir(), 'uilo-repo-check-'));
@@ -197,5 +197,18 @@ test('连续两次检查结果一致', async () => {
   await withTemp(async (root) => {
     const project = await writeLibrary(root, 'packages/demo');
     assert.deepEqual(checkProject(project, root), checkProject(project, root));
+  });
+});
+
+test('规则 submodule 声明不要求 docs/agents/AGENTS.md', async () => {
+  await withTemp(async (root) => {
+    const dir = join(root, 'packages/demo');
+    await mkdir(dir, { recursive: true });
+    await writeFile(
+      join(dir, '.gitmodules'),
+      '[submodule "docs/agents/core"]\n\tpath = docs/agents/core\n\turl = git@github.com:UiloOrg/agent-rules-core.git\n',
+    );
+    const project = { label: 'packages/demo', dir, type: 'library', repo: true };
+    assert.deepEqual(checkGlobal(root, [project]), []);
   });
 });

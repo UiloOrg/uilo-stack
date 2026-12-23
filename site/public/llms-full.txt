@@ -1,0 +1,23 @@
+# Uilo — Full documentation
+
+## English
+
+Uilo publishes four independently built documentation sites linked from this matrix:
+
+- UI Kit: https://uiloorg.github.io/kit/
+- CLI: https://uiloorg.github.io/cli/
+- Runtime: https://uiloorg.github.io/runtime/
+- Platform: https://uiloorg.github.io/platform/
+
+Each site publishes its own `/llms.txt` and `/llms-full.txt` under its base path.
+
+## 简体中文
+
+Uilo 通过本站矩阵链接四个独立构建的文档站：
+
+- 组件库：https://uiloorg.github.io/kit/zh-CN/
+- 命令行：https://uiloorg.github.io/cli/zh-CN/
+- 桌面运行时：https://uiloorg.github.io/runtime/zh-CN/
+- 平台能力：https://uiloorg.github.io/platform/zh-CN/
+
+各站点在自身 base 路径下提供 `/llms.txt` 与 `/llms-full.txt`。

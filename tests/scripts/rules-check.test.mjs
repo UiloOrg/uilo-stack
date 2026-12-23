@@ -10,6 +10,7 @@ import {
   checkPlaintextTokens,
   checkProjectRules,
   GITHUB_TOKEN_SERVICE,
+  runRulesCheck,
 } from '../../packages/cli/packages/rules/src/rules-check.mjs';
 import {
   agentsBodyBytes,
@@ -101,7 +102,7 @@ test('索引不计入 AGENTS.md 正文体积', async () => {
     const config = readRulesConfig(root);
     const body = composeAgents(root, rules, config, { withIndex: false });
     assert.equal(agentsBodyBytes(root, rules, config), Buffer.byteLength(body, 'utf8'));
-    assert.doesNotMatch(body, /## 规则索引/);
+    assert.doesNotMatch(body, /## 按需索引/);
   });
 });
 
@@ -154,5 +155,14 @@ test('docs/agents.project 规则缺 frontmatter 时报错', async () => {
     await writeFile(join(dir, '规则.md'), '# 规则\n');
     const failures = run(checkProjectRules, root);
     assert.match(failures.join('\n'), /缺少/);
+  });
+});
+
+test('未挂载 docs/agents/AGENTS.md 的项目规则校验通过', async () => {
+  await withTemp(async (root) => {
+    await writeFile(join(root, 'AGENTS.project.md'), '# 项目规则\n');
+    await writeFile(join(root, 'AGENTS.md'), '# demo\n');
+    const { failures } = runRulesCheck({ root });
+    assert.deepEqual(failures, []);
   });
 });

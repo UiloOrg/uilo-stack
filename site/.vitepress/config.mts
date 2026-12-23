@@ -5,6 +5,7 @@ export default defineDocsSiteConfig({
   siteId: 'root',
   title: 'Uilo',
   description: 'Uilo 文档站点矩阵',
+  editLink: false,
   nav: mergeDocsNav(
     {
       'en-US': [{ text: 'GitHub', link: 'https://github.com/UiloOrg' }],

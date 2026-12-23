@@ -34,6 +34,10 @@ export const RULE_LINKS = {
   'packages/cli/packages/publish': ['core', 'testing', 'release', 'security'],
   'packages/cli/packages/docs': ['core', 'testing', 'release'],
   'packages/cli/packages/config': ['core', 'testing', 'release'],
+  'packages/cli/packages/cli-ci': ['core', 'testing', 'release'],
+  'packages/cli/packages/cli-i18n': ['core', 'testing', 'release'],
+  'packages/cli/packages/docs-plugins': ['core', 'testing', 'release'],
+  'packages/cli/packages/docs-theme': ['core', 'testing', 'release'],
   'packages/kit': ['core', 'testing', 'frontend', 'workspace'],
 };
 

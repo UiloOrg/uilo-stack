@@ -41,14 +41,14 @@ const makeProject = () => {
 };
 
 test('仓库规则校验通过', () => {
-  const result = spawnSync(process.execPath, [cli, 'validate', '--root', root], {
+  const result = spawnSync(process.execPath, [cli, 'check', '--only', 'rules', '--root', root], {
     encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr);
 });
 
 test('仓库规则索引校验通过', () => {
-  const result = spawnSync(process.execPath, [cli, 'index', '--check', '--root', root], {
+  const result = spawnSync(process.execPath, [cli, 'check', '--only', 'agents', '--root', root], {
     encoding: 'utf8',
   });
   assert.equal(result.status, 0, result.stderr);
@@ -72,7 +72,7 @@ test('索引产物只含相对 id 与 description', () => {
 test('必读规则在产物顶部生成门禁并列路径', () => {
   const dir = makeProject();
   try {
-    write(dir, 'rules.config.json', JSON.stringify({ always: ['core/a'], resident: [] }));
+    write(dir, 'uilo.config.json', JSON.stringify({ rules: { always: ['core/a'] } }));
     const { rules } = collectRules(dir, {
       stateDir: path.join(dir, '.state'),
       useCache: false,
@@ -82,9 +82,13 @@ test('必读规则在产物顶部生成门禁并列路径', () => {
     assert.match(agents, /^> 生成物：/);
     assert.match(agents, /# 必读门禁（强制，先于一切操作）/);
     assert.match(agents, /违反视为任务未完成/);
-    assert.ok(agents.includes(`> 基准目录：\`${fs.realpathSync(dir)}\``));
-    assert.match(agents, /`docs\/agents\/core\/a\.md` — 启动必读全文。/);
-    assert.ok(agents.indexOf('# 必读门禁') < agents.indexOf('## 规则索引'));
+    assert.ok(
+      agents.includes(
+        `- \`${path.join(fs.realpathSync(dir), 'docs/agents/core/a.md')}\` — 启动必读全文。`,
+      ),
+    );
+    assert.ok(agents.indexOf('# 必读门禁') < agents.indexOf('## 按需索引'));
+    assert.doesNotMatch(agents, /- `core\/a` —/);
     assert.doesNotMatch(agents, /### 必读门禁/);
     assert.doesNotMatch(agents, /## 强制读取/);
   } finally {
@@ -95,7 +99,7 @@ test('必读规则在产物顶部生成门禁并列路径', () => {
 test('always 规则未在当前仓挂载时被跳过且不报错', () => {
   const dir = makeProject();
   try {
-    write(dir, 'rules.config.json', JSON.stringify({ always: ['core/missing'], resident: [] }));
+    write(dir, 'uilo.config.json', JSON.stringify({ rules: { always: ['core/missing'] } }));
     const { errors } = validateRules(dir, { stateDir: path.join(dir, '.state') });
     assert.deepEqual(errors, []);
     const { rules } = collectRules(dir, {
@@ -112,14 +116,14 @@ test('always 规则未在当前仓挂载时被跳过且不报错', () => {
 test('未配置 always 时不生成必读门禁', () => {
   const dir = makeProject();
   try {
-    write(dir, 'rules.config.json', JSON.stringify({ always: [], resident: [] }));
+    write(dir, 'uilo.config.json', JSON.stringify({ rules: { always: [] } }));
     const { rules } = collectRules(dir, {
       stateDir: path.join(dir, '.state'),
       useCache: false,
     });
     const agents = composeAgents(dir, rules, readRulesConfig(dir));
     assert.doesNotMatch(agents, /# 必读门禁/);
-    assert.match(agents, /## 规则索引/);
+    assert.match(agents, /## 按需索引/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -141,25 +145,35 @@ test('缓存只解析变化文件', () => {
   }
 });
 
-test('resident 内联正文并把 frontmatter 渲染为引用块，索引不含 resident', () => {
+test('inline source 内联正文、剥离 frontmatter 并排除索引', () => {
   const dir = makeProject();
   try {
-    write(dir, 'rules.config.mjs', "export default { always: [], resident: ['core/a'] };\n");
-    const { rules } = collectRules(dir, {
-      stateDir: path.join(dir, '.state'),
-      useCache: false,
-    });
+    write(
+      dir,
+      'docs/agents.project/常驻.md',
+      front({ name: '"rule-doc"', description: '"常驻说明"' }) + '# 常驻\n\n常驻正文。\n',
+    );
+    write(
+      dir,
+      'uilo.config.json',
+      JSON.stringify({
+        rules: {
+          always: [],
+          sources: [
+            { name: '常驻规则', glob: 'docs/agents.project/*.md', inline: true },
+            { name: '公共规则', glob: 'docs/agents/*/*.md' },
+          ],
+        },
+      }),
+    );
     const config = readRulesConfig(dir);
-    const agents = composeAgents(dir, rules, config);
-    assert.match(agents, /# 规则 a\n\n> 规则 `rule-a` — 规则 A/);
+    const agents = composeAgents(dir, [], config);
+    assert.match(agents, /# 常驻\n\n> 文档 `rule-doc` — 常驻说明/);
     assert.doesNotMatch(agents, /---\nname:/);
-    assert.doesNotMatch(agents, /### 常驻/);
-    assert.doesNotMatch(agents, /### 必读/);
+    assert.match(agents, /常驻正文。/);
+    assert.doesNotMatch(agents, /- `常驻` —/);
     assert.match(agents, /### 公共规则/);
-    assert.doesNotMatch(agents, /### 公共规则[\s\S]*- core\/a/);
-    assert.doesNotMatch(agents, /### 按需/);
-    assert.doesNotMatch(agents, /### 必读/);
-    assert.doesNotMatch(agents, /RULES-INDEX/);
+    assert.doesNotMatch(agents, /### 常驻规则/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
