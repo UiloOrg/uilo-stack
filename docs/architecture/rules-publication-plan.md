@@ -121,7 +121,7 @@ GitHub 重命名会提供旧 URL 跳转，但**重新创建同名仓会让跳转
 }
 ```
 
-敏感、未验证与全内部规则整篇放在 `docs/agents.custom/private/`，在本项目本地照常进入按需索引、按需读取与 `always` 门禁；不要求与公开规则同 ID，不写 `项目差异：` 模板。无该挂载目录的项目由 `optional: true` 跳过。
+敏感 10 篇全部拆为「公开脱敏通用基线 + 私有同名同 ID 差异」（`docs/agents.custom/<theme>/...`）；`api/hub-api` 同样拆分。`docs/agents.custom/private/` 只保留无公开基座的完整私有规则（当前 `core/github-仓库与MCP`）。私有规则本地照常进入按需索引、按需读取与 `always` 门禁；不要求与公开规则同 ID，不写 `项目差异：` 模板。无该挂载目录的项目由 `optional: true` 跳过。
 
 `custom` 是**项目定制的显式配置**（`RuleSource` 新增 `custom?: boolean | { target?: string }`，默认 `false`）：
 
@@ -196,7 +196,7 @@ GitHub 重命名会提供旧 URL 跳转，但**重新创建同名仓会让跳转
 | 纯通用              | 整文件迁公开仓，替换包名/路径/品牌                                                                        | 函数拆分、代码规范、测试框架、测试环境与纪律、覆盖率、页面拆分、workspace、规则体系、规则维护                       |
 | 方法通用 + 项目落地 | 拆两份：公开 `<topic>.md` + 私有 `.custom/` 同名 `<topic>.md`                                             | 架构与仓库、版本与兼容、配置体系、前端样式、组件规范、国际化、组件文档、复合组件、z-index、移动端、统一状态、骨架屏 |
 | 敏感且强耦合        | 公开通用脱敏基线 + 私有同名同 ID 差异；本地照常进索引与加载；协议细节、内部值、命令、配额/SLA/UX 全在差异 | 凭据与密钥、安全与签名、发布与更新、运维、发布前必测、身份权限、账号生命周期、隐私、桌面壳、安全基线                |
-| 未验证（成熟度）    | `hub-api` 已拆为公开通用 API 客户端基线与私有差异；`github-仓库与MCP` 留私有规则源                        | api/hub-api、core/github-仓库与MCP                                                                                  |
+| 未验证（成熟度）    | `hub-api` 已拆为公开通用 API 客户端基线与私有同名差异；`github-仓库与MCP` 全内部留私有规则源              | api/hub-api                                                                                                         |
 | 全内部              | 不公开（本地私有规则源照常进索引与加载）                                                                  | core/github-仓库与MCP                                                                                               |
 
 定制文件格式（文件路径 `docs/agents.custom/core/architecture.md`，与公共 `docs/agents/core/architecture.md` 同名，frontmatter `name` 全局唯一）：
@@ -220,7 +220,7 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 ### 5.1 配置包 `@uilo/config/rules`
 
 - `RuleSource` 新增 `custom?: boolean | { target?: string }`（默认 `false`）：显式标识项目定制层并指定对应规则分组 `target`；`custom: true` 等于 `{ target: '公共规则' }`；`target` 必须是已配置的非 custom、非 inline source `name`；与 `inline` 互斥。
-- `defaultRules.sources` 增加「项目定制」source（位置在「公共规则」之后，`custom: true`、`optional: true`，`exclude` 包含 `**/README.md`、`**/AGENTS.md`、`docs/agents.custom/private/**`，不设 `inline`、不写 `desc`）与「私有规则」source（位置紧跟「项目定制」，普通非 custom 源，`glob: 'docs/agents.custom/private/**/*.md'`、`optional: true`、`exclude` 排除 README/AGENTS，使敏感/未验证/全内部规则在本地照常进索引与加载）。按待定项确认后再把「项目规则定制」纳入默认源。
+- `defaultRules.sources` 增加「项目定制」「私有规则」「项目规则定制」source；位置与排除规则见第 3.1 节。`项目规则定制` 使用 `custom: { target: '项目规则' }`，`glob: 'docs/agents.project.custom/**/*.md'`、`optional: true`。
 - `defaultRulesRepo` 不增加（规则源仓库没有定制层）。
 - 更新类型/README/中英文文档与测试：默认源顺序、无目录跳过、私有规则进入按需索引与 `always` 门禁、同名定制进索引、同名 ID 在 `always` 时同时入禁门、`target` 缺省/解析/不存在报错、custom 源有命中条目时按「custom 名 ↔ target 名」生成强制绑定文本。
 
@@ -246,9 +246,10 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 ## 6. 公开范围（沿用成熟度分级）
 
 - **L3 实战验证 17 篇**（含新增 `core/配置体系`）：公开首选；其中低敏感 4 篇（函数拆分、代码规范、测试框架、测试环境与纪律）直接公开，其余通用化后公开。
-- **L2 局部验证 12 篇**：不进入公开索引；本地经私有规则源照常进入索引与加载；如公开展示仅放 `drafts/` 并标注实验性。
-- **L1 未验证 4 篇**：不进入公开仓；本地经私有规则源照常进入索引与加载。
-- **敏感类**：原文整篇留私有规则源，本地照常进索引与加载；公开侧仅可发布脱敏原则页，不发布原文与协议细节。
+- **L2 局部验证 12 篇**：不进入公开脱敏通用基线；本地经公开基线 + 私有同名差异照常进入索引与加载；如公开展示仅放 `drafts/` 并标注实验性。
+- **L1 未验证 4 篇**：运维部署/隐私/账号生命周期已随敏感 10 篇拆为「公开通用基线 + 私有差异」；`hub-api` 拆为公开 API 客户端基线 + 私有差异；不再整篇留私有。
+- **敏感类 10 篇**：均拆为公开脱敏通用基线 + 私有同名同 ID 差异，本地照常进索引与加载；具体协议字段、配额/SLA、留存值、命令、路径、UI 参数只留差异文件。
+- **全内部**：`core/github-仓库与MCP` 完整留私有规则源；本地照常进索引与加载。
 - **项目规则**：38 个 `AGENTS.project.md` 与 `docs/agents.project/` 全部不公开。
 
 ## 7. 语言与 README
@@ -274,7 +275,7 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 ## 9. 验收
 
 1. **基线快照**：迁移前对每个仓记录 `uilo-rules build --dry-run` 与当前 `AGENTS.md`（门禁、inline 正文、索引分组/条目，绝对路径归一化）。
-2. **等价 diff**：迁移后允许新增「项目定制」「私有规则」索引组与同名条目，`always` 同名时门禁新增对应定制路径；敏感/未验证/全内部规则从公开源移到 `私有规则` 后，原条目仍须在本地索引与门禁完整出现（仅组名与绝对路径变化）；custom 源有命中条目时按「custom 名 ↔ target 名」新增强制绑定文本（含默认公共规则 target 与项目规则 target），无定制/`optional` 零匹配时不生成；不允许原有规则丢失或误删。
+2. **等价 diff**：迁移后允许新增「项目定制」「私有规则」索引组与同名条目，`always` 同名时门禁新增对应定制路径；公开通用基线与私有同名差异成对出现，具体 Uilo 事实保留在差异文件中；`core/github-仓库与MCP` 保留在 `私有规则`；custom 源有命中条目时按「custom 名 ↔ target 名」新增强制绑定文本（含默认公共规则 target 与项目规则 target），无定制/`optional` 零匹配时不生成；不允许原有规则丢失或误删。
 3. **工具校验**：`uilo-rules check --only rules --workspace`、`uilo-rules check --only agents --workspace`、`pnpm test:rules` 全绿；公开仓独立 clone 通过；target 不存在/custom/inline、ID 不对应 target 条目、描述不匹配模板、`custom+inline` 均失败。
 4. **正文预算**：根仓当前 10.3 KB，`rules.limit` 默认 16 KB；定制与私有规则默认走索引、不计入正文预算；若某定制确需 inline，应作为独立配置决策评估预算，不纳入默认方案。
 5. **行为抽样**：只喂生成后的 `AGENTS.md`，确认 agent 按索引下方针对各 target 的强制文本同时读取同名 target 规则与定制条目（分别覆盖公共规则 target 与项目规则 target）；同时确认 `私有规则` 索引中的敏感规则仍按 description 读取；定制文件 `description`/正文不出现「建议」类配对重复语。
@@ -301,9 +302,9 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 - **定制漏读**：定制全走索引；custom 源有命中条目时，生成器在 `## 按需索引` 下按「custom 名 ↔ target 名」写入强制绑定文本；target 规则在 `always` 时同名定制自动入禁门兜底。不通过 inline 定制兜底。
 - **同名 ID 可见性**：跨 source 同 ID 允许，索引按组名 + 基准目录区分，`always` 按 ID 全部命中；仅同一 source 内重复 ID 由工具报错。
 - **公开默认源变化**：`defaultRules` 增加「项目定制」与「私有规则」对所有用户可见；需在 README 说明可移除/覆盖，公开仓无这些目录时 `optional` 跳过、无影响。
-- **私有规则漏挂载**：`私有规则` 为 `optional`，缺少 `docs/agents.custom/private` 不会报错但会静默少掉敏感/未验证/全内部规则；本项目必须在 `.gitmodules` 与挂载校验中确认该目录存在，验收按第 9 节等价 diff 核对。
+- **私有规则漏挂载**：`私有规则` 为 `optional`，缺少 `docs/agents.custom/private` 不会报错但会静默少掉 `core/github-仓库与MCP`；本项目必须在 `.gitmodules` 与挂载校验中确认该目录存在，验收按第 9 节等价 diff 核对。
 - **target 配置错误**：`custom: true` 默认 target `公共规则`；用户重命名/移除该组时校验报错并要求显式 `{ target }`；target 不存在、是 custom 或 inline 一律失败。
-- **项目定制挂载**：项目规则定制需在仓内额外配置 source（如 `docs/agents.project.custom/**`）并保证 ID 与 `项目规则` 一致；默认方案只提供公共规则定制的默认源。
+- **项目定制挂载**：`项目规则定制` 已内置于默认源（`docs/agents.project.custom/**/*.md`，target 为 `项目规则`，`optional: true`），各仓可按需使用或覆盖。
 - **双源漂移/标题改动**：定制文件只写差异；配对按 `custom.target` + 同 ID，H1/`name`/组名改名不影响；`description` 变更须按模板同步 target 规则，否则 `check --only rules` 失败。
 - **工具版本联动**：`@uilo/config` 与 `@uilo/cli-rules` 需同批发布并更新 111 仓依赖/lockfile。
 - **语言门槛**：规则正文中文限制海外采用；英文全文翻译单独评估。
@@ -314,4 +315,4 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 2. 公开仓贡献模式：接受 PR 还是仅维护者提交。
 3. 英文全文翻译的优先级与范围。
 4. 定制默认不 inline；如未来确需常驻的定制，是否支持显式配置另行评估，不纳入首发方案。
-5. 项目规则定制（`custom: { target: '项目规则' }`）首发默认不提供公共挂载源，由各仓按需配置 glob；是否提供统一目录/挂载模板待定。
+5. 项目规则定制（`custom: { target: '项目规则' }`）已纳入默认源，统一目录为 `docs/agents.project.custom/`。
