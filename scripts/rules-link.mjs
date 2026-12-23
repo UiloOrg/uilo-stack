@@ -65,6 +65,7 @@ const exists = (target) => fs.existsSync(target) || isSymlink(target);
 
 export function createRulesLinker({ root, mode = 'link', dryRun = false, strict = false }) {
   const rulesRoot = path.join(root, 'docs', 'agents');
+  const customRulesRoot = path.join(root, 'docs', 'agents.custom');
   const rulesRel = path.relative(root, rulesRoot);
   const failures = [];
   const skipped = [];
@@ -96,16 +97,14 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     }
   };
 
-  const linkTarget = (subRepo, theme) =>
-    process.platform === 'win32'
-      ? path.join(rulesRoot, theme)
-      : path.relative(path.join(subRepo, 'docs', 'agents'), path.join(rulesRoot, theme));
+  const linkTargetPath = (linkPath, sourceAbs) =>
+    process.platform === 'win32' ? sourceAbs : path.relative(path.dirname(linkPath), sourceAbs);
 
-  const createLink = (subRepo, linkPath, theme) => {
+  const createLink = (linkPath, sourceAbs) => {
     if (dryRun) return;
     fs.mkdirSync(path.dirname(linkPath), { recursive: true });
     fs.symlinkSync(
-      linkTarget(subRepo, theme),
+      linkTargetPath(linkPath, sourceAbs),
       linkPath,
       process.platform === 'win32' ? 'junction' : 'dir',
     );
@@ -133,8 +132,10 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
   };
 
   const agentRulesUrl = (theme) => `git@github.com:UiloOrg/agent-rules-${theme}.git`;
+  const customRulesUrl = (theme) => `git@github.com:UiloOrg/agent-rules-${theme}-custom.git`;
+  const privateRulesUrl = 'git@github.com:UiloOrg/agent-rules-private.git';
 
-  const ensureSubmoduleDecl = (subRepo, rel, theme) => {
+  const ensureSubmoduleDecl = (subRepo, rel, url, name = rel.split(path.sep).join('/')) => {
     const posixRel = rel.split(path.sep).join('/');
     if (hasSubmoduleDecl(subRepo, posixRel)) return;
     actions.push(`注册规则 submodule ${relOf(path.join(subRepo, rel))}`);
@@ -144,7 +145,7 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       fs.existsSync(file) && fs.readFileSync(file, 'utf8').trim().length > 0 ? '\n' : '';
     fs.appendFileSync(
       file,
-      `${prefix}[submodule "docs/agents/${theme}"]\n\tpath = ${posixRel}\n\turl = ${agentRulesUrl(theme)}\n`,
+      `${prefix}[submodule "${name}"]\n\tpath = ${posixRel}\n\turl = ${url}\n`,
     );
   };
 
@@ -237,18 +238,56 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     actions.push(`取消排除软链 ${relOf(path.join(subRepo, rel))}`);
   };
 
-  const addLink = (subRepo, linkPath, theme) => {
-    actions.push(`创建软链 ${relOf(linkPath)}`);
-    createLink(subRepo, linkPath, theme);
+  const PUBLIC_PREFIX = path.join('docs', 'agents');
+  const CUSTOM_PREFIX = path.join('docs', 'agents.custom');
+
+  const makeEntry = (kind, theme) => {
+    if (kind === 'custom') {
+      const rel = path.join(CUSTOM_PREFIX, theme);
+      return {
+        kind,
+        theme,
+        rel,
+        sourceAbs: path.join(customRulesRoot, theme),
+        url: customRulesUrl(theme),
+        name: rel.split(path.sep).join('/'),
+      };
+    }
+    if (kind === 'private') {
+      const rel = path.join(CUSTOM_PREFIX, 'private');
+      return {
+        kind,
+        theme: 'private',
+        rel,
+        sourceAbs: path.join(customRulesRoot, 'private'),
+        url: privateRulesUrl,
+        name: rel.split(path.sep).join('/'),
+      };
+    }
+    const rel = path.join(PUBLIC_PREFIX, theme);
+    return {
+      kind: 'public',
+      theme,
+      rel,
+      sourceAbs: path.join(rulesRoot, theme),
+      url: agentRulesUrl(theme),
+      name: rel.split(path.sep).join('/'),
+    };
   };
 
-  const rebuildLink = (subRepo, linkPath, theme) => {
+  const addLink = (linkPath, entry) => {
+    actions.push(`创建软链 ${relOf(linkPath)}`);
+    createLink(linkPath, entry.sourceAbs);
+  };
+
+  const rebuildLink = (linkPath, entry) => {
     actions.push(`重建软链 ${relOf(linkPath)}`);
     if (!dryRun) fs.unlinkSync(linkPath);
-    createLink(subRepo, linkPath, theme);
+    createLink(linkPath, entry.sourceAbs);
   };
 
-  const convertToLink = (subRepo, rel, linkPath, theme) => {
+  const convertToLink = (subRepo, linkPath, entry) => {
+    const rel = entry.rel;
     if (!isClean(subRepo, rel)) {
       fail(`${relOf(linkPath)} 有未提交改动，拒绝替换`);
       return;
@@ -262,25 +301,24 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       run(subRepo, 'git', ['submodule', 'deinit', '-f', '--', rel]);
       if (exists(linkPath)) fs.rmSync(linkPath, { recursive: true, force: true });
     }
-    createLink(subRepo, linkPath, theme);
+    createLink(linkPath, entry.sourceAbs);
   };
 
-  const linkOne = (subRepo, theme) => {
-    const rel = path.join('docs', 'agents', theme);
-    const linkPath = path.join(subRepo, rel);
-    const target = path.join(rulesRoot, theme);
+  const linkOne = (subRepo, entry) => {
+    const linkPath = path.join(subRepo, entry.rel);
+    const target = entry.sourceAbs;
     if (!fs.existsSync(target)) {
-      fail(`缺少规则源 ${rulesRel}/${theme}`);
+      fail(`缺少规则源 ${path.relative(root, target).split(path.sep).join('/')}`);
       return;
     }
     if (isSymlink(linkPath) && resolvePath(linkPath) === resolvePath(target)) return;
-    if (isSymlink(linkPath)) return rebuildLink(subRepo, linkPath, theme);
-    if (!exists(linkPath)) return addLink(subRepo, linkPath, theme);
-    return convertToLink(subRepo, rel, linkPath, theme);
+    if (isSymlink(linkPath)) return rebuildLink(linkPath, entry);
+    if (!exists(linkPath)) return addLink(linkPath, entry);
+    return convertToLink(subRepo, linkPath, entry);
   };
 
-  const restoreOne = (subRepo, theme) => {
-    const rel = path.join('docs', 'agents', theme);
+  const restoreOne = (subRepo, entry) => {
+    const rel = entry.rel;
     const linkPath = path.join(subRepo, rel);
     if (isSymlink(linkPath)) {
       actions.push(`移除软链 ${relOf(linkPath)}`);
@@ -293,10 +331,10 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       run(subRepo, 'git', ['submodule', 'update', '--init', '--', rel]);
   };
 
-  const checkOne = (subRepo, theme) => {
-    const rel = path.join('docs', 'agents', theme);
+  const checkOne = (subRepo, entry) => {
+    const rel = entry.rel;
     const linkPath = path.join(subRepo, rel);
-    const target = path.join(rulesRoot, theme);
+    const target = entry.sourceAbs;
     if (!isSymlink(linkPath)) {
       if (isSubmodule(subRepo, rel) && fs.existsSync(path.join(linkPath, 'README.md'))) return;
       fail(`${relOf(linkPath)} 既不是软链也不是已初始化的规则 submodule`);
@@ -320,14 +358,13 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     }
   };
 
-  const applyTheme = (subRepo, theme) => {
-    if (mode === 'restore') return restoreOne(subRepo, theme);
-    if (mode === 'check') return checkOne(subRepo, theme);
-    const rel = path.join('docs', 'agents', theme);
-    ensureSubmoduleDecl(subRepo, rel, theme);
-    linkOne(subRepo, theme);
-    if (!isSymlink(path.join(subRepo, rel))) return;
-    ensureIgnore(subRepo, rel);
+  const applyEntry = (subRepo, entry) => {
+    if (mode === 'restore') return restoreOne(subRepo, entry);
+    if (mode === 'check') return checkOne(subRepo, entry);
+    ensureSubmoduleDecl(subRepo, entry.rel, entry.url, entry.name);
+    linkOne(subRepo, entry);
+    if (!isSymlink(path.join(subRepo, entry.rel))) return;
+    ensureIgnore(subRepo, entry.rel);
   };
 
   const discoverRuleRepos = () => {
@@ -341,6 +378,29 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     return found;
   };
 
+  const collectTargets = () => {
+    const targets = new Map(Object.entries(RULE_LINKS));
+    for (const [subPath, themes] of discoverRuleRepos()) {
+      targets.set(subPath, [...new Set([...(targets.get(subPath) || []), ...themes])]);
+    }
+    return targets;
+  };
+
+  const applyRepo = (subPath, themes, privateEntry) => {
+    const subRepo = path.join(root, subPath);
+    if (!isGitRepo(subRepo)) {
+      skipped.push(`${subPath} 未初始化，跳过`);
+      return;
+    }
+    for (const theme of themes) {
+      applyEntry(subRepo, makeEntry('public', theme));
+      if (fs.existsSync(path.join(customRulesRoot, theme))) {
+        applyEntry(subRepo, makeEntry('custom', theme));
+      }
+    }
+    if (privateEntry) applyEntry(subRepo, privateEntry);
+  };
+
   const runAll = () => {
     if (!fs.existsSync(rulesRoot)) {
       const message = `未接入规则仓（${rulesRel} 不存在），跳过`;
@@ -348,17 +408,11 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
       else skipped.push(message);
       return { failures, skipped, actions };
     }
-    const targets = new Map(Object.entries(RULE_LINKS));
-    for (const [subPath, themes] of discoverRuleRepos()) {
-      targets.set(subPath, [...new Set([...(targets.get(subPath) || []), ...themes])]);
-    }
-    for (const [subPath, themes] of targets) {
-      const subRepo = path.join(root, subPath);
-      if (!isGitRepo(subRepo)) {
-        skipped.push(`${subPath} 未初始化，跳过`);
-        continue;
-      }
-      themes.forEach((theme) => applyTheme(subRepo, theme));
+    const privateEntry = fs.existsSync(path.join(customRulesRoot, 'private'))
+      ? makeEntry('private')
+      : null;
+    for (const [subPath, themes] of collectTargets()) {
+      applyRepo(subPath, themes, privateEntry);
     }
     return { failures, skipped, actions };
   };

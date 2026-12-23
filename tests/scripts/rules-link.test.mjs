@@ -26,6 +26,18 @@ async function writeRules(root, themes) {
   }
 }
 
+async function writeCustomRules(root, themes) {
+  await mkdir(join(root, 'docs', 'agents.custom'), { recursive: true });
+  for (const theme of themes) {
+    const dir = join(root, 'docs', 'agents.custom', theme);
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, '规则.md'), '# 定制规则\n');
+  }
+  const privateDir = join(root, 'docs', 'agents.custom', 'private');
+  await mkdir(privateDir, { recursive: true });
+  await writeFile(join(privateDir, '私有.md'), '# 私有规则\n');
+}
+
 async function writeSubRepo(root, subPath) {
   const dir = join(root, subPath);
   await mkdir(dir, { recursive: true });
@@ -64,6 +76,32 @@ test('创建相对软链并指向根仓规则', async () => {
     const linkPath = join(root, 'packages/runtime/shell/docs/agents/core');
     assert.equal(lstatSync(linkPath).isSymbolicLink(), true);
     assert.equal(realpathSync(linkPath), realpathSync(join(root, 'docs/agents/core')));
+  });
+});
+
+test('创建定制主题与私有规则软链并注册 submodule', async () => {
+  await withTemp(async (root) => {
+    await writeRules(root, ['core']);
+    await writeCustomRules(root, ['core']);
+    await writeSubRepo(root, 'packages/runtime/shell');
+
+    const result = createRulesLinker({ root }).run();
+    assert.equal(result.failures.length, 0);
+    const shell = join(root, 'packages/runtime/shell');
+    const customLink = join(shell, 'docs/agents.custom/core');
+    const privateLink = join(shell, 'docs/agents.custom/private');
+    assert.equal(realpathSync(customLink), realpathSync(join(root, 'docs/agents.custom/core')));
+    assert.equal(realpathSync(privateLink), realpathSync(join(root, 'docs/agents.custom/private')));
+    const modules = await import('node:fs/promises').then(({ readFile }) =>
+      readFile(join(shell, '.gitmodules'), 'utf8'),
+    );
+    assert.match(modules, /path = docs\/agents\.custom\/core[\s\S]*agent-rules-core-custom\.git/);
+    assert.match(modules, /path = docs\/agents\.custom\/private[\s\S]*agent-rules-private\.git/);
+
+    const again = createRulesLinker({ root }).run();
+    assert.equal(again.actions.length, 0);
+    const checked = createRulesLinker({ root, mode: 'check' }).run();
+    assert.equal(checked.failures.length, 0);
   });
 });
 

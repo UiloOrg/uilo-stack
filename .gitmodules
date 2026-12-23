@@ -26,3 +26,7 @@
 	path = docs/agents
 	url = git@github.com:UiloOrg/agent-rules.git
 	branch = main
+[submodule "docs/agents.custom"]
+	path = docs/agents.custom
+	url = git@github.com:UiloOrg/agent-rules-custom.git
+	branch = main
