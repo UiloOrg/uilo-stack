@@ -11,16 +11,16 @@ import {
   checkProjectRules,
   GITHUB_TOKEN_SERVICE,
   runRulesCheck,
-} from '../../packages/cli/packages/rules/src/rules-check.mjs';
+} from '../../packages/cli/packages/agents-md/src/rules-check.mjs';
 import {
   agentsBodyBytes,
   collectRules,
   composeAgents,
   readRulesConfig,
-} from '../../packages/cli/packages/rules/src/index.mjs';
+} from '../../packages/cli/packages/agents-md/src/index.mjs';
 
 async function withTemp(fn) {
-  const dir = await mkdtemp(join(tmpdir(), 'uilo-rules-check-'));
+  const dir = await mkdtemp(join(tmpdir(), 'uilo-agents-md-check-'));
   try {
     await fn(dir);
   } finally {

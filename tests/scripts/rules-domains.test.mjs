@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { discoverRuleRoots } from '../../packages/cli/packages/rules/src/agents.mjs';
+import { discoverRuleRoots } from '../../packages/cli/packages/agents-md/src/agents.mjs';
 import {
   KIT_COMPONENT_CATEGORY_IDS,
   KIT_LIBRARY_CATEGORY_IDS,
@@ -23,7 +23,7 @@ import {
   composeAgents,
   readRulesConfig,
   validateRules,
-} from '../../packages/cli/packages/rules/src/index.mjs';
+} from '../../packages/cli/packages/agents-md/src/index.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -89,7 +89,7 @@ test('域配置引用的规则在根仓全量规则库中存在', () => {
 });
 
 test('未挂载的域规则在生成时跳过且不报错', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-rules-domain-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-agents-md-domain-'));
   try {
     write(dir, 'docs/agents/core/a.md', front({ name: '"core-a"', description: '"规则 A"' }));
     write(dir, 'docs/agents/core/b.md', front({ name: '"core-b"', description: '"规则 B"' }));

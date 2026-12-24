@@ -1,12 +1,12 @@
-# Uilo 文档站点矩阵与 uilo-docs 设计
+# Uilo 文档站点矩阵与 uilo-press 设计
 
 > 状态：方案与实施记录（2026-12-14）；阶段一工具层已完成，runtime/platform 聚合仓与旧配置清理待做
-> 目标：`@uilo/cli-docs` 升级为通用 `uilo-docs` 工具，kit / cli / runtime / platform 四域站 + 根矩阵首页；README 与站点页面全部由生成器产出
+> 目标：`@uilo/cli-press` 升级为通用 `uilo-press` 工具，kit / cli / runtime / platform 四域站 + 根矩阵首页；README 与站点页面全部由生成器产出
 > 关联：`docs/architecture.md` §3.4/§3.5/§27/§28、`docs/architecture/rules-publication-plan.md`、`docs/agents/core/架构与仓库.md`、`docs/agents/frontend/组件文档与示例.md`
 
 ## 目标
 
-1. 把 `@uilo/cli-docs` 从 kit 专用生成器升级为通用文档工具，支持组件、函数/库、CLI、纯指南四种文档。
+1. 把 `@uilo/cli-press` 从 kit 专用生成器升级为通用文档工具，支持组件、函数/库、CLI、纯指南四种文档。
 2. 建立 kit / cli / runtime / platform 四个域站 + 根矩阵首页，站点独立构建、互相链接，未来可换域名。
 
 ## 已确认决策
@@ -18,9 +18,9 @@
 - 抽 `@uilo/docs-theme` 共享 VitePress 主题与通用文档组件。
 - CLI 文档用 `uilo.config.ts` 的 `docs.commands` 声明。
 - 叶子仓元数据全量从 `package.json.uilo` 迁到 `uilo.config.ts`。
-- **所有 README 必须由 `uilo-docs readme` 生成，禁止手写**：仓库根与每个包（组件、函数库、CLI、runtime/platform、工具包）一致；无文档源先补 `uilo.config.ts` 与 `content/*.md`，生成后提交。
+- **所有 README 必须由 `uilo-press readme` 生成，禁止手写**：仓库根与每个包（组件、函数库、CLI、runtime/platform、工具包）一致；无文档源先补 `uilo.config.ts` 与 `content/*.md`，生成后提交。
 - 生成器支持配置级 EJS 模板（README/页面/总览）：未配置时使用内置渲染，配置后按模板渲染，仍属于生成物，禁止手改。
-- `@uilo/cli-docs` 包名与 `uilo-docs` bin 保留。
+- `@uilo/cli-press` 包名与 `uilo-press` bin 保留。
 - 站点专属能力用插件：核心不感知 kit；官方插件放 cli 仓的独立包 `@uilo/cli-docs-plugins`；站点配置直接 `import` 插件函数并传 options。
 - 分四阶段交付。
 
@@ -32,18 +32,18 @@
 - kit 站点与 kit 根、包别名、演练场、差量构建深度耦合（`packages/kit/docs/.vitepress/config.mts:19-20`、`packages/kit/docs/agents.project/文档站差量.md`）。
 - 红线：子仓独立 clone、安装、构建、测试；父仓只编排；配置单一源，不长期双源。
 
-## 一、uilo-docs 工具设计
+## 一、uilo-press 工具设计
 
 ### 1. 包与边界
 
 | 包                       | 位置                                 | 职责                                                                                                            |
 | ------------------------ | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `@uilo/cli-docs`         | `packages/cli/packages/docs`         | 核心引擎、CLI、插件协议、公开 API                                                                               |
+| `@uilo/cli-press`        | `packages/cli/packages/press`        | 核心引擎、CLI、插件协议、公开 API                                                                               |
 | `@uilo/cli-docs-plugins` | `packages/cli/packages/docs-plugins` | 官方插件：changelog、reports、playground                                                                        |
 | `@uilo/docs-theme`       | `packages/cli/packages/docs-theme`   | VitePress 主题、DocCode/DocLink/DocTable/ContentTable/API 表格、PropsTable、站点切换器、locale 与 markdown 插件 |
 | `@uilo/config`           | `packages/cli/packages/config`       | `uilo.config.ts` 加载、类型、站点矩阵                                                                           |
 
-- 核心保持 `.mjs`，不引入构建步骤；公开 API 用 `src/index.mjs` + 手写 `src/index.d.ts`。`bin` 仍指向 `src/cli.mjs`，现有子仓通过 `node_modules/@uilo/cli-docs/src/cli.mjs` 调用的方式不变。`exports` 改为 `"."` 指向 `src/index.mjs`（API），bin 单独指向 `src/cli.mjs`。
+- 核心保持 `.mjs`，不引入构建步骤；公开 API 用 `src/index.mjs` + 手写 `src/index.d.ts`。`bin` 仍指向 `src/cli.mjs`，现有子仓通过 `node_modules/@uilo/cli-press/src/cli.mjs` 调用的方式不变。`exports` 改为 `"."` 指向 `src/index.mjs`（API），bin 单独指向 `src/cli.mjs`。
 - 插件包 `peerDependencies` 依赖核心同 minor，避免协议漂移。
 - 测试/覆盖率/截图采集、组件覆盖矩阵、发布与监听脚本属于测试或发布工具，留在 kit，不算文档插件。
 - 核心不得依赖 `@uilo/kit`、`@uilo/shared` 或任何运行时包；`@uilo/docs-theme` 只依赖具体 kit 子包（如 `@uilo/kit-tokens`、`@uilo/kit-table`、`@uilo/kit-icon`、`@uilo/kit-clipboard`），不依赖聚合 `@uilo/kit`，避免 kit 的 devDependency 与主题形成环。
@@ -92,7 +92,7 @@ export interface UiloConfig {
 
 `DocsPackageInput` / `DocsPackageOutput` / `DocsSiteInput` / `DocsSiteOutput` 的字段定义以 `@uilo/config/docs` 为准；旧 `docs.package.source` / `templates` / `i18n`、`docs.site.sources` / `outDir` 与路径字符串/数组简写已移除。
 
-- 发现顺序 `uilo.config.ts > .mjs > .js > .json`；`loadUiloConfig(root)` 带缓存，`@uilo/cli-rules` 通过它读取 `rules` 段。
+- 发现顺序 `uilo.config.ts > .mjs > .js > .json`；`loadUiloConfig(root)` 带缓存，`@uilo/cli-agents-md` 通过它读取 `rules` 段。
 - 内置包已迁移到 `uilo.config.*` 的 `rules` 段；旧 `rules.config.*` 仅保留迁移期兼容兜底并告警，后续按发布版本删除。
 - 旧 `package.json.uilo` 迁移到 `docs.package`，兼容读取一个 minor 并告警。
 - 叶子包只写 `docs.package`；聚合仓写 `docs.site`，可同时写自身 `docs.package`。
@@ -171,7 +171,7 @@ export interface DocsPlugin {
 export function definePlugin<T extends DocsPlugin>(plugin: T): T;
 ```
 
-`DocsPluginContext`（完整声明见 `packages/cli/packages/docs/src/index.d.mts`）：
+`DocsPluginContext`（完整声明见 `packages/cli/packages/press/src/index.d.mts`）：
 
 ```ts
 {
@@ -207,16 +207,16 @@ export function definePlugin<T extends DocsPlugin>(plugin: T): T;
 - 渲染上下文固定：`entry`（`DocEntryModel`）、`locale`、`site`（矩阵项）、`siteUrl`、`title`、`description`、`content`、`examples`、`api`、`commands`、`text`（内置文案）、`helpers`（`installBlock`、`renderExamples`、`renderApi`）。
 - 使用 `ejs.renderFile`，`async: true` + `root` 限定模板目录；`<%= %>` 默认转义，Markdown 原文用 `<%- %>`，由站点作者显式选择。
 - 未配置模板时保持现有内置渲染，保证迁移前后输出字节一致；配置模板后仍由生成器写盘，禁止手改。
-- `uilo-docs readme --template <file>` 与 `uilo-docs --page-template <file>` 可临时覆盖配置；`check` 会渲染一遍校验模板语法与缺失变量。
+- `uilo-press readme --template <file>` 与 `uilo-press --page-template <file>` 可临时覆盖配置；`check` 会渲染一遍校验模板语法与缺失变量。
 - 模板缺失、变量引用不存在、渲染抛错均计入诊断并以非 0 退出；不写半成品。
 
 ### 6. CLI 命令面
 
 ```bash
-uilo-docs                    # 按 docs.site 构建站点（默认命令 build）
-uilo-docs readme             # 按 docs.package 生成 README 与 README.zh-CN.md
-uilo-docs check              # 校验配置、entries、content、i18n、链接，不写盘
-uilo-docs translate          # 消费 i18n 缺失报告，写回 en-US.json
+uilo-press                    # 按 docs.site 构建站点（默认命令 build）
+uilo-press readme             # 按 docs.package 生成 README 与 README.zh-CN.md
+uilo-press check              # 校验配置、entries、content、i18n、链接，不写盘
+uilo-press translate          # 消费 i18n 缺失报告，写回 en-US.json
 ```
 
 - 命令与别名：`build`/`b`、`readme`/`r`、`check`/`c`、`translate`/`t`；每个命令只接受自身选项，默认命令为 `build`。
@@ -236,7 +236,7 @@ uilo-docs translate          # 消费 i18n 缺失报告，写回 en-US.json
 ```json
 {
   "version": 1,
-  "generator": "@uilo/cli-docs@x.y.z",
+  "generator": "@uilo/cli-press@x.y.z",
   "siteId": "kit",
   "locales": ["en-US", "zh-CN"],
   "entries": [
@@ -282,7 +282,7 @@ export const docsSites = {
 ### 9. 模块拆分
 
 ```text
-packages/cli/packages/docs/src/
+packages/cli/packages/press/src/
 ├── cli.mjs                 # 参数解析与命令分发
 ├── index.mjs / index.d.ts  # 公开 API 与类型
 ├── config.mjs              # loadUiloConfig 适配
@@ -303,8 +303,8 @@ packages/cli/packages/docs/src/
 ## 二、迁移与兼容
 
 1. 先抓基线：用当前生成器产出 fixture（组件、非组件、多组件包）快照，重构后逐字节对比（manifest 版本字段除外）。
-2. `@uilo/config` 增加 loader、类型、矩阵；`uilo-rules` 改读 `uilo.config.ts` 的 `rules` 段，旧文件兼容告警。
-3. `@uilo/cli-docs` 内部拆模块，行为保持不变；新增 `readme` / `check` / kind adapter；旧参数映射。
+2. `@uilo/config` 增加 loader、类型、矩阵；`uilo-agents-md` 改读 `uilo.config.ts` 的 `rules` 段，旧文件兼容告警。
+3. `@uilo/cli-press` 内部拆模块，行为保持不变；新增 `readme` / `check` / kind adapter；旧参数映射。
 4. 新增 `@uilo/cli-docs-plugins`，把 kit 的 playground/changelog/report 逻辑迁入；kit 脚本删除，`uilo.config.ts` 配置插件。
 5. kit 全量迁移 `package.json.uilo` → `docs.package`；脚本批量生成初稿，逐仓提交、推送、更新指针。
 6. 删旧推断与旧配置字段在下一个 minor；CI 在迁移期对旧字段告警。
@@ -316,11 +316,11 @@ packages/cli/packages/docs/src/
 
 1. 更新规则：`docs/agents/core/配置体系.md` 增加 `uilo.config.ts`；`docs/agents/frontend/组件文档与示例.md` 改元数据来源与插件边界；规则仓提交后更新子仓指针。
 2. `@uilo/config`：loader、类型、`docs-site`、兼容读取与测试。
-3. `@uilo/cli-docs`：模块拆分、四种 adapter、`readme`/`check`、manifest、诊断、公开 API、EJS 模板渲染与基线对比测试。
+3. `@uilo/cli-press`：模块拆分、四种 adapter、`readme`/`check`、manifest、诊断、公开 API、EJS 模板渲染与基线对比测试。
 4. `@uilo/cli-docs-plugins`：`changelog`、`reports`、`playground` 与测试。
 5. `@uilo/docs-theme`：从 kit `.vitepress` 抽主题与通用组件；kit 保留演练场/画廊。
-6. kit 根与叶子配置迁移；删除 4 个文档专属脚本；`docs:gen` 只调 `uilo-docs`。
-7. 全仓 README 迁移：根仓、kit、cli、runtime、platform 与工具包全部改为 `uilo-docs readme` 产物；`uilo-docs check --readmes` 校验语言切换、文档链接、生成标记与示例源码数量。
+6. kit 根与叶子配置迁移；删除 4 个文档专属脚本；`docs:gen` 只调 `uilo-press`。
+7. 全仓 README 迁移：根仓、kit、cli、runtime、platform 与工具包全部改为 `uilo-press readme` 产物；`uilo-press check --readmes` 校验语言切换、文档链接、生成标记与示例源码数量。
 8. 验收：kit `docs:gen` 两次无 diff、旧 fixture 字节一致、`docs:build` 通过、关键页截图；全仓 README `--check` 通过。
 
 ### 阶段二：cli 站
@@ -347,13 +347,13 @@ packages/cli/packages/docs/src/
 ## 四、测试与验收
 
 - `pnpm --filter @uilo/config test`
-- `pnpm --filter @uilo/cli-docs test`（适配器、渲染 golden、插件、CLI、check、增量）
+- `pnpm --filter @uilo/cli-press test`（适配器、渲染 golden、插件、CLI、check、增量）
 - `pnpm --filter @uilo/cli-docs-plugins test`
 - 类型契约：用 `tsc --noEmit` 校验 fixture 中的 `uilo.config.ts`（package/site 两套配置与插件 options）
 - `pnpm test:rules`
 - 基线对比：重构前后组件/非组件输出逐字节一致
-- `uilo-docs check`：配置缺失、kind 非法、content 缺对、示例缺英文、slug 重复、`sitePath` 与站点 routes 不一致、i18n 缺失、跨站链接死链
-- `uilo-docs check --readmes`：全仓 README 均含生成标记、语言切换、文档站链接与示例源码，且与 `uilo.config.ts`/content 一致
+- `uilo-press check`：配置缺失、kind 非法、content 缺对、示例缺英文、slug 重复、`sitePath` 与站点 routes 不一致、i18n 缺失、跨站链接死链
+- `uilo-press check --readmes`：全仓 README 均含生成标记、语言切换、文档站链接与示例源码，且与 `uilo.config.ts`/content 一致
 - EJS 模板：配置模板可渲染、临时 `--template` 覆盖生效、缺变量/语法错误返回非 0 且不写盘
 - kit：`docs:gen` 连续两次无 diff、`docs:build`、关键页中英文截图
 - cli/runtime/platform：各自 `docs:gen`、`docs:build`、独立 clone 验证
@@ -372,11 +372,11 @@ packages/cli/packages/docs/src/
 已完成（阶段一工具层）：
 
 - `@uilo/config`：`uilo.config.*` 加载、`rules` 兼容、`docs.package` / `docs.site` / `templates` 类型与校验、`docsSites` 矩阵与 `siteUrl`，25 个测试通过。
-- `@uilo/cli-docs`：配置模式聚合、kind 显式判定、CLI 命令渲染、`readme` / `check`、manifest、EJS 模板（配置 + `--template`）、插件协议与内联插件；40 个测试通过。
+- `@uilo/cli-press`：配置模式聚合、kind 显式判定、CLI 命令渲染、`readme` / `check`、manifest、EJS 模板（配置 + `--template`）、插件协议与内联插件；40 个测试通过。
 - `@uilo/cli-docs-plugins`：`changelog`、`reports`、`playground` 与 3 个测试。
-- `@uilo/cli-docs` 与 `@uilo/config` 自身 README 已改为 `uilo-docs readme` 生成，`check --readmes` 通过。
+- `@uilo/cli-press` 与 `@uilo/config` 自身 README 已改为 `uilo-press readme` 生成，`check --readmes` 通过。
 - 新增 `scripts/migrate-docs-config.mjs`：把 `package.json.uilo` 迁移为叶子仓 `uilo.config.ts`，默认 dry-run，已覆盖 100 个包并有 2 个测试。
-- 新规则「所有 README 必须由 `uilo-docs readme` 生成」已写入 `docs/agents/core/架构与仓库.md`。
+- 新规则「所有 README 必须由 `uilo-press readme` 生成」已写入 `docs/agents/core/架构与仓库.md`。
 - kit：91 个叶子配置已写入（1 个无文档源被 prune），kit `uilo.config.ts` 接管聚合；`docs:gen`、`docs:build` 通过，90 条页面与 README 审计通过。
 - 新增 `@uilo/docs-theme`：通用表格、DocLink、TypeText、Markdown 表格插件与基础样式；主题包 lint/format/README 通过。
 - cli / runtime / platform / 根矩阵四个站点均已生成页面并 `docs:build` 通过；runtime/platform 使用共享主题，根矩阵首页读取 `docsSites`。

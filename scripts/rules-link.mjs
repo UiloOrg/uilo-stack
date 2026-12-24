@@ -32,7 +32,7 @@ export const RULE_LINKS = {
   'packages/cli/packages/build': ['core', 'testing', 'release', 'security'],
   'packages/cli/packages/validate': ['core', 'testing', 'release', 'security'],
   'packages/cli/packages/publish': ['core', 'testing', 'release', 'security'],
-  'packages/cli/packages/docs': ['core', 'testing', 'release'],
+  'packages/cli/packages/press': ['core', 'testing', 'release'],
   'packages/cli/packages/config': ['core', 'testing', 'release'],
   'packages/cli/packages/cli-ci': ['core', 'testing', 'release'],
   'packages/cli/packages/cli-i18n': ['core', 'testing', 'release'],
@@ -41,7 +41,7 @@ export const RULE_LINKS = {
   'packages/kit': ['core', 'testing', 'frontend', 'workspace'],
 };
 
-import { discoverRuleRoots } from '../packages/cli/packages/rules/src/agents.mjs';
+import { discoverRuleRoots } from '../packages/cli/packages/agents-md/src/agents.mjs';
 
 export { discoverRuleRoots };
 
@@ -131,13 +131,27 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     return posixRel;
   };
 
-  const agentRulesUrl = (theme) => `git@github.com:UiloOrg/agent-rules-${theme}.git`;
+  const agentRulesUrl = (theme) => `git@github.com:UiloOrg/agent-rules-${theme}-zh.git`;
   const customRulesUrl = (theme) => `git@github.com:UiloOrg/agent-rules-${theme}-custom.git`;
   const privateRulesUrl = 'git@github.com:UiloOrg/agent-rules-private.git';
 
   const ensureSubmoduleDecl = (subRepo, rel, url, name = rel.split(path.sep).join('/')) => {
     const posixRel = rel.split(path.sep).join('/');
-    if (hasSubmoduleDecl(subRepo, posixRel)) return;
+    if (hasSubmoduleDecl(subRepo, posixRel)) {
+      const subName = submoduleName(subRepo, rel);
+      let current = '';
+      try {
+        current = run(subRepo, 'git', ['config', '-f', '.gitmodules', `submodule.${subName}.url`]);
+      } catch {
+        // 读取失败时按缺失 URL 处理，由后续写入修正
+      }
+      if (current === url) return;
+      actions.push(`更新规则 submodule URL ${relOf(path.join(subRepo, rel))}`);
+      if (!dryRun) {
+        run(subRepo, 'git', ['config', '-f', '.gitmodules', `submodule.${subName}.url`, url]);
+      }
+      return;
+    }
     actions.push(`注册规则 submodule ${relOf(path.join(subRepo, rel))}`);
     if (dryRun) return;
     const file = path.join(subRepo, '.gitmodules');

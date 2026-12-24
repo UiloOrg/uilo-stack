@@ -11,10 +11,10 @@ import {
   composeAgents,
   readRulesConfig,
   validateRules,
-} from '../../packages/cli/packages/rules/src/index.mjs';
+} from '../../packages/cli/packages/agents-md/src/index.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const cli = path.join(root, 'packages/cli/packages/rules/src/cli.mjs');
+const cli = path.join(root, 'packages/cli/packages/agents-md/src/cli.mjs');
 
 const front = ({ name, description }) => `---\nname: ${name}\ndescription: ${description}\n---\n\n`;
 
@@ -25,7 +25,7 @@ const write = (dir, rel, content) => {
 };
 
 const makeProject = () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-rules-repo-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-agents-md-repo-'));
   for (const [id, description] of [
     ['a', '规则 A'],
     ['b', '规则 B'],

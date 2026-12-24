@@ -1,9 +1,9 @@
-# Rules CLI（`uilo-rules`）命令设计调研与优化方案
+# AGENTS.md Builder（`uilo-agents-md`）命令设计调研与优化方案
 
 > 日期：2026-12-21
-> 范围：`@uilo/cli-rules` 的命令结构、选项、别名、输出格式、退出码、帮助与迁移路径；含最终实施记录。
+> 范围：`@uilo/cli-agents-md` 的命令结构、选项、别名、输出格式、退出码、帮助与迁移路径；含最终实施记录。
 > 方法：核对当前源码与仓库内调用面，调研 CLI 设计指南、同类检查工具和 Node CLI 框架官方文档；调用面统计使用 `rg` 扫描仓库内 `package.json`。
-> 状态：已实施（2026-12-21）；第 9 节为定位修订（规则文档构建器，默认 `build`），第 12 节为旧命令兼容移除（仅保留 `build` / `check`）；与旧 `check` 默认 / `fix` / 旧命令兼容表述冲突处以第 9、12 节为准。
+> 状态：已实施（2026-12-21）；第 9 节为定位修订（AGENTS.md Builder，默认 `build`），第 12 节为旧命令兼容移除（仅保留 `build` / `check`）；与旧 `check` 默认 / `fix` / 旧命令兼容表述冲突处以第 9、12 节为准。
 
 ## 1. 结论
 
@@ -19,27 +19,27 @@
 
 推荐采用静态检查工具的 **`check` / `fix` 模型 + facet 选择**：
 
-- `uilo-rules` 无子命令等价于 `uilo-rules check`：只读、聚合当前目标适用的所有检查，默认适合本地和 CI。
-- `uilo-rules fix`：显式执行安全修复（首版生成 `AGENTS.md`、同步子仓规则索引），支持 `--dry-run`，幂等；之后再跑检查报告剩余问题。
+- `uilo-agents-md` 无子命令等价于 `uilo-agents-md check`：只读、聚合当前目标适用的所有检查，默认适合本地和 CI。
+- `uilo-agents-md fix`：显式执行安全修复（首版生成 `AGENTS.md`、同步子仓规则索引），支持 `--dry-run`，幂等；之后再跑检查报告剩余问题。
 - 全局选项收敛到根命令（`--root` / `--lang` / `--json` 等），具体检查通过 `--only` / `--skip` 选择；不再保留每个命令重复选项和各短别名。
 - 用 Commander 自带的 `isDefault`、`optsWithGlobals`、`Option.conflicts`、`exitOverride` 等能力取代手写 argv 重排；定义统一的诊断模型，让所有命令共享人类/JSON 输出和退出码。
-- 旧命令作为隐藏的兼容适配器保留一个弃用周期，逐步把仓库内脚本迁移到 `uilo-rules check` / `fix`。
+- 旧命令作为隐藏的兼容适配器保留一个弃用周期，逐步把仓库内脚本迁移到 `uilo-agents-md check` / `fix`。
 
 ## 2. 现状代码事实
 
-| 问题                                                                                                                        | 证据                                                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 7 个平级命令、选项逐命令重复                                                                                                | `packages/cli/packages/rules/src/cli.mjs:123-290`                                                             |
-| 命令短别名包含 `ci`、`cr`、`cs`、`c` 等易混名称                                                                             | `packages/cli/packages/rules/src/cli-args.mjs:1-16`                                                           |
-| `-c` 同时作为 `index --check` 布尔值和 `check-i18n --component` 带值参数；`-s` 同时为 `--state` / `--strict`                | `src/cli.mjs:159,238,143,161,183`；`src/cli-args.mjs:18-31`                                                   |
-| 手写 `normalizeCliArgv` 扫描并重排命令位置，依赖全局 `VALUE_OPTIONS` 猜测哪个选项带值                                       | `src/cli-args.mjs:35-66`                                                                                      |
-| `index` 不带 `--write` 落入 `cmdCheck`；`--check` 没有独立分支，`--write` 优先；`--no-local` / `--state` 在检查分支未被使用 | `src/commands.mjs:16-41,57-70,72-92`                                                                          |
-| `AGENTS.md` 缺失时 `cmdCheck` 只打印提示并返回 `0`                                                                          | `src/commands.mjs:29-32`                                                                                      |
-| `agents` 的 `--write` 优先于 `--check`                                                                                      | `src/cli.mjs:188-195`                                                                                         |
-| `--json` 无结构化输出、失败信息大量硬编码中文                                                                               | `src/cli.mjs:35-112`；`src/commands.mjs:43-55,86-88`                                                          |
-| `test:rules` 链式调用 `index --write`；仓库内 114 个 `package.json` 声明 `test:rules`，110 个使用该链式形态                 | 根 `package.json:61`；`packages/cli/packages/rules/package.json:24`；其余 `packages/**/package.json` 统计结果 |
-| `lint-staged` 在同一个钩子里先 `index --write` 再 `index --check`                                                           | `packages/cli/packages/config/src/lint-staged/lint-staged.config.mjs:14-19`                                   |
-| 文档约定 `test:rules` 只校验不写，与实际脚本不一致                                                                          | `docs/agents/core/规则体系.md`“生成逻辑放 postinstall…”节                                                     |
+| 问题                                                                                                                        | 证据                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 7 个平级命令、选项逐命令重复                                                                                                | `packages/cli/packages/agents-md/src/cli.mjs:123-290`                                                             |
+| 命令短别名包含 `ci`、`cr`、`cs`、`c` 等易混名称                                                                             | `packages/cli/packages/agents-md/src/cli-args.mjs:1-16`                                                           |
+| `-c` 同时作为 `index --check` 布尔值和 `check-i18n --component` 带值参数；`-s` 同时为 `--state` / `--strict`                | `src/cli.mjs:159,238,143,161,183`；`src/cli-args.mjs:18-31`                                                       |
+| 手写 `normalizeCliArgv` 扫描并重排命令位置，依赖全局 `VALUE_OPTIONS` 猜测哪个选项带值                                       | `src/cli-args.mjs:35-66`                                                                                          |
+| `index` 不带 `--write` 落入 `cmdCheck`；`--check` 没有独立分支，`--write` 优先；`--no-local` / `--state` 在检查分支未被使用 | `src/commands.mjs:16-41,57-70,72-92`                                                                              |
+| `AGENTS.md` 缺失时 `cmdCheck` 只打印提示并返回 `0`                                                                          | `src/commands.mjs:29-32`                                                                                          |
+| `agents` 的 `--write` 优先于 `--check`                                                                                      | `src/cli.mjs:188-195`                                                                                             |
+| `--json` 无结构化输出、失败信息大量硬编码中文                                                                               | `src/cli.mjs:35-112`；`src/commands.mjs:43-55,86-88`                                                              |
+| `test:rules` 链式调用 `index --write`；仓库内 114 个 `package.json` 声明 `test:rules`，110 个使用该链式形态                 | 根 `package.json:61`；`packages/cli/packages/agents-md/package.json:24`；其余 `packages/**/package.json` 统计结果 |
+| `lint-staged` 在同一个钩子里先 `index --write` 再 `index --check`                                                           | `packages/cli/packages/config/src/lint-staged/lint-staged.config.mjs:14-19`                                       |
+| 文档约定 `test:rules` 只校验不写，与实际脚本不一致                                                                          | `docs/agents/core/规则体系.md`“生成逻辑放 postinstall…”节                                                         |
 
 ## 3. 公开资料调研摘要
 
@@ -59,21 +59,21 @@
 
 ### 3.1 方案候选对比
 
-| 方案                                       | 形态                                                                                                                             | 优点                                                                                                                | 代价                                                                          | 结论                           |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------ |
-| A. 保留 7 命令只清理选项                   | `check` / `validate` / `check-rules` / `index` / `agents` / `check-i18n` / `check-sub-components`                                | 迁移成本最低                                                                                                        | 语义重叠、文档难解释、脚本仍要多次调用、别名与模式开关问题仍在                | 不推荐                         |
-| B. 静态检查工具式 `check` / `fix` + facets | `uilo-rules check`（默认）、`uilo-rules fix`；`--only` / `--skip` 选择 `rules`、`agents`、`components`、`i18n`、`sub-components` | 命令面最小；默认只读，CI 安全；单进程聚合 5 步；与 ESLint/Ruff/Prettier/Biome 习惯一致；可统一 JSON/退出码/诊断模型 | 需要兼容适配层；团队要学习 facet 名称                                         | **推荐**                       |
-| C. 名词 topic + 动词命令                   | `rules check`、`agents sync`、`components check`                                                                                 | 概念分组清晰，适合检查域很多且各自需要独立选项时                                                                    | 需要两层命令；当前只有 5 类检查，增加命令数和帮助复杂度；仍要处理预置聚合问题 | 后续扩展时再考虑               |
-| D. 拆分两个 CLI                            | `uilo-rules` 只做规则/AGENTS，组件 i18n/subComponents 独立包                                                                     | 产品边界最干净，包职责单一                                                                                          | 新增二进制与安装依赖；114 个脚本与文档需同步；当前组件检查规模不足以抵消成本  | 暂缓，观察组件检查增长后再评估 |
+| 方案                                       | 形态                                                                                                                                     | 优点                                                                                                                | 代价                                                                          | 结论                           |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------ |
+| A. 保留 7 命令只清理选项                   | `check` / `validate` / `check-rules` / `index` / `agents` / `check-i18n` / `check-sub-components`                                        | 迁移成本最低                                                                                                        | 语义重叠、文档难解释、脚本仍要多次调用、别名与模式开关问题仍在                | 不推荐                         |
+| B. 静态检查工具式 `check` / `fix` + facets | `uilo-agents-md check`（默认）、`uilo-agents-md fix`；`--only` / `--skip` 选择 `rules`、`agents`、`components`、`i18n`、`sub-components` | 命令面最小；默认只读，CI 安全；单进程聚合 5 步；与 ESLint/Ruff/Prettier/Biome 习惯一致；可统一 JSON/退出码/诊断模型 | 需要兼容适配层；团队要学习 facet 名称                                         | **推荐**                       |
+| C. 名词 topic + 动词命令                   | `rules check`、`agents sync`、`components check`                                                                                         | 概念分组清晰，适合检查域很多且各自需要独立选项时                                                                    | 需要两层命令；当前只有 5 类检查，增加命令数和帮助复杂度；仍要处理预置聚合问题 | 后续扩展时再考虑               |
+| D. 拆分两个 CLI                            | `uilo-agents-md` 只做规则/AGENTS，组件 i18n/subComponents 独立包                                                                         | 产品边界最干净，包职责单一                                                                                          | 新增二进制与安装依赖；114 个脚本与文档需同步；当前组件检查规模不足以抵消成本  | 暂缓，观察组件检查增长后再评估 |
 
 ## 4. 推荐目标命令面
 
 ### 4.1 顶层命令
 
 ```bash
-uilo-rules                 # 等价于 uilo-rules check
-uilo-rules check [options] # 只读：运行当前目标适用的全部检查
-uilo-rules fix [options]   # 显式执行安全修复，可 --dry-run
+uilo-agents-md                 # 等价于 uilo-agents-md check
+uilo-agents-md check [options] # 只读：运行当前目标适用的全部检查
+uilo-agents-md fix [options]   # 显式执行安全修复，可 --dry-run
 ```
 
 - `check` 永不改写 `AGENTS.md` 或其他受版本控制的生成物；缓存等内部状态可使用独立 state 目录。
@@ -134,18 +134,18 @@ uilo-rules fix [options]   # 显式执行安全修复，可 --dry-run
 
 ### 4.4 旧命令到新命令的映射
 
-| 旧命令                                              | 新命令                                                |
-| --------------------------------------------------- | ----------------------------------------------------- |
-| `uilo-rules` / `uilo-rules check`                   | `uilo-rules check`                                    |
-| `uilo-rules validate`                               | `uilo-rules check --only rules`                       |
-| `uilo-rules check-rules`                            | `uilo-rules check --only rules`                       |
-| `uilo-rules index` / `uilo-rules index --check`     | `uilo-rules check --only agents`                      |
-| `uilo-rules index --write`                          | `uilo-rules fix --only agents`                        |
-| `uilo-rules agents` / `uilo-rules agents --check`   | `uilo-rules check --only agents --workspace`          |
-| `uilo-rules agents --write`                         | `uilo-rules fix --only agents --workspace`            |
-| `uilo-rules agents --dry-run ...`                   | `uilo-rules fix --only agents --workspace --dry-run`  |
-| `uilo-rules check-i18n [--component dir]`           | `uilo-rules check --only i18n [--root dir]`           |
-| `uilo-rules check-sub-components [--component dir]` | `uilo-rules check --only sub-components [--root dir]` |
+| 旧命令                                                    | 新命令                                                    |
+| --------------------------------------------------------- | --------------------------------------------------------- |
+| `uilo-agents-md` / `uilo-agents-md check`                 | `uilo-agents-md check`                                    |
+| `uilo-agents-md validate`                                 | `uilo-agents-md check --only rules`                       |
+| `uilo-agents-md check-rules`                              | `uilo-agents-md check --only rules`                       |
+| `uilo-agents-md index` / `uilo-agents-md index --check`   | `uilo-agents-md check --only agents`                      |
+| `uilo-agents-md index --write`                            | `uilo-agents-md fix --only agents`                        |
+| `uilo-agents-md agents` / `uilo-agents-md agents --check` | `uilo-agents-md check --only agents --workspace`          |
+| `uilo-agents-md agents --write`                           | `uilo-agents-md fix --only agents --workspace`            |
+| `uilo-agents-md agents --dry-run ...`                     | `uilo-agents-md fix --only agents --workspace --dry-run`  |
+| `uilo-agents-md check-i18n [--component dir]`             | `uilo-agents-md check --only i18n [--root dir]`           |
+| `uilo-agents-md check-sub-components [--component dir]`   | `uilo-agents-md check --only sub-components [--root dir]` |
 
 兼容适配器必须通过新的统一运行器调用对应 facet，但保留旧语义直到弃用周期结束；避免在适配器里复制一套校验逻辑。旧 `check` 原本仅执行结构检查，迁移期可按 facet 组合精确复现，主版本切换后默认 `check` 执行全部适用检查。
 
@@ -154,7 +154,7 @@ uilo-rules fix [options]   # 显式执行安全修复，可 --dry-run
 建议主帮助只列出两个正式命令，先给示例，再列全局选项；子命令帮助显示全局选项与适用 facet：
 
 ```text
-Usage: uilo-rules [options] [command]
+Usage: uilo-agents-md [options] [command]
 
 Uilo rules and component checks
 
@@ -172,9 +172,9 @@ Commands:
   help [command]     display help for command
 
 Examples:
-  $ uilo-rules check
-  $ uilo-rules check --only rules,agents --json
-  $ uilo-rules fix --root . --dry-run
+  $ uilo-agents-md check
+  $ uilo-agents-md check --only rules,agents --json
+  $ uilo-agents-md fix --root . --dry-run
 ```
 
 ### 4.6 输出与退出码契约
@@ -216,24 +216,24 @@ Examples:
 ### 5.2 仓库内迁移顺序
 
 1. **先落新运行器与隐藏旧命令适配器**：新 `check` / `fix` 可用，旧命令继续工作并输出弃用提示；不一次性改 114 个脚本。
-2. **更新入口脚本**：根 `postinstall`（`scripts/init-workspace.mjs`）执行 `fix --only agents --workspace --lenient`；`test:rules` 改为只读的 `uilo-rules check`（根仓按旧范围使用 `check --only rules,agents --workspace`，kit 父仓使用 `check --only rules,agents,components --categories ...`）；`rules:agents` / `rules:sync` 写操作用 `fix --only agents --workspace`，检查用 `check --only agents --workspace`；`lint-staged` 规则块改为一次 `check`（需要修复时显式 `fix`），不再在同一钩子里先写后查。
-3. **批量收敛 `package.json`**：将现有 5 段链替换为单条 `uilo-rules check`；仓库内 113 个相关脚本已收敛，生成产物由 postinstall/显式 `fix` 负责。同步更新规则文档、`content/zh-CN.md`、`content/en-US.md`、README 生成物及 docs 工具对隐藏命令的过滤。
+2. **更新入口脚本**：根 `postinstall`（`scripts/init-workspace.mjs`）执行 `fix --only agents --workspace --lenient`；`test:rules` 改为只读的 `uilo-agents-md check`（根仓按旧范围使用 `check --only rules,agents --workspace`，kit 父仓使用 `check --only rules,agents,components --categories ...`）；`rules:agents` / `rules:sync` 写操作用 `fix --only agents --workspace`，检查用 `check --only agents --workspace`；`lint-staged` 规则块改为一次 `check`（需要修复时显式 `fix`），不再在同一钩子里先写后查。
+3. **批量收敛 `package.json`**：将现有 5 段链替换为单条 `uilo-agents-md check`；仓库内 113 个相关脚本已收敛，生成产物由 postinstall/显式 `fix` 负责。同步更新规则文档、`content/zh-CN.md`、`content/en-US.md`、README 生成物及 docs 工具对隐藏命令的过滤。
 4. **移除旧接口**：当前短别名已移除，旧命令保留为隐藏兼容适配器并输出弃用提示；完成弃用周期并确认仓库内外无调用后再删除旧命令。后续发布说明需明确破坏性变化与替换命令，按项目版本策略处理版本号与锁文件/依赖。
 
 ### 5.3 验收标准
 
-- `uilo-rules --help` 仅展示 `check` / `fix`（及 `help`），主帮助有常用示例；子命令帮助展示全局选项。
-- `uilo-rules check` 在根仓、组件仓、含嵌套规则仓的父仓均不修改受版本控制的文件；`--workspace` 决定是否纳入嵌套规则仓。
-- `uilo-rules fix` 连续执行两次，第二次无变更且退出 `0`；`fix` / `fix --dry-run` 在 `--workspace` 下同步或预览嵌套规则仓。
+- `uilo-agents-md --help` 仅展示 `check` / `fix`（及 `help`），主帮助有常用示例；子命令帮助展示全局选项。
+- `uilo-agents-md check` 在根仓、组件仓、含嵌套规则仓的父仓均不修改受版本控制的文件；`--workspace` 决定是否纳入嵌套规则仓。
+- `uilo-agents-md fix` 连续执行两次，第二次无变更且退出 `0`；`fix` / `fix --dry-run` 在 `--workspace` 下同步或预览嵌套规则仓。
 - `--json` 在所有正式命令和失败场景均输出单个合法 JSON 文档；stderr 不污染 stdout；退出码严格为 `0/1/2`。
 - 旧命令兼容适配器覆盖映射表且测试通过；仓库内 `test:rules` 脚本不再包含 `index --write` / `index --check` 链式组合。
-- `pnpm test`（rules 包）、根仓规则相关测试与 `pnpm test:rules` 通过。
+- `pnpm test`（agents-md 包）、根仓规则相关测试与 `pnpm test:rules` 通过。
 
 ## 6. 暂缓与后续选项
 
 - `--changed` / `--staged`（类似 Biome）：当前规则与组件检查依赖整仓关系，先保证语义清晰，后续有大型仓库增量检查需求再加。
 - `--format=github|sarif` 等 CI reporter：先兑现现有 `--json` 契约，后续按 CI 集成需求扩展 `--reporter`。
-- `uilo-rules explain <id>`、`--config <path>`、`--quiet` / `--verbose`：不是当前痛点，不进入首轮改造。
+- `uilo-agents-md explain <id>`、`--config <path>`、`--quiet` / `--verbose`：不是当前痛点，不进入首轮改造。
 - 组件检查独立成 `uilo-kit` 或 oclif 插件体系：待组件检查规模、发布节奏或复用方明显增长后再评估，避免现在增加包和迁移成本。
 
 ## 7. 参考来源
@@ -253,23 +253,23 @@ Examples:
 - Rules 包：新增 `src/check-runner.mjs`（诊断/facet/只读 check 与幂等 fix 运行器）、`src/report.mjs`（人类 + JSON reporter）；重写 `src/cli.mjs` 使用 Commander 根级全局选项、默认 `check`、隐藏旧命令适配器与 `0/1/2` 退出码；删除 `cli-args.mjs`、`commands.mjs` 与旧 `cli-args` 测试。
 - 输出契约：`--json` 输出单个 `{ schemaVersion: 1, command, ok, facets, summary, diagnostics, fixes?, dryRun? }` 文档到 stdout；日志、警告、弃用提示走 stderr；默认英文，`--lang zh-CN` 覆盖人类文案。
 - 工作区语义：`--workspace` 显式控制嵌套规则仓的检查与修复；根 init-workspace 使用 `fix --only agents --workspace --lenient`，组件/kit 检查不受嵌套子仓既有问题干扰。
-- 仓库迁移：113 个 `package.json` 的 `test:rules` 收敛为 `uilo-rules check`（kit 父仓保留 `--only rules,agents,components --categories ...` 范围）；根脚本、`rules` 脚本、lint-staged 与 `init-workspace` 改用 `check` / `fix`；旧命令继续作为隐藏兼容适配器输出弃用提示。
-- 文档与工具：更新 rules 包双语内容与自动生成 README；更新规则父仓/核心规则与架构文档中的命令示例、统一 `uilo.config.*` 的 `rules` 段说明与 docs 架构方案的 CLI/API/插件协议章节；docs CLI 静态解析器跳过 `{ hidden: true }` / `{ noHelp: true }` 命令并补充测试，使自动生成的命令文档不包含旧命令；审查报告标注为历史基线。
-- 验证：rules 包 41 项测试、lint、format 通过；docs 包 71 项测试与新增隐藏命令解析测试通过；config 包 44 项测试通过；根仓 38 项规则脚本测试通过；根仓 `pnpm test:rules` 全链路通过（`check --only rules,agents --workspace`、软链校验、config/rules 包测试、根脚本测试、kit 组件与伪元素校验）；kit 父仓、badge 组件与 rules 包自身 `test:rules` 通过；`@uilo/cli` 父仓 `test:rules` 通过。
-- 已知问题收尾：修复 7 个子仓（`packages/cli` 的 release/testing 与 5 个 kit 组件）的规则软链挂载并重新生成 AGENTS 索引；为 `src/index.d.mts` 的类型与成员补齐 `@en` 文案后，`uilo-docs check --root packages/rules --standalone --readmes` 通过。修复 `discoverRuleRoots` 跳过名为 `docs` 的包的问题并补回归测试，使 `packages/cli/packages/docs` 纳入工作区校验与索引更新。旧命令的隐藏兼容适配器仍覆盖 `validate`、`index --write/--check`、`check-i18n`、`check-sub-components`。
-- 全量同步收尾：113 份 `rules.config.*` 迁移为 `uilo.config.*` 的 `rules` 段并删除旧文件；`@uilo/cli-rules` 改由 `@uilo/config/docs` 的 `loadUiloConfig` 读取（保留 legacy 兜底），`scripts/init-workspace.mjs` 不再生成 `rules.config.mjs`，删除废弃的 `scripts/migrate-rules-config.mjs`。规则父文档副本、规则/架构文档与配置示例同步更新；`@uilo/cli` 的 release/testing 与 108 个包内 `docs/agents/AGENTS.md` 副本同步。
-- docs 调用方收尾：76 个 kit 组件包的 `docs:gen` 改为 `uilo-docs readme --root .`，升级 `@uilo/cli-docs ^0.5.0` / `@uilo/config ^0.2.19` 并更新各自独立锁文件；`packages/kit/scripts/sync-readmes.mjs` 改用显式 `readme` 命令；kit 父仓锁文件同步；`@uilo/docs` 静态解析隐藏命令行为已写入文档并重新生成 README 与 CLI 文档站点。
-- 验证补充：rules 包 42 项测试、docs 包 71 项测试、config 包 44 项测试、根仓规则脚本 39 项测试、kit 脚本 59 项测试、根仓 `pnpm test:rules` 全链路通过；`pnpm --filter @uilo/cli test:rules`、`packages/kit`、badge 组件与 rules 包自身 `test:rules`/`docs:gen` 通过；rules 与 docs 包 standalone 文档校验通过。
-- 发布与依赖同步：`@uilo/config@0.2.20`（lint-staged 新命令）、`@uilo/cli-rules@0.3.0`（`check`/`fix` 新契约）、`@uilo/cli-docs@0.5.1`（隐藏命令文档过滤）已发布到本地 Verdaccio；内置调用方依赖范围统一升级为 `@uilo/config ^0.2.20` / `@uilo/cli-docs ^0.5.1` / `@uilo/cli-rules ^0.3.0`，各包独立锁文件与工作区锁文件同步解析到新版本。
+- 仓库迁移：113 个 `package.json` 的 `test:rules` 收敛为 `uilo-agents-md check`（kit 父仓保留 `--only rules,agents,components --categories ...` 范围）；根脚本、`rules` 脚本、lint-staged 与 `init-workspace` 改用 `check` / `fix`；旧命令继续作为隐藏兼容适配器输出弃用提示。
+- 文档与工具：更新 agents-md 包双语内容与自动生成 README；更新规则父仓/核心规则与架构文档中的命令示例、统一 `uilo.config.*` 的 `rules` 段说明与 docs 架构方案的 CLI/API/插件协议章节；Uilo Press CLI 静态解析器跳过 `{ hidden: true }` / `{ noHelp: true }` 命令并补充测试，使自动生成的命令文档不包含旧命令；审查报告标注为历史基线。
+- 验证：agents-md 包 41 项测试、lint、format 通过；press 包 71 项测试与新增隐藏命令解析测试通过；config 包 44 项测试通过；根仓 38 项规则脚本测试通过；根仓 `pnpm test:rules` 全链路通过（`check --only rules,agents --workspace`、软链校验、config/agents-md 包测试、根脚本测试、kit 组件与伪元素校验）；kit 父仓、badge 组件与 agents-md 包自身 `test:rules` 通过；`@uilo/cli` 父仓 `test:rules` 通过。
+- 已知问题收尾：修复 7 个子仓（`packages/cli` 的 release/testing 与 5 个 kit 组件）的规则软链挂载并重新生成 AGENTS 索引；为 `src/index.d.mts` 的类型与成员补齐 `@en` 文案后，`uilo-press check --root packages/agents-md --standalone --readmes` 通过。修复 `discoverRuleRoots` 跳过名为 `docs` 的包的问题并补回归测试，使 `packages/cli/packages/press` 纳入工作区校验与索引更新。旧命令的隐藏兼容适配器仍覆盖 `validate`、`index --write/--check`、`check-i18n`、`check-sub-components`。
+- 全量同步收尾：113 份 `rules.config.*` 迁移为 `uilo.config.*` 的 `rules` 段并删除旧文件；`@uilo/cli-agents-md` 改由 `@uilo/config/docs` 的 `loadUiloConfig` 读取（保留 legacy 兜底），`scripts/init-workspace.mjs` 不再生成 `rules.config.mjs`，删除废弃的 `scripts/migrate-rules-config.mjs`。规则父文档副本、规则/架构文档与配置示例同步更新；`@uilo/cli` 的 release/testing 与 108 个包内 `docs/agents/AGENTS.md` 副本同步。
+- docs 调用方收尾：76 个 kit 组件包的 `docs:gen` 改为 `uilo-press readme --root .`，升级 `@uilo/cli-press ^0.5.0` / `@uilo/config ^0.2.19` 并更新各自独立锁文件；`packages/kit/scripts/sync-readmes.mjs` 改用显式 `readme` 命令；kit 父仓锁文件同步；`@uilo/docs` 静态解析隐藏命令行为已写入文档并重新生成 README 与 CLI 文档站点。
+- 验证补充：agents-md 包 42 项测试、press 包 71 项测试、config 包 44 项测试、根仓规则脚本 39 项测试、kit 脚本 59 项测试、根仓 `pnpm test:rules` 全链路通过；`pnpm --filter @uilo/cli test:rules`、`packages/kit`、badge 组件与 agents-md 包自身 `test:rules`/`docs:gen` 通过；rules 与 press 包 standalone 文档校验通过。
+- 发布与依赖同步：`@uilo/config@0.2.20`（lint-staged 新命令）、`@uilo/cli-agents-md@0.3.0`（`check`/`fix` 新契约）、`@uilo/cli-press@0.5.1`（隐藏命令文档过滤）已发布到本地 Verdaccio；内置调用方依赖范围统一升级为 `@uilo/config ^0.2.20` / `@uilo/cli-press ^0.5.1` / `@uilo/cli-agents-md ^0.3.0`，各包独立锁文件与工作区锁文件同步解析到新版本。
 
-## 9. 定位修订：规则文档构建器（2026-12-21）
+## 9. 定位修订：AGENTS.md Builder（2026-12-21）
 
-`@uilo/cli-rules` 的核心职责是**按配置构建规则文档**，不是规则校验器；因此包名与 `uilo-rules` 命令保持不变，文档定位改为“规则文档构建器”，主命令与默认命令调整为构建。
+`@uilo/cli-agents-md` 的核心职责是**按配置构建规则文档**，不是规则校验器；因此包名与 `uilo-agents-md` 命令保持不变，文档定位改为“AGENTS.md Builder”，主命令与默认命令调整为构建。
 
 - **配置**：`uilo.config.*` 的 `rules.outputs` 声明输出文件，仅允许 `AGENTS.md` / `CLAUDE.md`，省略默认 `['AGENTS.md']`；`always` 生成必读门禁，`resident` 内联正文，三层规则源与 `AGENTS.project.md` / `AGENTS.local.md` 组装同一份规则文档。非法、空数组或重复 outputs 作为配置校验错误。
-- **默认命令**：`uilo-rules` / `uilo-rules build` 默认构建配置的全部输出（原子写入、幂等、`--dry-run` 不落盘；`--workspace` 同步嵌套规则仓）；`--json` 输出 `command: "build"`，`facets: []`，附 `fixes`。build 不执行规则结构 / 组件 / i18n 校验。
-- **显式校验**：`uilo-rules check` 保留为只读校验与 CI 门禁，聚合 `rules` / `agents` / `components` / `i18n` / `sub-components` facets；`agents` 与 `rules` 校验配置的全部规则文档（缺失或不一致按错误报出）。
-- **兼容（已由第 12 节移除）**：`fix` 曾降为隐藏兼容命令（映射 `build`，输出弃用提示）；旧 `validate` / `index` / `agents` / `check-i18n` / `check-sub-components` 适配器曾保留；`test:rules` 等 CI 脚本继续显式调用 `uilo-rules check`，不依赖默认命令。
+- **默认命令**：`uilo-agents-md` / `uilo-agents-md build` 默认构建配置的全部输出（原子写入、幂等、`--dry-run` 不落盘；`--workspace` 同步嵌套规则仓）；`--json` 输出 `command: "build"`，`facets: []`，附 `fixes`。build 不执行规则结构 / 组件 / i18n 校验。
+- **显式校验**：`uilo-agents-md check` 保留为只读校验与 CI 门禁，聚合 `rules` / `agents` / `components` / `i18n` / `sub-components` facets；`agents` 与 `rules` 校验配置的全部规则文档（缺失或不一致按错误报出）。
+- **兼容（已由第 12 节移除）**：`fix` 曾降为隐藏兼容命令（映射 `build`，输出弃用提示）；旧 `validate` / `index` / `agents` / `check-i18n` / `check-sub-components` 适配器曾保留；`test:rules` 等 CI 脚本继续显式调用 `uilo-agents-md check`，不依赖默认命令。
 - **调用方**：根 `scripts/init-workspace.mjs`、`rules:agents` / `rules:sync` 改用 `build`；`docs/agents/core`、规则父仓、`docs/architecture.md`、Rules 包中英文文档与类型声明同步。
 
 ## 10. 附加扩展：自定义 Skills 目录索引（已实现）
@@ -295,11 +295,11 @@ Examples:
 
 ## 12. 旧命令兼容移除（2026-12-22）
 
-旧命令迁移兼容层完成回收，`uilo-rules` 仅保留 `build` / `check` 两个命令。
+旧命令迁移兼容层完成回收，`uilo-agents-md` 仅保留 `build` / `check` 两个命令。
 
 - **CLI 清理**：删除隐藏旧命令 `fix`、`validate`、`check-rules`、`index`、`agents`、`check-i18n`、`check-sub-components`、短别名与 `--components` / `--lenient` / `--file` 兼容选项；删除 `warnDeprecated`、旧命令专用报告与语言文案、`agents.mjs` 的旧直连 CLI 入口，以及 `runAgents` 的 `lenient` 降级分支。旧命令或旧选项现在按未知命令/选项返回退出码 `2`。
-- **调用方迁移**：`scripts/init-workspace.mjs` 改为 `uilo-rules build --workspace`；根仓移除 `rules:index` / `rules:validate` 旧脚本别名，其余脚本统一调用 `build` / `check`；规则包与根仓规则测试迁移到 `build`、`check --only rules|agents|i18n|sub-components`，并补充旧命令/旧选项移除回归测试。
-- **文档同步**：rules 包中英文内容、README 与 CLI 文档站页面移除旧命令迁移表和隐藏兼容选项，改为说明旧命令已移除；规则体系 / 规则维护 / 规则父仓 README 中的 `validate` 表述统一改为 `check --only rules`；旧命令兼容不再作为契约或优势。
+- **调用方迁移**：`scripts/init-workspace.mjs` 改为 `uilo-agents-md build --workspace`；根仓移除 `rules:index` / `rules:validate` 旧脚本别名，其余脚本统一调用 `build` / `check`；规则包与根仓规则测试迁移到 `build`、`check --only rules|agents|i18n|sub-components`，并补充旧命令/旧选项移除回归测试。
+- **文档同步**：agents-md 包中英文内容、README 与 CLI 文档站页面移除旧命令迁移表和隐藏兼容选项，改为说明旧命令已移除；规则体系 / 规则维护 / 规则父仓 README 中的 `validate` 表述统一改为 `check --only rules`；旧命令兼容不再作为契约或优势。
 
 ## 13. 统一文档源与生成物定稿（2026-12-22，取代第 10–11 节的分组设计）
 
@@ -312,6 +312,6 @@ Examples:
 - **`always` 匹配**：支持文档 ID（重复 ID 全部命中）、仓库根相对路径与仓库内绝对路径；命中结果按 `sources` 顺序展开并去重，门禁列出绝对文件路径；`always` 命中文档不进入索引；未命中跳过且不报错。
 - **产物结构**：生成说明 → `# 必读门禁` → 各 inline 源正文（`sources` 顺序）→ `## 按需索引`（分组按 `sources` 顺序，组内按 ID / 路径排序）；每组只写一次绝对基准目录，条目只写 `- <文档 ID> — <description>`，不写入口路径；统一索引不计入 16 KB 正文上限。
 - **默认源**：省略 `sources` 时使用内置默认源：`AGENTS.project.md`（inline，项目说明）、`docs/agents/**/*.md`（公共规则）、`docs/agents.project/**/*.md`（项目规则）、`AGENTS.local.md`（inline，本地说明）、`docs/agents.local/**/*.md`（本地规则）；规则仓默认 `**/*.md`（排除 README / AGENTS）。默认源均为可选源，缺失不报错。
-- **调用方与文档**：规则域配置、`rules` 包 tests 与文档全部迁移到 `sources` 模型；`uilo-rules` 中英文内容、README、config 中英文内容与 README、`docs/agents` 规则体系 / 规则维护 / 配置体系 / 架构与仓库、规则父仓 AGENTS / README、架构文档同步。
+- **调用方与文档**：规则域配置、`rules` 包 tests 与文档全部迁移到 `sources` 模型；`uilo-agents-md` 中英文内容、README、config 中英文内容与 README、`docs/agents` 规则体系 / 规则维护 / 配置体系 / 架构与仓库、规则父仓 AGENTS / README、架构文档同步。
 - **命令选项收尾**：移除已无效果的隐藏 `--state` 选项及其转发；清理 locale 中过时的全局 `help.state` / `help.categories` 文案；`--categories` 明确仅 `components` facet 生效。CLI 选项保留 `--root`（可选，默认 cwd）、`--lang`、`--json`、`--no-color`、`build --dry-run|--workspace`、`check --only|--skip|--categories|--strict|--workspace`。
 - **文档补充**：rules / config 中英文内容与 README、规则父仓 README 与核心规则文档补充本版核心优势与设计思路（统一模型、内置默认开箱即用与显式全量声明、ID/索引省上下文、路径可移植、三级读取职责、集中预检与幂等）；默认配置修改统一改用 `@uilo/config` 的 `composeConfig` + `@uilo/config/rules` 导出的 `defaultRules` / `defaultRulesRepo` 与 `ops` / `customize`，不再手抄默认列表。

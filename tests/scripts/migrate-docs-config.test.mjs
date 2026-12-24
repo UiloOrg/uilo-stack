@@ -14,7 +14,7 @@ const writePackage = async (root, rel, pkg) => {
 };
 
 test('migration plans component and library configs without touching existing configs', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'uilo-docs-migrate-'));
+  const root = await mkdtemp(join(tmpdir(), 'uilo-press-migrate-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await writePackage(root, 'packages/kit/packages/basic/button', {
     name: '@uilo/kit-button',
@@ -58,7 +58,7 @@ test('migration plans component and library configs without touching existing co
 });
 
 test('migration dry-run does not write files', async (t) => {
-  const root = await mkdtemp(join(tmpdir(), 'uilo-docs-migrate-'));
+  const root = await mkdtemp(join(tmpdir(), 'uilo-press-migrate-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await writePackage(root, 'packages/kit/packages/basic/button', {
     name: '@uilo/kit-button',

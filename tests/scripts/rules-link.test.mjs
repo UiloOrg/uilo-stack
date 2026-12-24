@@ -9,7 +9,7 @@ import test from 'node:test';
 import { createRulesLinker, RULE_LINKS } from '../../scripts/rules-link.mjs';
 
 async function withTemp(fn) {
-  const dir = await mkdtemp(join(tmpdir(), 'uilo-rules-link-'));
+  const dir = await mkdtemp(join(tmpdir(), 'uilo-agents-md-link-'));
   try {
     await fn(dir);
   } finally {
@@ -97,6 +97,10 @@ test('创建定制主题与私有规则软链并注册 submodule', async () => {
     );
     assert.match(modules, /path = docs\/agents\.custom\/core[\s\S]*agent-rules-core-custom\.git/);
     assert.match(modules, /path = docs\/agents\.custom\/private[\s\S]*agent-rules-private\.git/);
+    assert.match(
+      modules,
+      /path = docs\/agents\/core\n\turl = git@github\.com:UiloOrg\/agent-rules-core-zh\.git/,
+    );
 
     const again = createRulesLinker({ root }).run();
     assert.equal(again.actions.length, 0);

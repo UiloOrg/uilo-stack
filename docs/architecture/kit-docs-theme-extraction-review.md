@@ -76,7 +76,7 @@
   - `packages/kit/docs/components/divider.md:48,51`
   - `packages/kit/docs/components/loading-overlay.md:66,69,70`
   - `packages/kit/docs/zh-CN/components/divider.md:48-51`
-- kit 站点配置没有 `components: 'theme'`（`packages/kit/uilo.config.ts:211` 起的 `docs.site`）；生成器只有在 `siteConfig.components === 'theme'` 时才省略本地 import（`packages/cli/packages/docs/src/generate.mjs:1348,3089-3096`）。因此 kit 生成页实际从本地副本加载组件，全局注册与页面 import 形成双源。
+- kit 站点配置没有 `components: 'theme'`（`packages/kit/uilo.config.ts:211` 起的 `docs.site`）；生成器只有在 `siteConfig.components === 'theme'` 时才省略本地 import（`packages/cli/packages/press/src/generate.mjs:1348,3089-3096`）。因此 kit 生成页实际从本地副本加载组件，全局注册与页面 import 形成双源。
 - 两套表格行为已分歧：
   - 共享 `DocTable` 直接手写 `<table>`（`packages/cli/packages/docs-theme/theme/components/DocTable.vue:37`），kit `ContentTable` 使用 `@uilo/kit-table` 的 `UTable`（`packages/kit/docs/.vitepress/components/ContentTable.vue:2,23`）。规则明确写 `ContentTable` 内部使用 `UTable`：`docs/agents/frontend/组件文档与示例.md:33`；架构方案允许 docs-theme 依赖具体 kit 子包（`docs/architecture/docs-site-matrix-plan.md:49`），但 docs-theme 当前 `package.json` 只依赖 `@uilo/kit-tokens`。
   - kit `TypesTable` 支持 enum、`value` 列、kind 标签与锚点（`packages/kit/docs/.vitepress/components/TypesTable.vue:8-16,61-85,90-148`）；共享 `TypesTable` 成员模型没有 `value` 字段与 enum 分支（`packages/cli/packages/docs-theme/theme/components/TypesTable.vue:17-27,33-45,50-65`），共享站点出现 enum 类型时会缺列/丢值。
@@ -118,8 +118,8 @@
 
 **证据**
 
-- `packages/kit/scripts/docs-package.mjs:9,26-30` 只取 `KIT_COMPONENT_CATEGORY_IDS` 作为 `UI_GROUPS`，仅当 `uiTargets.length > 0` 才调用 `uilo-docs --only`。
-- 生成器支持任意 `category/name` 的 `--only`：`packages/cli/packages/docs/src/generate.mjs:1869,3195-3198,3407,3573-3575`。
+- `packages/kit/scripts/docs-package.mjs:9,26-30` 只取 `KIT_COMPONENT_CATEGORY_IDS` 作为 `UI_GROUPS`，仅当 `uiTargets.length > 0` 才调用 `uilo-press --only`。
+- 生成器支持任意 `category/name` 的 `--only`：`packages/cli/packages/press/src/generate.mjs:1869,3195-3198,3407,3573-3575`。
 - 差量文档声明覆盖与全量等价：`packages/kit/docs/agents.project/文档站差量.md:14,25-27`。实际对 `functions/*`、`hooks/*`、`commons/*` 目标只更新 README/报告/更新日志，不更新对应文档页、侧边栏及总览。
 - `verify-docs.mjs` 又只检查组件卡片与侧边栏组件条目（`packages/kit/scripts/verify-docs.mjs:8-18`），无法发现非组件页漏生成。
 
@@ -129,7 +129,7 @@
 
 **建议**
 
-- 移除 `UI_GROUPS` 过滤，所有 `category/name` 目标都传给 `uilo-docs --only`；调用前校验目标目录存在。
+- 移除 `UI_GROUPS` 过滤，所有 `category/name` 目标都传给 `uilo-press --only`；调用前校验目标目录存在。
 - 为 `docs-package` 增加参数构造/调用顺序测试，覆盖组件、functions、hooks、commons 目标。
 - 若 `commons/tokens` 等确实不生成独立页，建立显式例外清单并在脚本校验中说明，而不是按分类过滤。
 
@@ -185,7 +185,7 @@
 
 **建议**
 
-- kit 配置一律以 kit 自身根/`import.meta.resolve('typescript')` 解析依赖与 `fs.allow`；docs-extras 测试改用已安装的 `@uilo/cli-docs` 包入口或 `UILO_DOCS_BIN`，不得写 `../cli`。
+- kit 配置一律以 kit 自身根/`import.meta.resolve('typescript')` 解析依赖与 `fs.allow`；docs-extras 测试改用已安装的 `@uilo/cli-press` 包入口或 `UILO_DOCS_BIN`，不得写 `../cli`。
 - 先补交/docs-theme 新文件并确定子仓/锁文件/版本策略，补 `build`/`typecheck`/`ci` 与 `exports` 类型；发布后升级 kit/cli/runtime/platform 锁文件并跑独立 clone 冒烟。
 - 按架构方案风险项执行发布顺序：先发布主题依赖的 kit 子包 → 发布 docs-theme → 更新站点依赖与锁文件 → 重新生成站点。
 
@@ -222,7 +222,7 @@
 ## 6. 测试、门禁与文档漂移问题
 
 - kit `test` 是 `vitest run --passWithNoTests`，Vitest include 只匹配 `packages/*/*/tests/**/*.test.ts` 与 `tests/**/*.test.ts`（`packages/kit/vitest.config.ts:10`），不包含 `tests/scripts/*.test.mjs`；`test:scripts` 独立存在但未进入 kit `ci` 固定步骤（`packages/kit/package.json` 中 `ci: "uilo-ci"`；`cli-ci` 不执行 `test:scripts`）。因此 `docs-dev`、`docs-package`、`verify-docs` 的脚本测试存在也不会在门禁跑。
-- `verify-docs.mjs:6-25` 只数英文 `component-card` 数量并以 `Math.max(en, zh)` 比较 sidebar 组件条目；中文总览、非组件页、表格渲染、外链属性、排除目录均无断言；失败提示仍写 `@uilo/cli-docs >= 0.1.1`，实际依赖为 `^0.4.8`。
+- `verify-docs.mjs:6-25` 只数英文 `component-card` 数量并以 `Math.max(en, zh)` 比较 sidebar 组件条目；中文总览、非组件页、表格渲染、外链属性、排除目录均无断言；失败提示仍写 `@uilo/cli-press >= 0.1.1`，实际依赖为 `^0.4.8`。
 - docs-theme 只有 `tests/table.test.mjs` 的 3 个工具/插件测试，没有真实 VitePress 构建/主题注册/组件 props/SSR 测试；本次表格基座改动需要补组件契约测试。
 - `packages/kit/tests/scripts/guide.test.mjs:8-27` 通过字符串切片读取 `config.mts`，kit 迁移 `defineDocsSiteConfig` 后会直接失效；应改为导入配置数据或纯函数。
 - 规则/文档与实现漂移：
@@ -246,7 +246,7 @@
 - [ ] kit 配置使用 `defineDocsSiteConfig`，`base`/`locales`/`themeConfig` 默认值无手写副本；`dist` 不含 `agents.project`、`agents.local`、`.uilo-docs`。
 - [ ] kit 的 `markdown` 使用共享 `docsMarkdownConfig`/共享表格插件；生成页不再 import 本地同名组件。
 - [ ] 全仓库仅一份表格基座实现；`TypesTable` enum/value、反引号清理、required、typeLinks、空值兜底行为有跨站点测试。
-- [ ] `docs:dev` 修改组件源文件能够触发 `docs-package`；`docs-package` 对组件、functions、hooks、commons 目标均调用 `uilo-docs --only`。
+- [ ] `docs:dev` 修改组件源文件能够触发 `docs-package`；`docs-package` 对组件、functions、hooks、commons 目标均调用 `uilo-press --only`。
 - [ ] docs-theme 样式分层明确，kit 默认主题无共享旧外观回归；无失效 token；无重复 `.component-meta/.component-source`。
 - [ ] docs-theme `DocTable.vue`、`type-links.ts`、tests 已纳入仓库；`package.json` 版本/依赖/构建/类型检查/锁文件同步，独立 clone 与 `npm pack --dry-run` 通过。
 - [ ] 规则/架构文档与实现一致（`/docs-site` 路径、UTable/DocTable 决策、DocCode/PropsTable 归属、差量覆盖说明）。

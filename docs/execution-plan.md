@@ -260,7 +260,7 @@ graph LR
 - [x] 43 个组件子库：basic 5、form 10、feedback 7、layout 6、navigation 4、overlay 7、data 4。
 - [x] 基础库 5 个（kit 仓内包）：tokens、config、overlay、use-id、use-controllable-state。
 - [x] 删除 IconButton；新增 Icon、ButtonGroup、Popup、ActionSheet 子库并推送远端。
-- [x] 文档生成器：TSDoc + meta + 示例 + i18n → 中英页面、sidebar、总览、README。
+- [x] Uilo Press：TSDoc + meta + 示例 + i18n → 中英页面、sidebar、总览、README。
 - [x] 测试：50 个文件 / 174 项通过；全量组件构建、`docs:build`、`test:rules`、`test:repo` 通过。
 
 **待收口**

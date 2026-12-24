@@ -1,7 +1,7 @@
 # 规则拆分与公开方案（0.4.0 最终版）
 
 > 状态：已实施（2026-12-23）
-> 基准：`@uilo/cli-rules` 0.4.0+（含 `rules.custom` 与 `rules.limit`）、`@uilo/config` 0.2.21+ 的 `uilo.config.*` `rules` 配置模型
+> 基准：`@uilo/cli-agents-md` 0.4.0+（含 `rules.custom` 与 `rules.limit`）、`@uilo/config` 0.2.21+ 的 `uilo.config.*` `rules` 配置模型
 > 目标：通用规则按 9 个主题子仓公开，用户通过 submodule 接入；本项目使用「公开规则 + 私有定制」，规则效果不变
 > 关联：`docs/agents/README.md`、`docs/agents/core/规则体系.md`、`docs/agents/core/规则维护.md`
 
@@ -14,7 +14,7 @@
 - **公开侧**：9 个主题仓 + 1 个父仓，命名与当前一致；父仓 README 英文。
 - **本项目侧**：挂载公开主题仓，再加 9 个私有定制主题仓（`docs/agents.custom/<theme>`）与私有规则仓（`docs/agents.custom/private`，当前仅 `core/github-仓库与MCP`）；公开侧不发布的内部规则仍在本项目作为普通规则源进入索引和加载，本地用法不受影响。
 - **结合方式**：定制文件位于 `docs/agents.custom/`，与公共规则**同名同 ID**，全部进入按需索引，不做定制 inline；不同目录就是不同层级，`always` 按 ID 命中多个时全部写入必读门禁；不生成合并规则文件。
-- **改动面**：`@uilo/config/rules` 默认源加 `项目定制`、`私有规则`、`项目规则定制`；`@uilo/cli-rules` 扩展 `custom` 配对/绑定校验、私有源扫描与 `docs/agents.custom` 挂载检查；不改 CLI 命令。
+- **改动面**：`@uilo/config/rules` 默认源加 `项目定制`、`私有规则`、`项目规则定制`；`@uilo/cli-agents-md` 扩展 `custom` 配对/绑定校验、私有源扫描与 `docs/agents.custom` 挂载检查；不改 CLI 命令。
 
 ## 1. 工具现状（认知同步）
 
@@ -26,7 +26,7 @@
   - 文档 ID 是 `glob` 通配符匹配到的路径段（去 `.md`）；索引每组只写一次绝对基准目录；`always` 与 inline 文档不进索引。
   - `limit`：规则文档正文预算（UTF-8 字节，正整数，默认 `16384`）；统计生成说明、必读门禁与全部 inline 正文，索引不计入；`build` 预检与 `check --only rules` 超限失败并列出各 inline 源字节，不截断。
 - **已移除**：`resident`、`rules.skills`、`local` 字段与 `--no-local`；旧 `rules.config.*` 读取路径与旧命令兼容已移除。
-- **CLI**：`uilo-rules` 已改用 commander；命令收口为 `build`（默认）与 `check`；`check` 支持 `--only` / `--skip` / `--categories` / `--strict` / `--workspace`，facets 为 `rules` / `agents` / `components` / `i18n` / `sub-components`；`--lang` 默认 `en-US`；`--json` 输出稳定 code；退出码 0/1/2。
+- **CLI**：`uilo-agents-md` 已改用 commander；命令收口为 `build`（默认）与 `check`；`check` 支持 `--only` / `--skip` / `--categories` / `--strict` / `--workspace`，facets 为 `rules` / `agents` / `components` / `i18n` / `sub-components`；`--lang` 默认 `en-US`；`--json` 输出稳定 code；退出码 0/1/2。
 - **当前体量**：根仓 `rules: root`，`always: ['core/规则体系']`，正文约 10.3 KB；默认 `limit` 余量约 6 KB。
 
 ## 2. 目标仓库结构
@@ -183,10 +183,10 @@ GitHub 重命名会提供旧 URL 跳转，但**重新创建同名仓会让跳转
 - 不再逐条目写「建议一起读」，也不在定制文件重复配对说明；每个有命中的 custom→target 对一行集中说明。
 - 若某 target 主题本身在 `always` 中，同名定制（相同 ID）会被一并写入必读门禁，自动保证读取；绑定文本仍说明该分组配对。
 - 在 README/规则文档中写明该约定；不新增定制 inline 配置，不改 `always` 配置集合。
-- `uilo-rules check --only rules`：`custom` 为布尔值或 `{ target?: string }`，target 缺省 `'公共规则'`；target 必须存在、非 custom、非 inline 且该 source 有文档；`custom` 与 `inline` 互斥；定制文件 frontmatter、name 全局唯一、ID 与 target 条目同 ID、每个 `(target, ID)` 最多一个定制、target 条目非 custom、target 文件不得引用定制层；同一 source 内 ID 去重由工具负责。
+- `uilo-agents-md check --only rules`：`custom` 为布尔值或 `{ target?: string }`，target 缺省 `'公共规则'`；target 必须存在、非 custom、非 inline 且该 source 有文档；`custom` 与 `inline` 互斥；定制文件 frontmatter、name 全局唯一、ID 与 target 条目同 ID、每个 `(target, ID)` 最多一个定制、target 条目非 custom、target 文件不得引用定制层；同一 source 内 ID 去重由工具负责。
 - 触发一致：定制 `description` 必须严格为 `项目差异：` + 同 ID target 规则的 `description`；只改一边会校验失败，需两边同步；H1 标题、frontmatter `name`、source 组名可自由修改，不参与匹配与生成文本。
-- `uilo-rules check --only agents`：`AGENTS.md` / `CLAUDE.md` 与配置一致；`--workspace` 覆盖嵌套仓。
-- `uilo-rules check --only agents --workspace`：`docs/agents.custom/<theme>` 必须注册为 submodule；软链模式同样校验。
+- `uilo-agents-md check --only agents`：`AGENTS.md` / `CLAUDE.md` 与配置一致；`--workspace` 覆盖嵌套仓。
+- `uilo-agents-md check --only agents --workspace`：`docs/agents.custom/<theme>` 必须注册为 submodule；软链模式同样校验。
 - 公开仓独立 clone：无 `docs/agents.custom` 时 `optional` 源跳过，`build` / `check` 通过。
 
 ## 4. 文件拆分规则
@@ -224,7 +224,7 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 - `defaultRulesRepo` 不增加（规则源仓库没有定制层）。
 - 更新类型/README/中英文文档与测试：默认源顺序、无目录跳过、私有规则进入按需索引与 `always` 门禁、同名定制进索引、同名 ID 在 `always` 时同时入禁门、`target` 缺省/解析/不存在报错、custom 源有命中条目时按「custom 名 ↔ target 名」生成强制绑定文本。
 
-### 5.2 规则工具 `@uilo/cli-rules`
+### 5.2 规则工具 `@uilo/cli-agents-md`
 
 - `agents.mjs` / `rules-check.mjs`：`docs/agents.custom` 纳入 submodule 注册检查与 `--workspace` 发现；公开仓无该目录时跳过。
 - 索引生成：收集分组时保留 `custom` 与解析后的 `target`；某 custom 源有命中条目（不论条目进索引还是 `always`）时，才在 `## 按需索引` 通用说明下方为该 custom→target 对写入一行强制绑定文本，用 source 名描述；无定制、`optional` 源零匹配时不生成。
@@ -234,14 +234,14 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 ### 5.3 挂载与脚本
 
 - `rules:link` / `rules:restore` / `rules:sync` 支持 `docs/agents.custom` 的软链、恢复与构建。
-- `.gitmodules` 增加定制主题注册；`pnpm test:rules` 通过 `uilo-rules check --workspace` 覆盖。
+- `.gitmodules` 增加定制主题注册；`pnpm test:rules` 通过 `uilo-agents-md check --workspace` 覆盖。
 - 迁移验收：确认无仓仍依赖已移除的 `rules.config.*`（工具已不读取），叶子仓规则指针一致。
 
 ### 5.4 文档
 
 - `规则体系.md` / `规则维护.md`：补充 `sources` 的 `custom` 标记（`true` 默认 `公共规则`，`{ target }` 可指向 `项目规则` 等非 custom source）、默认「项目定制」、定制文件规范、custom 源有命中条目时按 source 名写入强制绑定文本、`rules.limit` 计入规则。
 - `docs/agents/README.md`：英文为默认，补充可选定制层接入示例；`README.zh-CN.md` 保留中文。
-- `@uilo/config` / `@uilo/cli-rules` README 同步默认源与检查项。
+- `@uilo/config` / `@uilo/cli-agents-md` README 同步默认源与检查项。
 
 ## 6. 公开范围（沿用成熟度分级）
 
@@ -274,25 +274,25 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 
 ## 9. 验收
 
-1. **基线快照**：迁移前对每个仓记录 `uilo-rules build --dry-run` 与当前 `AGENTS.md`（门禁、inline 正文、索引分组/条目，绝对路径归一化）。
+1. **基线快照**：迁移前对每个仓记录 `uilo-agents-md build --dry-run` 与当前 `AGENTS.md`（门禁、inline 正文、索引分组/条目，绝对路径归一化）。
 2. **等价 diff**：迁移后允许新增「项目定制」「私有规则」索引组与同名条目，`always` 同名时门禁新增对应定制路径；公开通用基线与私有同名差异成对出现，具体 Uilo 事实保留在差异文件中；`core/github-仓库与MCP` 保留在 `私有规则`；custom 源有命中条目时按「custom 名 ↔ target 名」新增强制绑定文本（含默认公共规则 target 与项目规则 target），无定制/`optional` 零匹配时不生成；不允许原有规则丢失或误删。
-3. **工具校验**：`uilo-rules check --only rules --workspace`、`uilo-rules check --only agents --workspace`、`pnpm test:rules` 全绿；公开仓独立 clone 通过；target 不存在/custom/inline、ID 不对应 target 条目、描述不匹配模板、`custom+inline` 均失败。
+3. **工具校验**：`uilo-agents-md check --only rules --workspace`、`uilo-agents-md check --only agents --workspace`、`pnpm test:rules` 全绿；公开仓独立 clone 通过；target 不存在/custom/inline、ID 不对应 target 条目、描述不匹配模板、`custom+inline` 均失败。
 4. **正文预算**：根仓当前 10.3 KB，`rules.limit` 默认 16 KB；定制与私有规则默认走索引、不计入正文预算；若某定制确需 inline，应作为独立配置决策评估预算，不纳入默认方案。
 5. **行为抽样**：只喂生成后的 `AGENTS.md`，确认 agent 按索引下方针对各 target 的强制文本同时读取同名 target 规则与定制条目（分别覆盖公共规则 target 与项目规则 target）；同时确认 `私有规则` 索引中的敏感规则仍按 description 读取；定制文件 `description`/正文不出现「建议」类配对重复语。
 6. **脱敏扫描**：第 8 节规则全部通过；公开仓不包含 `docs/agents.custom/private` 任何内容。
 
 ## 10. 迁移阶段
 
-| 阶段      | 内容                                                                                                                                   | 产出               | 退出条件                               |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------- |
-| P0 清单   | 固化 33 篇成熟度与公开/私有分类                                                                                                        | 本方案附表         | 分类无争议                             |
-| P1 基线   | 记录各仓 `AGENTS.md` 与 `uilo-rules check --workspace` 结果                                                                            | 基线报告           | 可重复生成                             |
-| P2 工具   | 默认源加「项目定制」「私有规则」、`custom.target`（默认公共规则，可项目规则）、挂载/引用校验、发布 `@uilo/config` 与 `@uilo/cli-rules` | 新版本包           | 单测与全量规则测试通过                 |
-| P3 改名   | 私有 9 主题 + 父仓改名为 `-custom`，更新使用侧 URL 与本地 remote                                                                       | `-custom` 仓库     | 所有仓 clone/update 正常               |
-| P4 公开仓 | 创建 9 个规范名公开主题仓 + 英文 README 父仓，写入通用规则                                                                             | 公开侧可独立校验   | 脱敏零命中、submodule 接入实测         |
-| P5 定制层 | 建 9 个私有定制主题仓 + `agent-rules-private`，迁入差异与完整私有规则；挂载 `docs/agents.custom`（含 `private`）                       | 公开+定制+私有挂载 | 等价 diff、`rules.limit`、行为抽样通过 |
-| P6 切换   | 使用侧改为公开主题 + 定制主题 + 私有规则，更新 111 仓指针                                                                              | 全仓新挂载         | 全量 `test:rules` 通过                 |
-| P7 治理   | 许可证、贡献流程、版本、英文全文翻译                                                                                                   | 公开仓治理文件     | 可持续维护                             |
+| 阶段      | 内容                                                                                                                                       | 产出               | 退出条件                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | -------------------------------------- |
+| P0 清单   | 固化 33 篇成熟度与公开/私有分类                                                                                                            | 本方案附表         | 分类无争议                             |
+| P1 基线   | 记录各仓 `AGENTS.md` 与 `uilo-agents-md check --workspace` 结果                                                                            | 基线报告           | 可重复生成                             |
+| P2 工具   | 默认源加「项目定制」「私有规则」、`custom.target`（默认公共规则，可项目规则）、挂载/引用校验、发布 `@uilo/config` 与 `@uilo/cli-agents-md` | 新版本包           | 单测与全量规则测试通过                 |
+| P3 改名   | 私有 9 主题 + 父仓改名为 `-custom`，更新使用侧 URL 与本地 remote                                                                           | `-custom` 仓库     | 所有仓 clone/update 正常               |
+| P4 公开仓 | 创建 9 个规范名公开主题仓 + 英文 README 父仓，写入通用规则                                                                                 | 公开侧可独立校验   | 脱敏零命中、submodule 接入实测         |
+| P5 定制层 | 建 9 个私有定制主题仓 + `agent-rules-private`，迁入差异与完整私有规则；挂载 `docs/agents.custom`（含 `private`）                           | 公开+定制+私有挂载 | 等价 diff、`rules.limit`、行为抽样通过 |
+| P6 切换   | 使用侧改为公开主题 + 定制主题 + 私有规则，更新 111 仓指针                                                                                  | 全仓新挂载         | 全量 `test:rules` 通过                 |
+| P7 治理   | 许可证、贡献流程、版本、英文全文翻译                                                                                                       | 公开仓治理文件     | 可持续维护                             |
 
 回滚：每阶段前打 tag；P5 等价 diff 通过前不切换挂载；回滚恢复指针并移除 `docs/agents.custom`。
 
@@ -306,7 +306,7 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 - **target 配置错误**：`custom: true` 默认 target `公共规则`；用户重命名/移除该组时校验报错并要求显式 `{ target }`；target 不存在、是 custom 或 inline 一律失败。
 - **项目定制挂载**：`项目规则定制` 已内置于默认源（`docs/agents.project.custom/**/*.md`，target 为 `项目规则`，`optional: true`），各仓可按需使用或覆盖。
 - **双源漂移/标题改动**：定制文件只写差异；配对按 `custom.target` + 同 ID，H1/`name`/组名改名不影响；`description` 变更须按模板同步 target 规则，否则 `check --only rules` 失败。
-- **工具版本联动**：`@uilo/config` 与 `@uilo/cli-rules` 需同批发布并更新 111 仓依赖/lockfile。
+- **工具版本联动**：`@uilo/config` 与 `@uilo/cli-agents-md` 需同批发布并更新 111 仓依赖/lockfile。
 - **语言门槛**：规则正文中文限制海外采用；英文全文翻译单独评估。
 
 ## 12. 待定决策
@@ -328,65 +328,69 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 ### 13.2 贡献模式：维护者主导 + PR + DCO 1.1，不设 CLA
 
 - **依据**：GitHub Docs 推荐在 `CONTRIBUTING.md` 写贡献步骤、行为准则与沟通渠道；开源最佳实践建议以 DCO（`Signed-off-by`）确认贡献者有权按项目许可提交，避免 CLA 的额外法律摩擦；公开仓库应提供 `SECURITY.md` 并启用私密漏洞上报。
-- **公开仓（中文 `-zh` 与英文规范名两套）**：由 UiloOrg 维护者负责合并与发版；接受中文仓库中文 Issue/PR、英文仓库英文 Issue/PR（补丁、通用化规则、错漏修正），但不接受内部项目事实、密钥、真实凭据、私有定制规则、未发布 UX 参数；所有外部提交需 `git commit -s`（DCO 1.1），PR 经 CI（`uilo-rules check`、规则测试、脱敏扫描）和至少 1 名维护者评审；中文仓配中文 `CONTRIBUTING.md`/`README.md`，英文仓配英文版本并互相链接；使用模板化 PR/Issue 与维护者变更记录；建议启用 GitHub private vulnerability reporting。
+- **公开仓（中文 `-zh` 与英文规范名两套）**：由 UiloOrg 维护者负责合并与发版；接受中文仓库中文 Issue/PR、英文仓库英文 Issue/PR（补丁、通用化规则、错漏修正），但不接受内部项目事实、密钥、真实凭据、私有定制规则、未发布 UX 参数；所有外部提交需 `git commit -s`（DCO 1.1），PR 经 CI（`uilo-agents-md check`、规则测试、脱敏扫描）和至少 1 名维护者评审；中文仓配中文 `CONTRIBUTING.md`/`README.md`，英文仓配英文版本并互相链接；使用模板化 PR/Issue 与维护者变更记录；建议启用 GitHub private vulnerability reporting。
 - **私有仓**：仅组织内维护者直接提交，不接受外部贡献；不公开 issue 模板或敏感漏洞细节。
-- **配套文件**：两个公开父仓各自新增 `CONTRIBUTING.md`（中文/英文各自语言，含 DCO 文本/签署命令、规则格式与脱敏红线、评审/发版流程、跨语言改动先改中文源）、`SECURITY.md`（私密上报，不在公开 issue 贴凭据/内部信息）、`CODE_OF_CONDUCT.md`（Contributor Covenant 2.1，或明确维护者治理条款）。
+- **配套文件**：两个公开父仓各自新增 `CONTRIBUTING.md`（中文/英文各自语言，含 DCO 文本/签署命令、规则格式与脱敏红线、评审/发版流程、公开规则变更均须同步提交全部支持语言的配对 PR 并配对评审）、`SECURITY.md`（私密上报，不在公开 issue 贴凭据/内部信息）、`CODE_OF_CONDUCT.md`（Contributor Covenant 2.1，或明确维护者治理条款）。
 
-### 13.3 中英双语发布：中文公开源为唯一权威，英文公开仓自动派生 + 人工复核
+### 13.3 多语言发布：各语言仓均为协作入口 + 全语言配对 PR
 
-- **依据**：Linux Kernel 要求英文为权威源、翻译不得成为 fork；GitHub Docs 以英文为源做专业本地化；GuideLLM / Mojaloop 采用权威源 + 人工复核 + 翻译滞后提示；Agent Skills 最佳实践指出 `description` 语言直接影响触发（用户请求语言与描述语言匹配）。
-- **适配本项目需求**：国内推广需要中文公开源，因此中文公开仓 `agent-rules-zh`/`agent-rules-<theme>-zh` 公开且是唯一规则编辑源；本地 Uilo 与国内用户挂中文仓，`custom` 前缀与现有中文规则零变化。海外推广用不带 `-en` 的规范名英文公开仓 `agent-rules`/`agent-rules-<theme>`，由同步流水线生成 + 双语评审。
-- **全文翻译策略**：不在同目录维护中英双份规则（避免重复索引与双源漂移）；英文仓与中文仓同路径、同文档 ID、同 frontmatter `name`，译文逐文件记录源提交哈希；机器初稿 + 术语表 + 人工双语复核，高敏感 10 篇两名评审；英文发现语义问题先回写中文源再重新同步，纯英文表达修订写入翻译记忆/术语表避免覆盖；具体防遗漏门禁见第 14 节。
+- **多入口原则**：中文公开仓 `agent-rules-zh` / `agent-rules-<theme>-zh`、英文公开仓 `agent-rules` / `agent-rules-<theme>` 以及未来新增的语言公开仓都是协作入口，分别面向对应语言地区，都接受 Issue/PR；不再规定“中文是唯一编辑源”或“英文只读派生”。每个语言版本是本语言的权威文本，规则语义由全部语言版本的配对 PR 共同维护。
+- **所有公开规则变更都必须配对**：新增/删除规则、改变阈值/步骤/验收/边界、改变规范语义，以及拼写、术语、表达清晰度、链接或格式等所有规则文件变更，都必须在**全部支持语言仓**提交对应 PR（同主题、同相对路径、同文档 ID 与 `name`），互相链接并接受配对评审；不允许任一语言仓单独合并。当前支持 `zh-CN` 与 `en-US` 两种语言，未来通过 locale 配置扩展更多语言；不写死只支持中英文。
+- **纯表达/术语修订也需对侧 PR**：若某一语言的拼写/表达修订不改变规则含义，其他语言 PR 仍必须存在并明确记录“语义不变、无需改正文”或同步更新术语/翻译记忆，由对应语言评审确认后一起合入；不能因为不改变语义就豁免配对 PR 或单仓直接合并。
+- **适用范围**：本流程只适用于公开规则仓中的公开规则；`docs/agents.custom`、`docs/agents.custom/private`、`docs/agents.project`、`docs/agents.local` 等私有/项目/本地规则不公开、不参与多语言 PR 配对、翻译与发布门禁，继续按各自本地规则源使用。
+- **防遗漏不依赖单向生成**：同步机制负责按 locale 清单双向/多向对账、文件/ID 清单完整性、全语言配对 PR 状态检查、各语言译文草稿辅助和发布门禁；不把任一语言当作只读镜像，也不以自动生成替代人工多语言评审。具体防遗漏门禁见第 14 节。
 
-## 14. 英文公开仓与中文源仓同步方案（2026-12-24，设计稿）
+## 14. 多语言公开仓同步方案（2026-12-24，设计稿）
 
 ### 14.1 仓库命名与职责
 
-| 层                                  | 仓库                                                                      | 可见性  | 写入规则                                                                                                                |
-| ----------------------------------- | ------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 英文公开（海外主品牌）              | `UiloOrg/agent-rules`、`UiloOrg/agent-rules-<theme>`（9 个）              | public  | 规则正文由同步机器人生成并开 PR；`main` 受保护；英文 `README/LICENSE/CONTRIBUTING/SECURITY` 维护在英文仓                |
-| 中文公开源（国内推广 + 唯一编辑源） | `UiloOrg/agent-rules-zh`、`UiloOrg/agent-rules-<theme>-zh`（9 个）        | public  | 维护者/内部 Agent/外部中文贡献者只改中文源；本地 Uilo 项目与国内用户 `docs/agents` 挂中文源；中文 `README/CONTRIBUTING` |
-| Uilo 私有差异                       | `agent-rules-custom`、`agent-rules-<theme>-custom`、`agent-rules-private` | private | 保持不变，只与中文源同 ID 配对                                                                                          |
-| 同步编排                            | 私有 `agent-rules-sync`（或中文父仓 Actions + 状态仓）                    | private | 持有读中文源、写英文仓、开/更新 PR、设置状态检查的凭据                                                                  |
+| 层                       | 仓库                                                                      | 可见性  | 写入规则                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 英文公开主仓（海外推广） | `UiloOrg/agent-rules`、`UiloOrg/agent-rules-<theme>`（9 个）              | public  | 海外主仓与英文协作入口；接受英文 Issue/PR；规则变更须配对全部其他语言 PR；`main` 受保护；英文 `README/LICENSE/CONTRIBUTING/SECURITY`                  |
+| 中文公开主仓（国内推广） | `UiloOrg/agent-rules-zh`、`UiloOrg/agent-rules-<theme>-zh`（9 个）        | public  | 国内主仓与中文协作入口；接受中文 Issue/PR；规则变更须配对全部其他语言 PR；本地 Uilo 与国内用户 `docs/agents` 默认挂中文仓；中文 `README/CONTRIBUTING` |
+| 未来语言公开仓（预留）   | 由 `locales.json` / locale manifest 映射（如 `<locale>` 仓名与父仓）      | public  | 增加语言时新增对应主题仓/父仓、README/治理文件与配对必需检查；默认与现有中英文仓同级，不改变协作模型                                                  |
+| Uilo 私有差异            | `agent-rules-custom`、`agent-rules-<theme>-custom`、`agent-rules-private` | private | 保持不变，只与中文仓同 ID 配对                                                                                                                        |
+| 同步编排                 | 私有 `agent-rules-sync`（或状态仓 + 各语言父仓 Actions）                  | private | 持有读取各语言仓、开/更新草稿 PR、设置配对状态检查与发布门禁的凭据；不自动合并规则 PR                                                                 |
 
-- **英文仓不带 `-en`**：规范名 `agent-rules` / `agent-rules-<theme>` 永久归英文公开仓，面向海外搜索、README、GitHub Pages 与 npm 文档；中文公开源统一带 `-zh`，用于国内推广、中文文档与开发，避免与英文品牌争抢主仓名。
-- **双语品牌**：中文 `-zh` 与英文规范名两套均为 public、均采用相同双许可与治理规范；中文仓 README 面向国内，英文仓 README 面向海外，两边提供语言切换链接；国内如需 Gitee 等镜像，只做中文仓的只读同步镜像，不作为第二编辑入口。
+- **英文仓不带 `-en`**：规范名 `agent-rules` / `agent-rules-<theme>` 永久归英文公开仓，面向海外搜索、README、GitHub Pages 与文档站；中文公开仓统一带 `-zh`，用于国内推广、中文文档与开发，避免与英文品牌争抢主仓名；未来语言按 locale manifest 约定命名，文档不写死列表。
+- **多语言品牌**：各语言公开仓均采用相同双许可与治理规范；各自 README 面向对应语言用户，互相提供语言切换链接；国内如需 Gitee 等镜像，只做中文仓的只读同步镜像，不作为第二编辑入口。
+- **规则归属与范围**：多语言公开规则发布与配对评审属于规则维护范围，且只适用于公开规则（私有/定制/本地规则不参与多语言配对发布）：通用原则写入公共 `core/规则维护`，Uilo 当前语言仓名、`locales.json`、PR 模板与门禁命令写入定制 `core/规则维护`；`frontend/国际化` 只承载文案、语言包与文档国际化同步，不重复承载规则发布治理。
 - **本地行为不变**：项目 `docs/agents` 从英文仓改挂 `agent-rules-zh`（中文内容、ID、description 均不变）；`docs/agents.custom` 仍挂 `agent-rules-custom`，`项目差异：` 前缀与现有私有规则零改动；国内用户可直接安装中文仓，海外用户安装英文规范名仓。
-- **不采用同仓双分支**：chinese/english 分支混合会被 default branch、shallow clone、submodule gitlink 与发布标签混用干扰；独立仓库边界更清晰。
-- **同一 workspace 不双挂**：中文用户只挂 `-zh`，海外用户只挂英文仓；禁止同一 workspace 同时挂中英文两套规则，避免同 ID 重复索引。
+- **不采用同仓多分支**：不同语言分支混合会被 default branch、shallow clone、submodule gitlink 与发布标签混用干扰；独立仓库边界更清晰。
+- **同一 workspace 不双挂/不多挂**：中文用户只挂 `-zh`，海外用户只挂英文仓，未来用户只挂对应语言仓；禁止同一 workspace 同时挂多套规则，避免同 ID 重复索引。跨语言协作在仓库与 PR 层完成。
 
 ### 14.2 防遗漏同步架构
 
-1. **单一写入源**：只允许在 `*-zh` 仓库 `main` 修改规则正文；英文仓受保护，仅允许同步机器人 PR 合并；英文仓 README 写明「rules are generated from the Chinese source; rule edits are ported to source first」。
-2. **中央清单 + 逐文件指纹**：同步状态仓维护 `repos.json`（10 对源/目标仓）、`glossary-en.json`、`translation-memory.json` 与 `state/<theme>.json`：每条规则记录 `path`、`sourceCommit`、`sourceSha256`、`targetSha256`、`status`（pending/needs-review/approved/stale）、`reviewers`、`reviewedAt`、`targetCommit`。禁止把同步元数据塞进规则 frontmatter（违反 Agent Skill 字段约束）。
+1. **全语言协作规则**：所有语言仓的 `main` 都禁止直接 push，也都接收 Issue/PR。任一公开规则文件变更必须在所有支持语言仓形成配对 PR 集合，通过 `Change-Id` / `Paired-With` 互链；不允许只提交一种语言 PR 或只合并一种语言。任何单侧合并后状态为 `pending`，其他语言 PR 缺失或未通过时发布门禁阻塞。
+2. **中央清单 + 逐语言指纹**：同步状态仓维护 `locales.json`（locale 列表与仓库映射；当前 `zh-CN`、`en-US`）、`repos.json`、`glossary-<locale>.json`、`translation-memory.json` 与 `state/<theme>.json`：每条规则记录 `path`、`documentId`、`changeId`、`pairId`、`semanticHash` 与逐语言 `{ locale, repo, commit, sha256, prUrl, status, reviewers, reviewedAt }`；`status` 可为 `paired/pending/needs-review/approved/stale`。新增语言只需扩展 `locales.json` 与仓库映射，同步/评审/发布检查按 locale 维度循环；禁止把同步元数据塞进规则 frontmatter（违反 Agent Skill 字段约束）。
 3. **权限与触发**：
-   - 规则正文唯一入口为 `*-zh` main；同步作业以 `schedule`（每 15–30 分钟）为主，`workflow_dispatch`、源仓 `repository_dispatch`/webhook 为加速；**不以事件为唯一依据**，定时对账兜底 webhook 丢失。
-   - 对账读取中文源 10 个仓的实时默认分支（不只看父仓 submodule 指针）；同时核对中文父仓 9 个 submodule gitlink 是否落后于各主题仓 main，若落后自动开中文父仓指针 PR。
-   - 对账比对全量文件清单而非只看 diff：每个中文规则 Markdown 必须在英文仓存在同相对路径、同文档 ID；多文件、少文件、ID 变化均判失败；README/AGENTS/非规则文件排除。
+   - 所有语言仓 `main` 都是写作入口，均配置分支保护；同步作业以 `schedule`（每 15–30 分钟）为主，`workflow_dispatch`、各语言仓的 `repository_dispatch`/webhook 为加速；**不以事件为唯一依据**，定时对账兜底 webhook 丢失。
+   - 对账逐一读取 `locales.json` 配置的仓库实时默认分支（不只看父仓 submodule 指针）；核对各语言父仓主题仓的 submodule gitlink 是否落后于各自主题仓 main，若落后自动开该语言父仓指针 PR。
+   - 对账比对全量文件清单而非只看 diff：每个规则 Markdown 必须在所有语言仓存在同相对路径、同文档 ID 与同 `name` 的对侧文件；多文件、少文件、ID 变化均判失败；README/AGENTS/非规则文件排除。
 4. **翻译与评审**：
-   - 机器人只翻译发生变化的规则；先按英文术语表生成草案，保留 Markdown 结构、代码块、命令、链接、frontmatter `name`（不变）并翻译 `description`；同一 source SHA 只生成一次，已有 PR 则增补/重写并让旧批准失效。
-   - 英文仓 PR 必须通过 `uilo-rules check --only rules`、英文规则 `rules.limit` 正文预算（英文通常更长，超限必须拆分）、链接/ID/名称唯一与脱敏扫描；高敏感 10 篇要求 2 名评审（内容 + 英文），其余至少 1 名双语维护者评审；未评审不得合入英文 main。
-   - 英文 PR 被拒或超过 3 个工作日未合入：同步作业创建/更新 `l10n-drift` issue 并标红状态，周报汇总；禁止只发 PR 不跟踪。
-   - 英文仓接受的 Issue/PR 由维护者先回写中文公开源（或术语/表达修订写入翻译记忆/术语表），再触发同步；英文仓直接改生成规则不会被合并，避免双源；中文仓的中文 Issue/PR 直接走中文公开 PR 流程，合并后由同步作业自动生成英文 PR。
+   - 任一语言变更后，机器人可按术语表为所有缺失/更新语言生成翻译草稿 PR；保留 Markdown 结构、代码块、命令、链接、frontmatter `name`（不变）并翻译 `description`；按 changeId 幂等更新，已有 PR 更新后旧批准失效；非语义的术语/表达修订同样生成或关联对应语言 PR 并记录同步说明。
+   - 所有语言 PR 都须通过本语言 `uilo-agents-md check --only rules`、`rules.limit` 正文预算（各语言长度不同，超限必须拆分）、链接/ID/名称唯一与脱敏扫描；高敏感 10 篇每个语言至少 2 名评审（含双语/跨语言语义复核），其余每语言至少 1 名维护者评审；全语言配对未通过不得合入任一语言 `main`。
+   - 配对 PR 集合被拒或超过 3 个工作日未齐：同步作业创建/更新 `l10n-drift` issue 并标红状态，周报汇总；禁止只提交单语言 PR 不跟踪。
+   - 任一语言仓接受的 Issue/PR 由贡献者同步提交到所有其他语言仓；允许先用翻译工具生成各语言草稿并标注待校对，但所有语言 PR 必须互相链接、评审通过并语义一致后才能合并；同步机器人可以补草稿，不替代人工多语言评审。
 5. **发布耦合门禁**：
-   - 发布以「语言对」为单位：英文 tag / release 前检查 10 对仓 `status=approved`、`sourceSha256` 与中文源发布快照一致、英文父仓 9 个 submodule 指针与英文主题仓一致；任一不满足发布失败。
-   - 建议同一版本号 `vX.Y.Z` 同时标记英文父仓与中文父仓（或中文 release manifest 记录 English 对应 SHA）；英文发布 PR 合入后再打 tag；本地 Uilo 项目 pin 中文对应 SHA，外部用户 pin 英文 tag。
-   - 发布报告输出 `@uilo/config`/规则测试、英文 `AGENTS.md` 构建与 `rules-check`、文件数/字节预算、翻译清单完整率（必须 100%）。
+   - 发布以「语言集合」为单位：任一语言发布 tag / release 前检查所有支持语言 `status=approved`、`changeId`/`pairId` 一致、逐语言 hash 与发布快照一致、各语言父仓 submodule 指针与主题仓一致；任一 locale 缺失或失败即发布失败。
+   - 建议同一版本号 `vX.Y.Z` 同时标记所有语言父仓（或 release manifest 记录所有语言对应 SHA）；本地 Uilo 项目 pin 中文仓对应 SHA，海外用户 pin 英文 tag，未来语言用户 pin 对应语言 tag。
+   - 发布报告输出 `@uilo/config`/规则测试、各语言 `AGENTS.md` 构建与 `rules-check`、文件数/字节预算、逐语言翻译与配对清单完整率（必须 100%）。
 
 ### 14.3 反遗漏闭环（四道检查）
 
-- **推送时**：中文源 main 变化被 sync 调度捕获（即使 webhook 丢失，15–30 分钟定时兜底）。
-- **合并前**：英文仓 PR 受保护，禁止直接写 main；校验翻译后规则与 `sourceSha256` 一致；过期 PR 会被机器人更新并清除旧批准。
-- **发布前**：语言对发布门禁强制检查全量清单、父仓指针、评审状态与英文预算，缺一即失败。
+- **多入口变更**：任一语言仓的 PR 或 `main` 变化被 sync 调度捕获（即使 webhook 丢失，15–30 分钟定时兜底）；识别变更类型并建立跨语言配对集合。
+- **合并前**：所有语言仓 `main` 受保护，禁止直接 push；必需检查 `l10n/paired` 按 `locales.json` 校验其他所有语言 PR 均已关联、评审通过且 CI 通过；任一语言未配对则阻止合法合并。
+- **发布前**：发布门禁强制检查全语言清单、各语言父仓指针、配对评审状态与各语言规则预算，缺任一语言即失败。
 - **持续审计**：定时扫描 + 周报 + `l10n-drift` issue；任何 pending/stale 超过阈值都可见；可追加 `pnpm rules:l10n:status --strict` 到内部 CI。
 
 ### 14.4 迁移步骤（后续执行）
 
-1. **冻结与改名**：为当前中文公开规则快照打 tag/备份；将现有 `agent-rules` 与 9 个公开主题仓改名为 `-zh` 并**保持 public**，创建 `agent-rules-zh` 父仓/主题指针；同步更新本地与 116 个业务仓 `docs/agents` 的 `.gitmodules` URL/分支到 `-zh`，确认本地规则行为等价；中文公开仓 README/CONTRIBUTING 面向国内推广。
-2. **建英文规范名仓**：在规范名 `agent-rules` / `agent-rules-<theme>` 建英文仓（先 private 占位，首批英文审核完成后切 public，避免旧中文内容进入英文品牌）；写入英文 README/治理文件模板。
-3. **初始化同步**：建立 `agent-rules-sync`、术语表与首版英文翻译；32 篇公开通用基线全部机翻草案 + 人工双语复核（敏感 10 篇双评审），通过英文仓 `rules-check` 与 `rules.limit` 后发布首批英文 tag。
-4. **常驻运行**：启用 schedule/webhook、branch protection、required checks、release 门禁、drift issue；本地/国内文档安装命令指向 `-zh`，海外文档指向英文规范名仓；中文公开仓 README 与英文仓 README 互相链接语言版本。
-5. **验收**：改一条中文规则 → 自动英文 PR 出现 → 未评审时发布门禁失败 → 评审合并后英文 `AGENTS.md` 与规则校验通过 → 配对 tag 发布；再验证 Webhook 关闭时定时对账仍能发现差异；中文公开仓可独立 clone 并通过规则校验。
+1. **冻结与改名中文公开仓**：为当前中文公开规则快照打 tag/备份；将现有 `agent-rules` 与 9 个公开主题仓改名为 `-zh` 并**保持 public**，创建 `agent-rules-zh` 父仓/主题指针；同步更新本地与 116 个业务仓 `docs/agents` 的 `.gitmodules` URL/分支到 `-zh`，确认本地规则行为等价；中文公开仓 README/CONTRIBUTING 面向国内推广并写明规则变更须配对全部其他语言 PR。
+2. **建英文规范名公开仓**：在规范名 `agent-rules` / `agent-rules-<theme>` 建英文公开仓；写入英文 README/CONTRIBUTING，写明英文可直接提交 PR，但规则变更必须同步提交中文 PR（允许翻译草稿并由多语言评审）。
+3. **初始化同步**：建立 `agent-rules-sync`、`locales.json`（当前 `zh-CN`、`en-US`）、术语表、多语言清单与首版英文翻译；首版英文可从中文基线初始化翻译并经人工双语复核（敏感 10 篇双评审），通过英文仓 `rules-check` 与 `rules.limit` 后发布首批英文 tag；启动后进入全语言配对协作流程，不再把英文字典视为只读镜像。
+4. **常驻运行**：启用 schedule/webhook、各语言分支保护与必需检查、release 门禁、配对状态与 drift issue；本地/国内文档安装命令指向 `-zh`，海外文档指向英文规范名仓；各语言公开仓 README 互相链接并说明多语言配对 PR 规则。
+5. **验收**：分别验证中文和英文入口提交规则变更 → 都必须关联其他语言配对 PR，未配对不能合入或发布；两侧或未来多语言评审通过并合入后配对 tag 发布；再验证 Webhook 关闭时定时对账仍能发现差异；各语言公开仓均可独立 clone 并通过规则校验；扩展 `locales.json` 增加一种模拟语言时同步检查无需改代码即可纳入配对和发布门禁。
 
 ### 14.5 待确认项
 
@@ -394,39 +398,42 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 2. 英文初始发布节奏：32 篇全部评审完成后一次公开，还是按主题分批公开。
 3. 翻译生成工具/术语表维护人，以及高敏感 10 篇的 2 名评审角色与响应时限。
 4. 同步间隔（建议 15–30 分钟）与 drift 超时阈值（建议 3 个工作日）。
+5. 多语言配对 PR 的合并时序：建议允许各语言 PR 先后合入但保持 `pending` 并阻止发布，直到全部语言齐全且通过评审。
+6. 未来新增语言的仓库命名规则与 `locales.json` 字段规范；届时需同步更新所有语言仓的 PR 模板与分支保护。
 
-## 15. 英文仓海外用户 PR 流程（2026-12-24，设计稿）
+## 15. 海外用户 PR 流程（2026-12-24，设计稿；按 locale manifest 扩展到多语言）
 
 ### 15.1 原则
 
-- **英文仓开放接收海外 PR**：海外用户不需要会中文，也不需要在中文仓重复提交；PR 统一提到英文公开仓 `UiloOrg/agent-rules` 或对应主题仓。
-- **语义改动必须回中文源**：改变规则含义、新增/删除规则、调整行为边界的 PR，不允许直接合入英文 `main`（英文规则由中文源生成，直接合并会被覆盖并造成双源漂移）；由维护者把已接受的语义改动落到中文公开源，再由同步机器人生成英文同步 PR。
-- **纯英文表达修订可直接合入英文仓**：语法、术语、可读性、链接等不改变规则含义的修订，经维护者审核后合入英文仓，并写入翻译记忆/同步状态；中文源未变时机器人不覆盖；中文源后续变更涉及该段落时重新生成并复审。
-- **英文文档 PR 直通**：`README.md`、`CONTRIBUTING.md` 等英文说明由英文仓接收普通 PR；`LICENSE`/`LICENSE-CODE`/治理规则变更仅维护者处理。安全漏洞与密钥不得走公开 PR，按 `SECURITY.md` 私密上报；PR 误贴凭据时立即关闭并轮换。
+- **所有语言仓开放接收 PR（仅限公开规则）**：海外用户可以使用英文提交 Issue/PR，不必先写中文；但**公开规则文件的所有变更都必须同步提交其他全部支持语言仓的对应 PR**（当前为中文 PR；未来语言加入后为该语言 PR 集合），并在 PR 中标注其他语言草稿/校对状态；不允许任一侧单独合并。
+- **全语言配对**：公开规则中改变规则含义的语义改动与拼写、术语、表达、链接、格式等所有规则变更，都必须在全部语言仓存在对应 PR；彼此通过 `Change-Id`/`Paired-With` 互链并确认 `path`/文档 ID/`name` 对应。缺失任一语言 PR 时标记 `needs-paired-pr`，合并按钮受 `l10n/paired` 保护检查阻断。
+- **表达修订同样配对**：纯英文表达修订即使不改变规则含义，仍需提供中文配对 PR（可记录“语义不变、无需改正文”并同步术语/翻译记忆）；未来其他语言同样需要对应 PR 或同步记录；由对应语言维护者确认后一起合入。
+- **英文文档 PR 直通**：`README.md`、`CONTRIBUTING.md` 等非规则说明可由对应语言仓直接接收普通 PR；`LICENSE`/`LICENSE-CODE`/治理规则变更仅维护者处理。安全漏洞与密钥不得走公开 PR，按 `SECURITY.md` 私密上报；PR 误贴凭据时立即关闭并轮换。
 
 ### 15.2 PR 分类与处理路径
 
-| PR 类型           | 示例                                                      | 落点                                                                                                                     | 英文仓处理                                                                                                             | 评审                                                                |
-| ----------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| 语义规则改动      | 新增规则、修改阈值/步骤/验收、删除规则、扩大或收紧边界    | 维护者在中文公开源主题提交对应 PR/commit，记录 `Ported-From: <English PR URL>` 与致谢；中文合并后同步机器人开英文同步 PR | 原英文 PR 标 `needs-source-port`，由机器人/维护者关闭并链接中文源与英文同步 PR；最终英文内容由同步 PR 合入，不手工双写 | 中文源正常评审；高敏感主题 2 名评审；英文同步 PR 再由英文维护者复核 |
-| 纯英文表达修订    | 拼写、术语统一、英文更清晰、链接/格式修正且不改变含义     | 英文仓合入；机器人记录 `sourceSha256` 未变 + `targetSha256`/reviewer 到同步状态，并写入翻译记忆（按源段落指纹）          | 可以合并原 PR；不触发中文源改动；中文源后续修改该段时旧译文失效，机器人重新生成英文 PR 并复审                          | 至少 1 名英文评审 + 1 名双语维护者确认无语义变化                    |
-| 英文说明文档      | `README.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md` 措辞 | 英文仓直接合入                                                                                                           | 不进入规则生成路径                                                                                                     | 1 名维护者；不改变安装/命令事实需附验证                             |
-| 新规则提案        | 先提 Issue `rule-proposal`，或直接开 draft PR             | 维护者判断通用性/去重/范围；接受后走语义规则改动路径                                                                     | 未接受前不合入；拒绝时说明原因并可建议放项目 `docs/agents.custom` 私有层                                               | Issue 3 个工作日内分诊                                              |
-| 项目专属/内部内容 | 公司路径、配额、内部服务、未发布 UX、真实凭据             | 不接受公开                                                                                                               | 关闭并提示不要公开敏感信息；确有需要走私有定制层                                                                       | 维护者                                                              |
-| 安全问题/泄密     | 漏洞、token、真实数据                                     | 不公开讨论                                                                                                               | 引导到 `SECURITY.md` 私密上报；已泄露立即轮换/撤销并清理                                                               | 安全维护者                                                          |
+| PR 类型            | 示例                                                      | 落点                                                                                                                                           | 英文仓处理                                                                                                    | 评审                                                                 |
+| ------------------ | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 规则语义改动       | 新增规则、修改阈值/步骤/验收、删除规则、扩大或收紧边界    | 同一变更在全部语言仓提交对应 PR（当前中文+英文；未来按 `locales.json` 全量），使用 `Change-Id` 与 `Paired-With` 互链；允许翻译草稿并标注待校对 | CI 要求 `l10n/paired` 校验全部语言 PR 已关联且通过；单侧时标 `needs-paired-pr` 并阻止合并；所有语言通过后合入 | 每个语言至少 1 名维护者；高敏感 10 篇每语言 2 名评审含跨语言语义复核 |
+| 拼写/术语/表达修订 | 术语统一、英文更清晰、链接/格式修正，语义不变             | 同样在每个语言仓提交配对 PR；语义不变的语言 PR 可记录“无需改正文/已核验”并更新术语/翻译记忆，不得省略 PR                                       | 每个语言仓都有对应 PR 与配对评审后才可合并；不豁免配对检查                                                    | 每语言至少 1 名评审确认无语义变化；未来语言同样适用                  |
+| 英文说明文档       | `README.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md` 措辞 | 对应语言仓直接合入；如改变其他语言版本的事实说明再按规则文档流程同步                                                                           | 不进入规则配对路径                                                                                            | 1 名维护者；不改变安装/命令事实需附验证                              |
+| 新规则提案         | 先提 Issue `rule-proposal`，或直接开 draft PR             | 维护者判断通用性/去重/范围；接受后按全语言配对路径提交规则 PR                                                                                  | 未接受前不合入；拒绝时说明原因并可建议放项目 `docs/agents.custom` 私有层                                      | Issue 3 个工作日内分诊                                               |
+| 项目专属/内部内容  | 公司路径、配额、内部服务、未发布 UX、真实凭据             | 不接受公开                                                                                                                                     | 关闭并提示不要公开敏感信息；确有需要走私有定制层                                                              | 维护者                                                               |
+| 安全问题/泄密      | 漏洞、token、真实数据                                     | 不公开讨论                                                                                                                                     | 引导到 `SECURITY.md` 私密上报；已泄露立即轮换/撤销并清理                                                      | 安全维护者                                                           |
 
 ### 15.3 英文仓 PR 标准流程
 
-1. **提交**：海外用户按英文仓 `PULL_REQUEST_TEMPLATE.md` 填写：目标规则路径/文档 ID、问题、修改建议、示例、是否改变语义、DCO `Signed-off-by`、无敏感信息确认；建议用 Issue 先讨论大改动。CI 自动运行：DCO 校验、Markdown/链接检查、`uilo-rules check --only rules`、规则 `rules.limit` 构建、禁用内部信息扫描、文件路径/ID 唯一性校验。
-2. **自动分类**：机器人按变更路径与内容打标签（`area:<theme>`、`change:semantic` / `change:copyedit` / `docs` / `security`）；规则文件改动且未确认类型时默认进入 `needs-source-port`，合并按钮受 `l10n/source-port` 状态检查保护，禁止绕过保护直接合并到英文 `main`。
-3. **分诊**：维护者在 3 个工作日内确认范围、通用性与是否改变语义；需要作者补充例子/边界时在 PR 评论。高敏感 10 篇相关改动要求至少 2 名维护者，其中一人复核安全/脱敏边界。
-4. **语义改动回写中文源**：维护者（或愿意写中文的贡献者）在中文源对应主题仓创建/更新 PR，提交中文规则、必要测试与 `Ported-From` 链接，保留英文 PR 作者致谢（PR 正文/发布说明 `Thanks @handle`；不强制公开邮箱）。中文源合并后，同步机器人按中文提交生成英文 PR；原英文 PR 关闭并在关闭评论中链接中文源 PR 与英文同步 PR，避免重复/冲突。若贡献者的英文措辞更清晰且不改变含义，维护者同时写入翻译记忆，供新英文 PR 复用。
-5. **纯英文修订合并**：维护者确认无语义变化后打 `l10n/approved`，可合入原 PR；合并后同步机器人更新该文件 `sourceSha256`/`targetSha256` 与 `reviewedBy`，中文源不变时不覆盖。中文源后续改变该段时，翻译记忆失效并自动创建重译 PR，通知原评审人复核；不允许出现「英文手工版永久覆盖中文源」。
-6. **关闭与同步**：所有英文 PR 至少得到明确结论（合并、替换为同步 PR 后关闭、拒绝）；不得长期无回复；超过 3 个工作日未分诊或已接受但同步失败进入 `l10n-drift` 跟踪。合并/发布说明保留贡献者 GitHub 引用，不公开个人隐私信息。
+1. **提交**：海外用户按对应语言仓 `PULL_REQUEST_TEMPLATE.md` 填写：目标规则路径/文档 ID、问题、修改建议、示例、变更类型（语义/表达/文档）、`Change-Id`、其他语言配对 PR 链接（当前中文 PR；未来全部语言 PR；可先建 draft 并允许翻译草稿标注待校对）、DCO `Signed-off-by`、无敏感信息确认；建议用 Issue 先讨论大改动。CI 自动运行：DCO 校验、Markdown/链接检查、`uilo-agents-md check --only rules`、规则 `rules.limit` 构建、内部信息扫描、文件路径/ID 唯一性校验。
+2. **自动分类与全语言配对检查**：机器人按变更路径与内容打标签（`area:<theme>`、`change:semantic` / `change:copyedit` / `docs` / `security`）；`l10n/paired` 按 `locales.json` 校验所有语言 PR 存在、互链、路径/ID/`name` 对应且各语言 CI 与评审完成；缺失任一语言时标 `needs-paired-pr` 并阻止合并。
+3. **分诊**：维护者在 3 个工作日内确认范围、通用性与变更类型；需要作者补充例子/边界时在 PR 评论。高敏感 10 篇相关改动要求每个语言至少 2 名维护者，其中一人复核安全/脱敏边界与跨语言语义一致性。
+4. **多语言配对评审**：贡献者或双语/多语言维护者按同一语义更新各语言内容；允许先用翻译工具起草并标注待校对，但合并前必须确认各语言语义一致、无新增敏感信息；各语言 PR 保留贡献者致谢（PR 正文/发布说明 `Thanks @handle`；不强制公开邮箱）。若贡献者无法完成其他语言翻译，可在 PR 请求维护者协助，但所有语言 PR 评审通过前不得合入任一侧。
+5. **同集合合并**：所有语言 PR 通过 CI 与评审后，使用同一 `Change-Id` 一起合并；可以按语言先后合入，但先合入的在其他语言 PR 合入前标 `pending` 且阻止发布；不允许在缺少任一语言 PR 时关闭配对检查或直接合入。纯表达修订同样要求所有语言 PR 存在并明确语义不变/同步核验。
+6. **关闭与同步**：所有 PR 至少得到明确结论（合并、替换为配对集合后关闭、拒绝）；不得长期无回复；超过 3 个工作日未分诊或已接受但配对 PR 缺失/同步失败进入 `l10n-drift` 跟踪。合并/发布说明保留贡献者 GitHub 引用，不公开个人隐私信息。
 
 ### 15.4 权限、分支保护与文件
 
-- 英文仓 `main`：禁止直接 push；必需检查 = DCO + 英文规则构建/校验 + 脱敏扫描 + `l10n/approved`（语义改动为已关联中文源 + 同步 PR 合入）；至少 1 名维护者批准，高敏感路径需要 2 名；CODEOWNERS 将生成规则与 `SECURITY.md` 等交由维护者团队。
-- 英文仓需补：`PULL_REQUEST_TEMPLATE.md`（含语义/纯表达二选一、是否走中文源、DCO、敏感确认）、`.github/ISSUE_TEMPLATE/rule-proposal.yml`、`CONTRIBUTING.md`（明确「不会中文也可以提交，语义改动由维护者回写中文源」）、`CODEOWNERS`、DCO 检查工作流、标签器与 `l10n` 状态检查；中文公开源保留对应中文 PR 模板并链回英文仓。
-- 英文仓贡献默认 inbound=outbound：文档/规则 PR 按 CC BY 4.0、代码/脚本按 MIT；DCO 由提交者 `git commit -s` 签署，维护者回写中文源时在提交/PR 记录 `Ported-From`，不要求 CLA。
-- 维护者回写中文源时仍是中文唯一编辑入口；同步机器人只基于中文源生成英文，不读取英文 PR 作为规则源；英文 PR 仅作为提案与人工审核输入。
+- **英文仓 `main`**：禁止直接 push；必需检查 = DCO + 英文规则构建/校验 + 脱敏扫描 + `l10n/paired`（按 `locales.json` 校验中文及全部其他语言配对 PR 已关联并通过）；至少 1 名维护者批准，高敏感路径需要 2 名；CODEOWNERS 将规则与 `SECURITY.md` 等交由维护者团队。
+- **中文仓及未来各语言仓 `main`**：同样禁止直接 push、同样接受本语言 PR、同样执行 `l10n/paired` 要求全部其他语言 PR 存在并通过；任何语言都不是只读镜像。新增语言时扩展 `locales.json` 并同步更新各仓 PR 模板、必需检查与分支保护。
+- 各语言仓需补对应语言 `PULL_REQUEST_TEMPLATE.md`（含语义/表达/文档类型、`Change-Id`、全部其他语言配对 PR 链接、DCO、敏感确认）、`.github/ISSUE_TEMPLATE/rule-proposal.yml`、`CONTRIBUTING.md`（明确“可直接用本语言提交；规则变更必须同步提交其他全部语言 PR，可先用翻译草稿并请求校对”）、`CODEOWNERS`、DCO 检查工作流、标签器与 `l10n` 配对状态检查；中文公开仓保留中文 PR 模板并链回英文仓及未来语言仓。
+- 贡献默认 inbound=outbound：文档/规则 PR 按 CC BY 4.0、代码/脚本按 MIT；DCO 由提交者 `git commit -s` 签署，配对 PR 使用 `Change-Id`/`Paired-With`/`Ported-From` 记录来源与全部对应 PR，不要求 CLA。
+- 同步机器人只负责按 `locales.json` 对账、生成各语言翻译草稿、补充配对 PR 与状态检查，不自动合并规则变更，也不以任一语言作为唯一编辑入口；全部语言正文都是对应语言的权威文本，合并前必须通过各语言评审与配对门禁。

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { runAgents } from '../../packages/cli/packages/rules/src/agents.mjs';
+import { runAgents } from '../../packages/cli/packages/agents-md/src/agents.mjs';
 
 const RULE = `---
 name: core-demo
@@ -25,7 +25,7 @@ metadata:
 `;
 
 const makeRepo = () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-rules-agents-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-agents-md-agents-'));
   const repo = path.join(root, 'packages', 'kit', 'packages', 'demo');
   fs.mkdirSync(path.join(repo, '.git'), { recursive: true });
   fs.mkdirSync(path.join(repo, 'docs', 'agents', 'core'), { recursive: true });
@@ -49,8 +49,8 @@ const makeRepo = () => {
     JSON.stringify({
       name: '@uilo/demo',
       version: '0.1.0',
-      scripts: { 'test:rules': 'uilo-rules check --only agents' },
-      devDependencies: { '@uilo/config': '^0.1.0', '@uilo/cli-rules': '^0.1.0' },
+      scripts: { 'test:rules': 'uilo-agents-md check --only agents' },
+      devDependencies: { '@uilo/config': '^0.1.0', '@uilo/cli-agents-md': '^0.1.0' },
     }),
   );
   return { root, repo };
@@ -101,7 +101,7 @@ test('规则变更后子库索引校验失败', () => {
   }
 });
 
-test('子库缺少规则 CLI 依赖时失败', () => {
+test('子库缺少 AGENTS.md Builder CLI 依赖时失败', () => {
   const { root, repo } = makeRepo();
   try {
     const pkgFile = path.join(repo, 'package.json');

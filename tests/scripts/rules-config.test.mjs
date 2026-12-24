@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
-import { readRulesConfig } from '../../packages/cli/packages/rules/src/index.mjs';
+import { readRulesConfig } from '../../packages/cli/packages/agents-md/src/index.mjs';
 
-const makeRoot = () => fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-rules-config-'));
+const makeRoot = () => fs.mkdtempSync(path.join(os.tmpdir(), 'uilo-agents-md-config-'));
 
 const write = (root, name, content) => fs.writeFileSync(path.join(root, name), content);
 

@@ -6,6 +6,6 @@ pnpm-lock.yaml
 packages
 **/.gitmodules
 tests/artifacts
-docs/uilo-rules
+docs/uilo-agents-md
 infra/registry/data
 infra/registry/backups

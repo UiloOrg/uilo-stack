@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { checkSubComponents } from '../packages/cli/packages/rules/src/sub-components.mjs';
+import { checkSubComponents } from '../packages/cli/packages/agents-md/src/sub-components.mjs';
 
 const failures = [];
 const count = checkSubComponents({
@@ -11,7 +11,7 @@ if (failures.length > 0) {
   console.error('复合组件 subComponents 检查失败：');
   for (const failure of failures) console.error(`- ${failure}`);
   console.error(
-    '修复：按 docs/agents/frontend/复合组件透传规范.md 实现 subComponents、测试并同步规范清单；组件独立开发时运行 `uilo-rules check --only sub-components`。',
+    '修复：按 docs/agents/frontend/复合组件透传规范.md 实现 subComponents、测试并同步规范清单；组件独立开发时运行 `uilo-agents-md check --only sub-components`。',
   );
   process.exit(1);
 }
