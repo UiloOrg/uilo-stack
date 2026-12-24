@@ -44,6 +44,8 @@
 - 响应式：布局 token px、字号 rem；禁止触屏把 `--uilo-unit` 改 rem 做整体布局缩放；页面断点 640/768/1024/1280/1536，容器断点 320/480/640/768；字号接入按 `docs/architecture/responsive-adaptation.md`。
 - GUI E2E 必须产出入口/过程/结果关键截图（焦点 `#4F7CFF`、before `#F43F5E`、after `#22C55E`）与含结论的 HTML 报告；缺失视为未完成。
 - 测试基础设施只维护在 `@uilo/test-utils`；测试文件一律放 `tests/` 并镜像被测路径，禁止在 `src/` 放 `*.test.*` / `*.spec.*`。
+- **文档同步**：新增规则或修改功能/配置后同步更新文档；接入 `@uilo/cli-docs` 的包改 `content/*.md` 等文档源后运行 `pnpm docs:gen`，提交生成物，禁止手改 README/文档站产物。
+- **国际化同步**：有 i18n 的包/项目变更文案、规则或功能时同步源语言与全部 locale key/示例，保持回退语言并通过 i18n 校验（`pnpm test:i18n` / `pnpm test:rules`）。
 - 第三方应用受配额限制（应用/版本/存储/下载/遥测保留），超限必须阻止发布。
 - 专题以 frontmatter `description` 进入索引；README 写体系说明、使用与引入，不列文件清单。
 
@@ -54,3 +56,4 @@
 3. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/testing/测试环境与纪律.md`。
 4. 临时脚本删除；测试现场按通过/失败分别处理。
 5. 未收到明确提交指令，不执行 `git commit` / `git push`；提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；不重写已推送历史。
+6. 文档生成项目改 `content/*.md` 后运行 `pnpm docs:gen` 并提交生成物（重复生成无新增 diff）；国际化项目同步源语言与全部 locale 并跑 `pnpm test:i18n`。
