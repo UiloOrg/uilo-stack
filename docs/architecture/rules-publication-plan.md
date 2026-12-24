@@ -316,3 +316,24 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 3. 英文全文翻译的优先级与范围。
 4. 定制默认不 inline；如未来确需常驻的定制，是否支持显式配置另行评估，不纳入首发方案。
 5. 项目规则定制（`custom: { target: '项目规则' }`）已纳入默认源，统一目录为 `docs/agents.project.custom/`。
+
+## 13. 治理调研结论（2026-12-24，待确认后落地）
+
+### 13.1 许可证：规则文档 CC BY 4.0 + 代码/脚本 MIT 双许可
+
+- **依据**：GitHub 官方 `github/docs` 仓采用双许可（文档/内容 CC BY 4.0，代码 MIT）；CC FAQ 不建议 CC 许可证用于软件本身，但明确可用于文档；MIT 是代码型规则/脚本的宽松选择。
+- **不选 CC BY-SA**：ShareAlike 要求派生作品同许可，会与「公开基线 + 私有自定义差异」模式冲突，并使私有定制规则在分发时被迫公开；不选 CC BY-NC / BY-ND（限制商用/改编），不选 CC0（放弃署名与控制）。
+- **落地**：公开父仓与 9 个公开主题仓根放 `LICENSE`（CC BY 4.0，适用于规则 Markdown/README）与 `LICENSE-CODE`（MIT，适用于脚本/配置/后续代码）；README 增加 License 小节与 TASL 归属说明；`@uilo/config` 等发布包维持自身 MIT 或已有许可声明；私有 `agent-rules-custom`、`agent-rules-<theme>-custom`、`agent-rules-private` 保持 `UNLICENSED`，不添加公开许可证。下游分发生成的 `AGENTS.md` 时保留来源与许可指引；CC BY 修改声明在 README/NOTICE 标注。
+
+### 13.2 贡献模式：维护者主导 + PR + DCO 1.1，不设 CLA
+
+- **依据**：GitHub Docs 推荐在 `CONTRIBUTING.md` 写贡献步骤、行为准则与沟通渠道；开源最佳实践建议以 DCO（`Signed-off-by`）确认贡献者有权按项目许可提交，避免 CLA 的额外法律摩擦；公开仓库应提供 `SECURITY.md` 并启用私密漏洞上报。
+- **公开仓**：由 UiloOrg 维护者负责合并与发版；接受外部 Issue/PR（补丁、通用化规则、错漏修正），但不接受内部项目事实、密钥、真实凭据、私有定制规则、未发布 UX 参数；所有提交需 `git commit -s`（DCO 1.1），PR 经 CI（`uilo-rules check`、规则测试、脱敏扫描）和至少 1 名维护者评审；使用模板化 PR/Issue 与维护者变更记录；建议启用 GitHub private vulnerability reporting。
+- **私有仓**：仅组织内维护者直接提交，不接受外部贡献；不公开 issue 模板或敏感漏洞细节。
+- **配套文件**：公开父仓新增 `CONTRIBUTING.md`（英文，含 DCO 文本/签署命令、规则格式与脱敏红线、评审/发版流程）、`SECURITY.md`（私密上报，不在公开 issue 贴凭据/内部信息）、`CODE_OF_CONDUCT.md`（Contributor Covenant 2.1，或明确维护者治理条款）。
+
+### 13.3 英文翻译：中文为规则正文唯一源；英文先补入口与检索，再按需做独立派生版
+
+- **依据**：Linux Kernel 要求英文为权威源、翻译不得成为 fork；GitHub Docs 以英文为源做专业本地化；GuideLLM / Mojaloop 采用英文权威 + 翻译滞后提示 + 机器翻译必须人工复核；Agent Skills 最佳实践指出 `description` 语言直接影响触发（用户请求语言与描述语言匹配）。
+- **适配本项目需求**：本地团队与私有定制层使用中文，`custom` 描述模板要求精确匹配 `项目差异：` + target `description`，直接改英文权威源会改变本地触发与定制配对；v1 保持中文规则正文为唯一权威源不动，公开仓先提供英文 README / CONTRIBUTING / SECURITY，并可在公开规则 `description` 增加英文检索关键词（同步更新私有定制 description 前缀，工具校验保持通过）。
+- **全文翻译策略（后续按需）**：不维护同目录双份规则（避免工具重复索引与双源漂移）；需要面向海外用户时，另建 `agent-rules-en` 派生仓或独立 locale 分支，按批次翻译，保留源提交/术语表/人工双语复核；高敏感 10 篇要求两名评审；译文标注 `source-commit` 与滞后提示，英文发现的问题先修中文权威源再回流翻译。v1 不阻塞发布。
