@@ -1,6 +1,6 @@
 # 开源发布范围与准备清单（2026-12-24）
 
-> 状态：范围已确认，公开发布尚未执行
+> 状态：范围已确认并完成发布前本地准备；npm 公共发布受阻于账号 2FA（EOTP），尚未正式发布
 > 关联：`docs/architecture/rules-publication-plan.md`、`docs/architecture/docs-site-matrix-plan.md`
 
 ## 1. 公共规则
@@ -13,7 +13,8 @@
   - `release` 2 篇
 - 暂不公开：`security` 4 篇、`identity` 2 篇、`desktop` 1 篇、`api` 1 篇；`docs/agents.custom` 与 `docs/agents.custom/private` 始终不公开。
 - 英文规范名仓当前仍是未验证占位内容，暂不公开；后续完成真实翻译、配对评审与脱敏后再按多语言流程开放。
-- 公开前须完成：许可证与治理文件、HTTPS `.gitmodules`、移除私有 `custom` / `private` 子模块引用、历史与全分支敏感信息扫描、GitHub Pages 启用与链接校验。
+- 已公开范围收口：父仓与 5 个已验证主题已补齐许可证/治理文件、中文 README 与 HTTPS `.gitmodules`；未验证 4 个主题仓已设为私有；`docs/agents` 本地保留未公开主题仅用于内部开发，不进入公开仓。
+- 仍待完成：历史与全分支敏感信息扫描、GitHub Pages 启用与公开文档链接 200 校验。
 - 同一 workspace 只挂载一种语言版本的公开规则，跨语言变更按 `rules-publication-plan.md` 的配对 PR 流程评审。
 
 ## 2. Kit 配套发布范围
@@ -47,12 +48,14 @@
 - 许可证与版权主体/联系邮箱确认后，统一补齐 `license`、`publishConfig.access`、README 与治理文件；不把未确认的许可证方案写入正式发布配置。
 - npm 公开 registry 与本地 Verdaccio 配置隔离，禁止把 `@uilo:registry` 指向本地源时误发布公开包；敏感 token 不入库、不写入日志。
 - 每个公开包先满足独立 clone、`pnpm install --frozen-lockfile`、构建、测试、类型检查、lint 与文档生成；同版本覆盖重发以内容指纹判定。
+- 本期 100 个公开候选包版本已统一升级到 `1.0.0`，内部依赖范围统一为 `^1.0.0`，补齐 MIT 许可证、`publishConfig.access=public`、lockfile，并移除文档 `since` 元数据；构建与本地 registry 发布演练通过。
 - 文档站部署后再验证 npm / GitHub README 中的文档链接返回 200，避免公开 404 链接。
 
 ## 5. 待执行项
 
-- [ ] 按第 1 节范围收口公开规则仓与父仓 README / `.gitmodules`，并校验公开仓库独立 clone。
-- [ ] 完成公共规则多语言翻译与配对评审后再决定英文仓公开。
-- [ ] 为第 2 节各包补齐许可证、`publishConfig`、锁文件与发布门禁检查。
-- [ ] 清理 `@uilo/cli-publish`、`@uilo/docs-theme` 的公开包准备项（保留内部使用）。
-- [ ] 完成 npm 公开源发布演练与公开 npm 包验收。
+- [x] 按第 1 节范围收口公开规则仓与父仓 README / `.gitmodules`；公开父仓与 5 个主题已接入许可证、治理文件与 HTTPS 地址，未验证的 4 个主题仓已设为 private。
+- [ ] 完成公共规则多语言翻译与配对评审后再决定英文仓公开（英文仓未创建）。
+- [x] 为第 2 节 100 个包补齐 MIT 许可证、`publishConfig.access=public`、`1.0.0` 版本、内部 `^1.0.0` 依赖、lockfile、构建与本地 Verdaccio 发布演练；文档 `since` 元数据已移除。
+- [x] 清理 `@uilo/cli-publish`、`@uilo/docs-theme` 的公开包准备项（保留内部使用，未升级/未纳入公开包范围）。
+- [ ] 完成 npm 公开源正式发布与公开 npm 包验收；当前阻塞：公共 registry 返回 `EOTP`，需要账号在浏览器完成 2FA 后重试。
+- [ ] 完成公开仓库独立 clone / 安装验收（依赖公开 npm 包先发布）、GitHub Pages 启用与文档链接 200 校验、公共仓库敏感历史扫描。

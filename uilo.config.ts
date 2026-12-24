@@ -11,7 +11,6 @@ export default defineUiloConfig({
       siteId: 'root',
       sitePath: '/',
       category: { 'zh-CN': '方案', 'en-US': 'Stack' },
-      since: '0.1.0',
     },
   },
 });
