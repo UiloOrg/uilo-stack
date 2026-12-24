@@ -45,7 +45,7 @@
 
 ## 4. 发布前通用门禁
 
-- 许可证与版权主体/联系邮箱确认后，统一补齐 `license`、`publishConfig.access`、README 与治理文件；不把未确认的许可证方案写入正式发布配置。
+- 许可证统一为：代码、工具与 Kit 包采用 MIT（版权 `UiloOrg contributors`）；公共规则文档采用 CC BY 4.0，规则仓脚本采用 MIT；安全联系使用 GitHub Security Advisory，不公开个人邮箱。
 - npm 公开 registry 与本地 Verdaccio 配置隔离，禁止把 `@uilo:registry` 指向本地源时误发布公开包；敏感 token 不入库、不写入日志。
 - 每个公开包先满足独立 clone、`pnpm install --frozen-lockfile`、构建、测试、类型检查、lint 与文档生成；同版本覆盖重发以内容指纹判定。
 - 本期 100 个公开候选包版本已统一升级到 `1.0.0`，内部依赖范围统一为 `^1.0.0`，补齐 MIT 许可证、`publishConfig.access=public`、lockfile，并移除文档 `since` 元数据；构建与本地 registry 发布演练通过。
