@@ -62,7 +62,7 @@
     "test:units": "pnpm --filter @uilo/kit units:check",
     "typecheck": "turbo run typecheck",
     "verify:components": "node scripts/verify-component-install.mjs",
-    "site:dev": "vitepress dev site",
+    "site:dev": "vitepress dev site --host 0.0.0.0 --port 5176 --strictPort",
     "site:build": "vitepress build site"
   },
   "devDependencies": {

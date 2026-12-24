@@ -1,6 +1,6 @@
 # 规则拆分与公开方案（0.4.0 最终版）
 
-> 状态：已实施（2026-12-23）
+> 状态：已实施（2026-12-23）；公开执行范围按 2026-12-24 收口，见 `docs/architecture/open-source-publication-plan.md`
 > 基准：`@uilo/cli-agents-md` 0.4.0+（含 `rules.custom` 与 `rules.limit`）、`@uilo/config` 0.2.21+ 的 `uilo.config.*` `rules` 配置模型
 > 目标：通用规则按 9 个主题子仓公开，用户通过 submodule 接入；本项目使用「公开规则 + 私有定制」，规则效果不变
 > 关联：`docs/agents/README.md`、`docs/agents/core/规则体系.md`、`docs/agents/core/规则维护.md`
