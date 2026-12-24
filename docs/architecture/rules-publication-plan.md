@@ -337,3 +337,59 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 - **依据**：Linux Kernel 要求英文为权威源、翻译不得成为 fork；GitHub Docs 以英文为源做专业本地化；GuideLLM / Mojaloop 采用英文权威 + 翻译滞后提示 + 机器翻译必须人工复核；Agent Skills 最佳实践指出 `description` 语言直接影响触发（用户请求语言与描述语言匹配）。
 - **适配本项目需求**：本地团队与私有定制层使用中文，`custom` 描述模板要求精确匹配 `项目差异：` + target `description`，直接改英文权威源会改变本地触发与定制配对；v1 保持中文规则正文为唯一权威源不动，公开仓先提供英文 README / CONTRIBUTING / SECURITY，并可在公开规则 `description` 增加英文检索关键词（同步更新私有定制 description 前缀，工具校验保持通过）。
 - **全文翻译策略（后续按需）**：不维护同目录双份规则（避免工具重复索引与双源漂移）；需要面向海外用户时，另建 `agent-rules-en` 派生仓或独立 locale 分支，按批次翻译，保留源提交/术语表/人工双语复核；高敏感 10 篇要求两名评审；译文标注 `source-commit` 与滞后提示，英文发现的问题先修中文权威源再回流翻译。v1 不阻塞发布。
+
+## 14. 英文公开仓与中文源仓同步方案（2026-12-24，设计稿）
+
+### 14.1 仓库命名与职责
+
+| 层                     | 仓库                                                                      | 可见性                            | 写入规则                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| 英文公开（海外主品牌） | `UiloOrg/agent-rules`、`UiloOrg/agent-rules-<theme>`（9 个）              | public                            | 规则正文由同步机器人生成并开 PR；`main` 受保护；英文 `README/LICENSE/CONTRIBUTING/SECURITY` 维护在英文仓 |
+| 中文唯一编辑源         | `UiloOrg/agent-rules-zh`、`UiloOrg/agent-rules-<theme>-zh`（9 个）        | private（可后续单独开放中文镜像） | 维护者/内部 Agent 只改中文源；本地 Uilo 项目 `docs/agents` 挂中文源                                      |
+| Uilo 私有差异          | `agent-rules-custom`、`agent-rules-<theme>-custom`、`agent-rules-private` | private                           | 保持不变，只与中文源同 ID 配对                                                                           |
+| 同步编排               | 私有 `agent-rules-sync`（或中文父仓 Actions + 状态仓）                    | private                           | 持有读中文源、写英文仓、开/更新 PR、设置状态检查的凭据                                                   |
+
+- **英文仓不带 `-en`**：规范名 `agent-rules` / `agent-rules-<theme>` 永久归英文公开仓，面向海外搜索、README、GitHub Pages 与 npm 文档；中文源统一带 `-zh`，避免与英文品牌争抢主仓名。
+- **本地行为不变**：项目 `docs/agents` 从英文仓改挂 `agent-rules-zh`（中文内容、ID、description 均不变）；`docs/agents.custom` 仍挂 `agent-rules-custom`，`项目差异：` 前缀与现有私有规则零改动。
+- **不采用同仓双分支**：chinese/english 分支混合会被 default branch、shallow clone、submodule gitlink 与发布标签混用干扰；独立仓库边界更清晰。
+- **英文仓不出现中文源**：英文用户只挂英文仓；同一 workspace 禁止同时挂中英文两套规则，避免同 ID 重复索引。
+
+### 14.2 防遗漏同步架构
+
+1. **单一写入源**：只允许在 `*-zh` 仓库 `main` 修改规则正文；英文仓受保护，仅允许同步机器人 PR 合并；英文仓 README 写明「rules are generated from the Chinese source; rule edits are ported to source first」。
+2. **中央清单 + 逐文件指纹**：同步状态仓维护 `repos.json`（10 对源/目标仓）、`glossary-en.json`、`translation-memory.json` 与 `state/<theme>.json`：每条规则记录 `path`、`sourceCommit`、`sourceSha256`、`targetSha256`、`status`（pending/needs-review/approved/stale）、`reviewers`、`reviewedAt`、`targetCommit`。禁止把同步元数据塞进规则 frontmatter（违反 Agent Skill 字段约束）。
+3. **权限与触发**：
+   - 规则正文唯一入口为 `*-zh` main；同步作业以 `schedule`（每 15–30 分钟）为主，`workflow_dispatch`、源仓 `repository_dispatch`/webhook 为加速；**不以事件为唯一依据**，定时对账兜底 webhook 丢失。
+   - 对账读取中文源 10 个仓的实时默认分支（不只看父仓 submodule 指针）；同时核对中文父仓 9 个 submodule gitlink 是否落后于各主题仓 main，若落后自动开中文父仓指针 PR。
+   - 对账比对全量文件清单而非只看 diff：每个中文规则 Markdown 必须在英文仓存在同相对路径、同文档 ID；多文件、少文件、ID 变化均判失败；README/AGENTS/非规则文件排除。
+4. **翻译与评审**：
+   - 机器人只翻译发生变化的规则；先按英文术语表生成草案，保留 Markdown 结构、代码块、命令、链接、frontmatter `name`（不变）并翻译 `description`；同一 source SHA 只生成一次，已有 PR 则增补/重写并让旧批准失效。
+   - 英文仓 PR 必须通过 `uilo-rules check --only rules`、英文规则 `rules.limit` 正文预算（英文通常更长，超限必须拆分）、链接/ID/名称唯一与脱敏扫描；高敏感 10 篇要求 2 名评审（内容 + 英文），其余至少 1 名双语维护者评审；未评审不得合入英文 main。
+   - 英文 PR 被拒或超过 3 个工作日未合入：同步作业创建/更新 `l10n-drift` issue 并标红状态，周报汇总；禁止只发 PR 不跟踪。
+   - 英文仓接受的 Issue/PR 由维护者先回写中文源（或术语/表达修订到译文），再触发同步；英文仓直接改生成规则不会被合并，避免双源。
+5. **发布耦合门禁**：
+   - 发布以「语言对」为单位：英文 tag / release 前检查 10 对仓 `status=approved`、`sourceSha256` 与中文源发布快照一致、英文父仓 9 个 submodule 指针与英文主题仓一致；任一不满足发布失败。
+   - 建议同一版本号 `vX.Y.Z` 同时标记英文父仓与中文父仓（或中文 release manifest 记录 English 对应 SHA）；英文发布 PR 合入后再打 tag；本地 Uilo 项目 pin 中文对应 SHA，外部用户 pin 英文 tag。
+   - 发布报告输出 `@uilo/config`/规则测试、英文 `AGENTS.md` 构建与 `rules-check`、文件数/字节预算、翻译清单完整率（必须 100%）。
+
+### 14.3 反遗漏闭环（四道检查）
+
+- **推送时**：中文源 main 变化被 sync 调度捕获（即使 webhook 丢失，15–30 分钟定时兜底）。
+- **合并前**：英文仓 PR 受保护，禁止直接写 main；校验翻译后规则与 `sourceSha256` 一致；过期 PR 会被机器人更新并清除旧批准。
+- **发布前**：语言对发布门禁强制检查全量清单、父仓指针、评审状态与英文预算，缺一即失败。
+- **持续审计**：定时扫描 + 周报 + `l10n-drift` issue；任何 pending/stale 超过阈值都可见；可追加 `pnpm rules:l10n:status --strict` 到内部 CI。
+
+### 14.4 迁移步骤（后续执行）
+
+1. **冻结与改名**：为当前中文公开规则快照打 tag/备份；将现有 `agent-rules` 与 9 个公开主题仓改名为 `-zh`（建议先转为 private），创建 `agent-rules-zh` 父仓/主题指针；同步更新本地与 116 个业务仓 `docs/agents` 的 `.gitmodules` URL/分支到 `-zh`，确认本地规则行为等价。
+2. **建英文规范名仓**：在规范名 `agent-rules` / `agent-rules-<theme>` 建英文仓（先 private 占位，海外发布前切 public，避免中文旧内容进入英文品牌）；写入英文 README/治理文件模板。
+3. **初始化同步**：建立 `agent-rules-sync`、术语表与首版英文翻译；32 篇公开通用基线全部机翻草案 + 人工双语复核（敏感 10 篇双评审），通过英文仓 `rules-check` 与 `rules.limit` 后发布首批英文 tag。
+4. **常驻运行**：启用 schedule/webhook、branch protection、required checks、release 门禁、drift issue；本地/公开文档安装命令分别指向 `-zh` 与英文规范名仓。
+5. **验收**：改一条中文规则 → 自动英文 PR 出现 → 未评审时发布门禁失败 → 评审合并后英文 `AGENTS.md` 与规则校验通过 → 配对 tag 发布；再验证 Webhook 关闭时定时对账仍能发现差异。
+
+### 14.5 待确认项
+
+1. 中文源 `*-zh` 最终是否保持 private，或另开公开只读中文镜像。
+2. 英文初始发布节奏：32 篇全部评审完成后一次公开，还是按主题分批公开。
+3. 翻译生成工具/术语表维护人，以及高敏感 10 篇的 2 名评审角色与响应时限。
+4. 同步间隔（建议 15–30 分钟）与 drift 超时阈值（建议 3 个工作日）。
