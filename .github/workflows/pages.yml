@@ -28,7 +28,7 @@ jobs:
           node-version: 24
           cache: pnpm
           cache-dependency-path: .github/pages-deps/pnpm-lock.yaml
-      - run: pnpm --dir .github/pages-deps install --ignore-workspace --frozen-lockfile
+      - run: pnpm --dir .github/pages-deps install --ignore-workspace --frozen-lockfile --ignore-scripts
       - run: |
           ln -s "$PWD/.github/pages-deps/node_modules" node_modules
           ./node_modules/.bin/vitepress build site
