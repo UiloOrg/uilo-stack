@@ -131,9 +131,7 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     return posixRel;
   };
 
-  const agentRulesUrl = (theme) => `git@github.com:UiloOrg/agent-rules-${theme}-zh.git`;
-  const customRulesUrl = (theme) => `git@github.com:UiloOrg/agent-rules-${theme}-custom.git`;
-  const privateRulesUrl = 'git@github.com:UiloOrg/agent-rules-private.git';
+  const agentRulesUrl = (theme) => `https://github.com/UiloOrg/agent-rules-${theme}-zh.git`;
 
   const ensureSubmoduleDecl = (subRepo, rel, url, name = rel.split(path.sep).join('/')) => {
     const posixRel = rel.split(path.sep).join('/');
@@ -252,6 +250,18 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     actions.push(`取消排除软链 ${relOf(path.join(subRepo, rel))}`);
   };
 
+  const ensureExclude = (subRepo, rel) => {
+    if (dryRun) return;
+    const entry = excludeEntry(rel);
+    const content = readExclude(subRepo);
+    const lines = content.split('\n');
+    if (lines.some((line) => line.trim() === entry)) return;
+    const next = `${content.trimEnd()}${content.trim() ? '\n' : ''}${entry}\n`;
+    fs.mkdirSync(path.dirname(excludeFile(subRepo)), { recursive: true });
+    fs.writeFileSync(excludeFile(subRepo), next);
+    actions.push(`排除本地软链 ${relOf(path.join(subRepo, rel))}`);
+  };
+
   const PUBLIC_PREFIX = path.join('docs', 'agents');
   const CUSTOM_PREFIX = path.join('docs', 'agents.custom');
 
@@ -262,8 +272,8 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
         kind,
         theme,
         rel,
+        localOnly: true,
         sourceAbs: path.join(customRulesRoot, theme),
-        url: customRulesUrl(theme),
         name: rel.split(path.sep).join('/'),
       };
     }
@@ -273,8 +283,8 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
         kind,
         theme: 'private',
         rel,
+        localOnly: true,
         sourceAbs: path.join(customRulesRoot, 'private'),
-        url: privateRulesUrl,
         name: rel.split(path.sep).join('/'),
       };
     }
@@ -340,7 +350,7 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     }
     clearIgnore(subRepo, rel);
     clearExclude(subRepo, rel);
-    if (dryRun) return;
+    if (dryRun || entry.localOnly) return;
     if (isSubmodule(subRepo, rel))
       run(subRepo, 'git', ['submodule', 'update', '--init', '--', rel]);
   };
@@ -350,7 +360,12 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     const linkPath = path.join(subRepo, rel);
     const target = entry.sourceAbs;
     if (!isSymlink(linkPath)) {
-      if (isSubmodule(subRepo, rel) && fs.existsSync(path.join(linkPath, 'README.md'))) return;
+      if (
+        !entry.localOnly &&
+        isSubmodule(subRepo, rel) &&
+        fs.existsSync(path.join(linkPath, 'README.md'))
+      )
+        return;
       fail(`${relOf(linkPath)} 既不是软链也不是已初始化的规则 submodule`);
       return;
     }
@@ -361,6 +376,15 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
     }
     if (actual !== resolvePath(target)) {
       fail(`${relOf(linkPath)} 指向错误`);
+      return;
+    }
+    if (entry.localOnly) {
+      const excluded = readExclude(subRepo)
+        .split('\n')
+        .some((line) =>
+          [excludeEntry(rel), '/docs/agents.custom/', '/docs/agents.custom'].includes(line.trim()),
+        );
+      if (!excluded) fail(`${relOf(linkPath)} 未加入本地 info/exclude`);
       return;
     }
     if (!hasSubmoduleDecl(subRepo, rel)) {
@@ -375,6 +399,11 @@ export function createRulesLinker({ root, mode = 'link', dryRun = false, strict 
   const applyEntry = (subRepo, entry) => {
     if (mode === 'restore') return restoreOne(subRepo, entry);
     if (mode === 'check') return checkOne(subRepo, entry);
+    if (entry.localOnly) {
+      linkOne(subRepo, entry);
+      if (isSymlink(path.join(subRepo, entry.rel))) ensureExclude(subRepo, entry.rel);
+      return;
+    }
     ensureSubmoduleDecl(subRepo, entry.rel, entry.url, entry.name);
     linkOne(subRepo, entry);
     if (!isSymlink(path.join(subRepo, entry.rel))) return;

@@ -79,7 +79,7 @@ test('创建相对软链并指向根仓规则', async () => {
   });
 });
 
-test('创建定制主题与私有规则软链并注册 submodule', async () => {
+test('创建定制主题与私有规则本地软链并加入 info/exclude', async () => {
   await withTemp(async (root) => {
     await writeRules(root, ['core']);
     await writeCustomRules(root, ['core']);
@@ -92,15 +92,16 @@ test('创建定制主题与私有规则软链并注册 submodule', async () => {
     const privateLink = join(shell, 'docs/agents.custom/private');
     assert.equal(realpathSync(customLink), realpathSync(join(root, 'docs/agents.custom/core')));
     assert.equal(realpathSync(privateLink), realpathSync(join(root, 'docs/agents.custom/private')));
-    const modules = await import('node:fs/promises').then(({ readFile }) =>
-      readFile(join(shell, '.gitmodules'), 'utf8'),
-    );
-    assert.match(modules, /path = docs\/agents\.custom\/core[\s\S]*agent-rules-core-custom\.git/);
-    assert.match(modules, /path = docs\/agents\.custom\/private[\s\S]*agent-rules-private\.git/);
+    const { readFile } = await import('node:fs/promises');
+    const modules = await readFile(join(shell, '.gitmodules'), 'utf8');
+    assert.doesNotMatch(modules, /docs\/agents\.custom/);
     assert.match(
       modules,
-      /path = docs\/agents\/core\n\turl = git@github\.com:UiloOrg\/agent-rules-core-zh\.git/,
+      /path = docs\/agents\/core\n\turl = https:\/\/github\.com\/UiloOrg\/agent-rules-core-zh\.git/,
     );
+    const exclude = await readFile(join(shell, '.git/info/exclude'), 'utf8');
+    assert.match(exclude, /^\/docs\/agents\.custom\/core$/m);
+    assert.match(exclude, /^\/docs\/agents\.custom\/private$/m);
 
     const again = createRulesLinker({ root }).run();
     assert.equal(again.actions.length, 0);

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Uilo Stack：Electron 运行时共享 + 子应用独立原生入口的桌面应用平台",
+  "description": "Uilo Stack: desktop application platform with a shared Electron runtime and independent native entry points for child apps",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=24"
@@ -47,7 +47,7 @@
     "test": "turbo run test",
     "test:coverage": "node scripts/coverage.mjs",
     "test:deploy": "node --test tests/deploy/deploy.test.mjs",
-    "test:docs": "node scripts/docs-coverage.mjs --check",
+    "test:docs": "node scripts/docs-coverage.mjs --check && node scripts/check-docs-language.mjs && node --test tests/scripts/docs-language.test.mjs",
     "test:e2e": "pnpm test:e2e:launcher && pnpm test:e2e:kit",
     "test:e2e:kit": "pnpm --filter @uilo/test-utils build && pnpm --filter @uilo/kit test:e2e",
     "test:e2e:launcher": "pnpm --filter @uilo/test-utils build && pnpm --filter @uilo/shared build && pnpm --filter @uilo/cli-build build && pnpm --filter @uilo/launcher test:e2e",
@@ -55,7 +55,7 @@
     "test:integration": "node --test tests/integration/admin-telemetry.test.mjs",
     "test:ops": "node --test tests/ops/backup.test.mjs",
     "test:release:gate": "node scripts/release-gate.mjs",
-    "test:repo": "node --test tests/scripts/repo-check.test.mjs tests/scripts/registry.test.mjs tests/scripts/publish-internal.test.mjs tests/scripts/verify-component-install.test.mjs tests/scripts/focus-ring.test.mjs",
+    "test:repo": "node --test tests/scripts/repo-check.test.mjs tests/scripts/registry.test.mjs tests/scripts/publish-internal.test.mjs tests/scripts/verify-component-install.test.mjs tests/scripts/focus-ring.test.mjs tests/scripts/docs-language.test.mjs",
     "test:rules": "node packages/cli/packages/agents-md/src/cli.mjs check --only rules,agents --workspace --root . && node scripts/rules-link.mjs --check && pnpm --filter @uilo/config test && pnpm --filter @uilo/cli-agents-md test && node --test tests/scripts/rules-config.test.mjs tests/scripts/rules-link.test.mjs tests/scripts/rules-check.test.mjs tests/scripts/rules-index.test.mjs tests/scripts/rules-agents.test.mjs && pnpm --filter @uilo/kit check:components && pnpm --filter @uilo/kit check:global-pseudo",
     "test:sub-components": "node scripts/check-sub-components.mjs && node --test packages/cli/packages/config/tests/rules/sub-components.test.mjs",
     "test:tokens": "node packages/kit/packages/commons/tokens/scripts/generate-token-types.mjs --check && node scripts/check-tokens.mjs && node scripts/check-focus-ring.mjs",

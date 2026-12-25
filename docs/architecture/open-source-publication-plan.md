@@ -1,6 +1,6 @@
 # 开源发布范围与准备清单（2026-12-24）
 
-> 状态：范围已确认并完成发布前本地准备；npm 公共发布受阻于账号 2FA（EOTP），尚未正式发布
+> 状态：范围已确认；100 个公开包 `1.0.0` 已发布到公共 npm，英文文档/元数据清理、敏感历史扫描与公开仓私有规则子模块清理已完成；待完成 102 个仓库切 public、GitHub Pages 启用与链接 200 校验、公开仓库独立 clone / 安装验收
 > 关联：`docs/architecture/rules-publication-plan.md`、`docs/architecture/docs-site-matrix-plan.md`
 
 ## 1. 公共规则
@@ -57,5 +57,7 @@
 - [ ] 完成公共规则多语言翻译与配对评审后再决定英文仓公开（英文仓未创建）。
 - [x] 为第 2 节 100 个包补齐 MIT 许可证、`publishConfig.access=public`、`1.0.0` 版本、内部 `^1.0.0` 依赖、lockfile、构建与本地 Verdaccio 发布演练；文档 `since` 元数据已移除。
 - [x] 清理 `@uilo/cli-publish`、`@uilo/docs-theme` 的公开包准备项（保留内部使用，未升级/未纳入公开包范围）。
-- [ ] 完成 npm 公开源正式发布与公开 npm 包验收；当前阻塞：公共 registry 返回 `EOTP`，需要账号在浏览器完成 2FA 后重试。
-- [ ] 完成公开仓库独立 clone / 安装验收（依赖公开 npm 包先发布）、GitHub Pages 启用与文档链接 200 校验、公共仓库敏感历史扫描。
+- [x] 完成 npm 公开源正式发布与公开 npm 包验收：100 个包通过 staged publishing 暂存并由账号 2FA 批量审批发布，公共 registry 均存在 `1.0.0` 版本，暂存区已清空。
+- [x] 完成公共仓库敏感历史扫描：108 个仓库全历史/全分支仅命中测试常量 `integration-secret-at-least-32-characters`，确认非真实密钥。
+- [x] 清理公开仓私有规则子模块依赖：公开仓 `.gitmodules` 移除 `docs/agents.custom*` 并统一 HTTPS，定制/私有规则改用 `.git/info/exclude` 本地软链；英文文档/元数据清理与 `test:docs` 语言门禁已落地，品牌资源统一到 Pages 路径。
+- [ ] 完成 102 个仓库切 public、GitHub Pages 启用与文档链接 200 校验、公开仓库独立 clone / 安装验收。
