@@ -1,6 +1,6 @@
 # 开源发布范围与准备清单（2026-12-24）
 
-> 状态：100 个公开包 `1.0.0` 与 `@uilo/docs-theme` / `@uilo/cli-ci` / `@uilo/cli-i18n` `1.0.1` 已发布到公共 npm；102 个仓库已切 public，root/kit/cli GitHub Pages 已启用并通过；公开包独立 clone（badge）安装/构建/类型检查验收通过；待清理旧 npm staged 记录、Tags 与英文规则仓
+> 状态：100 个公开包 `1.0.0` 与 `@uilo/docs-theme` / `@uilo/cli-ci` / `@uilo/cli-i18n` `1.0.1`、`@uilo/cli-docs-plugins` `1.0.0` 已发布到公共 npm；102 个目标仓与 `docs-theme` / `cli-docs-plugins` 仓已切 public，root/kit/cli GitHub Pages 已启用并通过；公开包独立 clone（badge）安装/构建/类型检查验收通过；新版本发布标签已补齐并复核；待清理旧 npm staged 记录与英文规则仓
 > 关联：`docs/architecture/rules-publication-plan.md`、`docs/architecture/docs-site-matrix-plan.md`
 
 ## 1. 公共规则
@@ -30,12 +30,12 @@
 - `@uilo/cli-ci`
 - `@uilo/cli-skeleton`
 - `@uilo/test-utils`
+- 文档站配套：`@uilo/docs-theme`（`1.0.1`）与 `@uilo/cli-docs-plugins`（`1.0.0`）。
 
 暂不纳入公开包发布：
 
 - `@uilo/cli-publish`（用户确认暂时不需要）
-- `@uilo/docs-theme`（仍作为内部文档站共享主题使用，公开包发布暂时不需要）
-- `@uilo/cli` 聚合包、`@uilo/cli-create` / `cli-dev` / `cli-build` / `cli-validate`、`@uilo/cli-docs-plugins` 及未经 kit / cli 使用验证的子包
+- `@uilo/cli` 聚合包、`@uilo/cli-create` / `cli-dev` / `cli-build` / `cli-validate` 及未经 kit / cli 使用验证的子包
 - `runtime/*`、`platform/*`（除 `@uilo/i18n`）、`hub/*` 等非本期重点包
 
 ## 3. 文档站生态入口
@@ -56,9 +56,10 @@
 - [x] 按第 1 节范围收口公开规则仓与父仓 README / `.gitmodules`；公开父仓与 5 个主题已接入许可证、治理文件与 HTTPS 地址，未验证的 4 个主题仓已设为 private。
 - [ ] 完成公共规则多语言翻译与配对评审后再决定英文仓公开（英文仓未创建）。
 - [x] 为第 2 节 100 个包补齐 MIT 许可证、`publishConfig.access=public`、`1.0.0` 版本、内部 `^1.0.0` 依赖、lockfile、构建与本地 Verdaccio 发布演练；文档 `since` 元数据已移除。
-- [x] 清理 `@uilo/cli-publish`、`@uilo/docs-theme` 的公开包准备项（保留内部使用，未升级/未纳入公开包范围）。
-- [x] 完成 npm 公开源正式发布与公开 npm 包验收：100 个包通过 staged publishing 暂存并由账号 2FA 批量审批发布，公共 registry 均存在 `1.0.0` 版本，暂存区已清空。
+- [x] 补充文档站配套包：`@uilo/docs-theme` 升级 `1.0.1`（移除导致公共安装失败的 postinstall）并发布 `@uilo/cli-docs-plugins` `1.0.0`；`@uilo/cli-publish` 保留内部使用未发布。
+- [x] 完成 npm 公开源正式发布与公开 npm 包验收：100 个公开包 `1.0.0`、`@uilo/docs-theme` / `@uilo/cli-ci` / `@uilo/cli-i18n` `1.0.1` 与 `@uilo/cli-docs-plugins` `1.0.0` 均可在公共 registry 获取；公开锁文件已升级 `cli-ci` / `cli-i18n` `1.0.1`。
 - [x] 完成公共仓库敏感历史扫描：108 个仓库全历史/全分支仅命中测试常量 `integration-secret-at-least-32-characters`，确认非真实密钥。
 - [x] 清理公开仓私有规则子模块依赖：公开仓 `.gitmodules` 移除 `docs/agents.custom*` 并统一 HTTPS，定制/私有规则改用 `.git/info/exclude` 本地软链；英文文档/元数据清理与 `test:docs` 语言门禁已落地，品牌资源统一到 Pages 路径。
-- [x] 102 个仓库切 public；root/kit/cli GitHub Pages 启用并使用 docs 专用依赖构建，三站及品牌资源 200；公开包锁文件升级到 `cli-ci` / `cli-i18n` 1.0.1，badge 公开 clone 安装/构建/类型检查通过。
-- [ ] 清理旧 npm staged 记录、发布标签与英文规则仓。
+- [x] 102 个目标仓与 `docs-theme` / `cli-docs-plugins` 仓切 public；root/kit/cli GitHub Pages 启用并使用 docs 专用依赖构建，三站及品牌资源 200；公开包锁文件升级到 `cli-ci` / `cli-i18n` 1.0.1，badge 公开 clone 安装/构建/类型检查通过。
+- [x] 补齐公开包新版本远程 Git 标签（101 个公开包与 `@uilo/docs-theme`、`@uilo/cli-docs-plugins`）并复核。
+- [ ] 清理旧 npm staged 记录（需 npm 网页侧或 OTP）。
