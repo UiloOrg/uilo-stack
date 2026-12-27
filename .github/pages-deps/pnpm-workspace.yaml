@@ -1,5 +1,5 @@
 minimumReleaseAgeExclude:
-  - '@uilo/config@1.0.0'
+  - '@uilo/config@1.0.1'
   - '@uilo/docs-theme@1.0.0'
   - '@uilo/kit-checkbox@1.0.0'
   - '@uilo/kit-clipboard@1.0.0'
