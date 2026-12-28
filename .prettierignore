@@ -9,3 +9,8 @@ tests/artifacts
 docs/uilo-agents-md
 infra/registry/data
 infra/registry/backups
+docs/agents
+docs/agents.custom
+docs/agents.local
+docs/agents.project
+.kilo
