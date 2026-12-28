@@ -16,37 +16,38 @@ const homeCopy = {
   zh: {
     eyebrow: 'UILO STACK · 开源工具集',
     title: '构建桌面界面，\n整理工程知识。',
-    lead: 'Uilo 提供已经发布的开源 UI 套件与文档、规则工具链：用 @uilo/kit 搭建 Vue 3 桌面界面，用 @uilo/cli-press 生成文档站，用 @uilo/cli-agents-md 维护 Agent 规则。',
+    lead: 'Uilo 提供已经发布的开源 UI 套件与文档、规则工具链：用 @uilo/kit 搭建 Vue 3 桌面界面，用 @uilo/cli-press 生成文档站，用 @uilo/cli-agents-md 维护智能体规则。',
     actions: {
-      primary: { label: '探索 UI Kit', href: 'https://uiloorg.github.io/kit/zh-CN/' },
-      secondary: { label: 'CLI 文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
+      primary: { label: '探索组件库', href: 'https://uiloorg.github.io/kit/zh-CN/' },
+      secondary: { label: '命令行文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
       github: { label: 'GitHub', href: githubHref },
     },
-    meta: ['已发布 npm 包', 'Vue 3 + TypeScript', '中英文文档', '公开源码'],
+    meta: ['开源 npm 包', 'Vue 3 + TypeScript', '中英文文档', '公开源码'],
     published: {
-      title: '已发布的公共包',
-      badge: '已发布',
-      summary: 'UI Kit、文档生成器与 Agent 规则工具均可直接安装',
+      title: '核心开源项目',
+      badge: '开源工具',
+      orgName: 'Uilo 开源项目',
+      summary: '组件库、文档生成器与规则工具都已提供 npm 包与在线文档',
       status: '可用',
-      groupLabel: '公共 npm 包 · 已上线文档站',
+      groupLabel: '公共 npm 包与在线文档',
       packages: [
-        { mark: 'K', name: '@uilo/kit', status: '已发布' },
-        { mark: 'P', name: '@uilo/cli-press', status: '已发布' },
-        { mark: 'A', name: '@uilo/cli-agents-md', status: '已发布' },
-        { mark: 'C', name: '@uilo/config', status: '已发布' },
+        { mark: 'K', name: '@uilo/kit', status: '组件库' },
+        { mark: 'P', name: '@uilo/cli-press', status: '文档站' },
+        { mark: 'A', name: '@uilo/cli-agents-md', status: '规则工具' },
+        { mark: 'C', name: '@uilo/config', status: '工程配置' },
       ],
       footer: '文档站：uiloorg.github.io/kit · uiloorg.github.io/cli',
     },
     architecture: {
-      eyebrow: 'PUBLISHED',
-      title: '现在就可以采用的开源工具',
-      body: '首页只展示已上线的文档站与已发布的 npm 包；新的能力会在正式发布后再加入。',
+      eyebrow: '开源工具',
+      title: '一套可组合的开源工具链',
+      body: '围绕界面组件、文档生成与智能体规则，提供可以立即安装和查阅的开源工具。',
       layers: [
         {
           index: '01',
-          name: 'UI Kit',
-          body: '面向桌面界面的 Vue 3 组件与能力套件，提供在线文档、演练场、测试报告与 Agent Skill。',
-          points: ['组件 / hooks / 工具函数', '设计令牌与主题定制', 'SSR / Electron 适用'],
+          name: 'Uilo Kit',
+          body: '面向桌面界面的 Vue 3 组件与能力套件，提供在线文档、演练场、测试报告与智能体技能包。',
+          points: ['组件 / 组合式函数 / 工具函数', '设计令牌与主题定制', 'SSR / Electron 适用'],
         },
         {
           index: '02',
@@ -57,78 +58,78 @@ const homeCopy = {
         {
           index: '03',
           name: 'AGENTS.md Builder',
-          body: '@uilo/cli-agents-md 把仓库文档组织为 Agent 必读门禁与按需索引，保持入口精炼。',
+          body: '@uilo/cli-agents-md 把仓库文档组织为智能体必读门禁与按需索引，保持入口精炼。',
           points: ['规则入口生成', '只读校验', '仓库与 CI 集成'],
         },
       ],
     },
     features: {
-      eyebrow: 'WHY UILO',
-      title: '围绕已发布工具的开源基础设施',
-      body: '只介绍当前可安装、可验证的公开能力：UI Kit、文档生成与 Agent 规则工具。',
+      eyebrow: '为什么选择 Uilo',
+      title: '围绕开源工具的基础设施',
+      body: '围绕界面组件、文档生成与智能体规则，把常用能力做成可配置、可测试的公开基础设施。',
       items: [
         {
           title: '一库一仓一包',
-          body: '每个组件独立 npm 包，可单独安装、测试与升级；聚合入口只做 re-export。',
+          body: '每个组件独立 npm 包，可单独安装、测试与升级；聚合入口只做重新导出。',
         },
         {
           title: '响应式与可访问',
-          body: '容器查询与指针判定覆盖桌面与移动视口；APG 键盘、焦点、ARIA 与减少动效默认内置。',
+          body: '容器查询与指针判定覆盖桌面与移动视口；APG 键盘与焦点规范、ARIA 语义及减少动效默认内置。',
         },
         {
           title: '设计令牌与主题定制',
-          body: '语义化 tokens、深浅色同源、运行时覆盖与全局默认配置，主题和组件保持解耦。',
+          body: '语义化设计令牌、深浅色同源、运行时覆盖与全局默认配置，主题和组件保持解耦。',
         },
         {
           title: '文档站与 README 生成',
           body: 'Uilo Press 从 Markdown 与组件元数据生成文档站、README 与 API 页面，减少手写漂移。',
         },
         {
-          title: 'Agent 规则入口',
+          title: '智能体规则入口',
           body: 'AGENTS.md Builder 把常驻约束、必读门禁与按需索引分层生成，长规则可发现而不膨胀。',
         },
         {
           title: '可验证的工程交付',
-          body: '组件提供单元与真实浏览器测试报告，公共包具备类型、lint、format 与 CI 校验。',
+          body: '组件提供单元测试与真实浏览器测试报告，公共包具备类型检查、代码检查、格式化与持续集成校验。',
         },
       ],
     },
     ecosystem: {
-      eyebrow: 'ECOSYSTEM',
-      title: '已上线的文档站与工具',
-      body: '从 UI Kit、CLI 文档到这里，所有入口都对应已经发布的产品与包。',
+      eyebrow: '生态',
+      title: '文档站与工具入口',
+      body: '从组件库、命令行文档到这里，可以按需进入各个文档站与工具仓库。',
       cards: [
         {
-          eyebrow: 'UI KIT',
+          eyebrow: '组件库',
           title: '可组合的前端能力套件',
-          body: '可访问、响应式的 Vue 3 组件与 hooks，独立 npm 包交付，内置设计令牌、深色模式与全局默认配置。',
-          points: ['组件 / hooks / 工具函数', 'Design tokens 与主题定制', 'Agent Skill 与测试报告'],
+          body: '可访问、响应式的 Vue 3 组件与组合式函数，独立 npm 包交付，内置设计令牌、深色模式与全局默认配置。',
+          points: ['组件 / 组合式函数 / 工具函数', '设计令牌与主题定制', '智能体技能包与测试报告'],
           link: { label: '打开组件库', href: 'https://uiloorg.github.io/kit/zh-CN/' },
         },
         {
-          eyebrow: 'CLI',
-          title: '面向规则与文档的 CLI 工具',
-          body: 'AGENTS.md Builder 与 Uilo Press 已发布到公共 npm，把工程约定变成可执行、可校验的基础设施。',
+          eyebrow: '命令行',
+          title: '面向规则与文档的命令行工具',
+          body: 'AGENTS.md Builder 与 Uilo Press 把工程约定变成可执行、可校验的基础设施。',
           points: ['AGENTS.md Builder', 'Uilo Press 文档站', '公共 npm 包'],
-          link: { label: '打开 CLI 文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
+          link: { label: '打开命令行文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
         },
         {
-          eyebrow: 'OPEN SOURCE',
+          eyebrow: '开源',
           title: '公开源码与公共 npm 包',
-          body: '已发布的包与文档站均在 GitHub 与公共 npm 同步维护，欢迎从 Issue 与 PR 开始。',
+          body: '组件库、文档站与工具包均在 GitHub 与公共 npm 同步维护，欢迎从问题反馈与贡献代码开始。',
           points: ['公开源码与发布记录', '独立 npm 包', 'MIT 许可'],
           link: { label: '浏览 GitHub 组织', href: githubHref },
         },
       ],
     },
     quick: {
-      eyebrow: 'QUICK START',
+      eyebrow: '快速开始',
       title: '从一条安装命令开始',
-      body: '以下命令只安装已经发布到公共 npm 的包。',
+      body: '选择需要的包直接安装；完整用法见对应文档。',
       steps: [
         {
           index: '01',
-          title: '安装 UI Kit',
+          title: '安装组件库',
           body: '添加聚合包或单个组件。',
           code: 'pnpm add @uilo/kit',
         },
@@ -145,13 +146,13 @@ const homeCopy = {
           code: 'pnpm add -D @uilo/cli-agents-md @uilo/config',
         },
       ],
-      note: '完整指南、示例与 API 见 UI Kit 与 CLI 文档；未发布能力暂不在首页展示。',
+      note: '完整指南、示例与 API 见组件库与命令行文档。',
     },
     cta: {
       title: '选一个入口，马上开始。',
-      body: '从 UI Kit 开始搭建界面，或用 CLI 工具生成文档站与 Agent 规则。',
-      primary: { label: '查看 UI Kit', href: 'https://uiloorg.github.io/kit/zh-CN/' },
-      secondary: { label: '查看 CLI 文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
+      body: '从组件库开始搭建界面，或用命令行工具生成文档站与智能体规则。',
+      primary: { label: '查看组件库', href: 'https://uiloorg.github.io/kit/zh-CN/' },
+      secondary: { label: '查看命令行文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
     },
   },
   en: {
@@ -163,25 +164,27 @@ const homeCopy = {
       secondary: { label: 'CLI docs', href: 'https://uiloorg.github.io/cli/' },
       github: { label: 'GitHub', href: githubHref },
     },
-    meta: ['Published on npm', 'Vue 3 + TypeScript', 'Bilingual docs', 'Open source'],
+    meta: ['Open-source npm packages', 'Vue 3 + TypeScript', 'Bilingual docs', 'Public source'],
     published: {
-      title: 'Published packages',
-      badge: 'Published',
-      summary: 'UI Kit, the docs generator and the agent rules builder are ready to install',
-      status: 'Available',
-      groupLabel: 'Public npm packages · live docs sites',
+      title: 'Core open-source projects',
+      badge: 'Open source',
+      orgName: 'Uilo Open Source',
+      summary:
+        'UI Kit, the docs generator and the rules builder ship with npm packages and live docs',
+      status: 'Ready',
+      groupLabel: 'Public npm packages and live docs',
       packages: [
-        { mark: 'K', name: '@uilo/kit', status: 'Published' },
-        { mark: 'P', name: '@uilo/cli-press', status: 'Published' },
-        { mark: 'A', name: '@uilo/cli-agents-md', status: 'Published' },
-        { mark: 'C', name: '@uilo/config', status: 'Published' },
+        { mark: 'K', name: '@uilo/kit', status: 'UI Kit' },
+        { mark: 'P', name: '@uilo/cli-press', status: 'Docs' },
+        { mark: 'A', name: '@uilo/cli-agents-md', status: 'Rules' },
+        { mark: 'C', name: '@uilo/config', status: 'Config' },
       ],
       footer: 'Docs: uiloorg.github.io/kit · uiloorg.github.io/cli',
     },
     architecture: {
-      eyebrow: 'PUBLISHED',
-      title: 'Open-source tools available today',
-      body: 'This homepage lists only live documentation sites and published npm packages. More capabilities will be added after release.',
+      eyebrow: 'TOOLS',
+      title: 'A composable open-source toolchain',
+      body: 'Installable, well-documented tools for UI components, documentation generation and agent rules.',
       layers: [
         {
           index: '01',
@@ -213,8 +216,8 @@ const homeCopy = {
     },
     features: {
       eyebrow: 'WHY UILO',
-      title: 'Open infrastructure around published tools',
-      body: 'Only installable, verifiable capabilities are shown here: UI Kit, docs generation and the agent rules builder.',
+      title: 'Infrastructure around open-source tools',
+      body: 'Configurable, testable infrastructure for UI components, documentation and agent rules.',
       items: [
         {
           title: 'One repository and package per component',
@@ -244,8 +247,8 @@ const homeCopy = {
     },
     ecosystem: {
       eyebrow: 'ECOSYSTEM',
-      title: 'Live docs sites and tools',
-      body: 'From UI Kit and CLI docs to this site, every entry point corresponds to a published product and package.',
+      title: 'Docs sites and tooling',
+      body: 'Jump into UI Kit, CLI docs or GitHub for guides, packages and source.',
       cards: [
         {
           eyebrow: 'UI KIT',
@@ -261,14 +264,14 @@ const homeCopy = {
         {
           eyebrow: 'CLI',
           title: 'CLI tools for rules and documentation',
-          body: 'AGENTS.md Builder and Uilo Press are published on public npm, turning engineering conventions into executable, verifiable infrastructure.',
+          body: 'AGENTS.md Builder and Uilo Press turn engineering conventions into executable, verifiable infrastructure.',
           points: ['AGENTS.md Builder', 'Uilo Press docs', 'Public npm packages'],
           link: { label: 'Open CLI docs', href: 'https://uiloorg.github.io/cli/' },
         },
         {
           eyebrow: 'OPEN SOURCE',
           title: 'Open source and public npm packages',
-          body: 'Published packages and docs sites are maintained together on GitHub and public npm. Start with an issue or a PR.',
+          body: 'Components, docs sites and tooling packages are maintained together on GitHub and public npm. Start with an issue or a PR.',
           points: ['Open source and release history', 'Independent npm packages', 'MIT license'],
           link: { label: 'Browse GitHub', href: githubHref },
         },
@@ -277,7 +280,7 @@ const homeCopy = {
     quick: {
       eyebrow: 'QUICK START',
       title: 'Start with an install command',
-      body: 'These commands install only packages already published to public npm.',
+      body: 'Install the packages you need; full usage lives in the docs.',
       steps: [
         {
           index: '01',
@@ -298,7 +301,7 @@ const homeCopy = {
           code: 'pnpm add -D @uilo/cli-agents-md @uilo/config',
         },
       ],
-      note: 'Full guides, examples and API references live in the UI Kit and CLI docs; unreleased capabilities stay off this homepage.',
+      note: 'Full guides, examples and API references live in the UI Kit and CLI docs.',
     },
     cta: {
       title: 'Pick an entry point and start.',
@@ -375,7 +378,7 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
           <div class="page-stack__published-row">
             <span class="page-stack__published-mark">U</span>
             <div class="page-stack__published-copy">
-              <p class="page-stack__published-name">Uilo Open Source</p>
+              <p class="page-stack__published-name">{{ copy.published.orgName }}</p>
               <p class="page-stack__published-desc">{{ copy.published.summary }}</p>
             </div>
             <span class="page-stack__status page-stack__status--active">{{
