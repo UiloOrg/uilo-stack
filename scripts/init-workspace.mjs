@@ -34,6 +34,30 @@ if (process.argv.includes('--link')) {
   process.exit(0);
 }
 
+const i18nDir = path.join(root, 'packages', 'platform', 'i18n');
+const ensureI18nBuilt = () => {
+  if (fs.existsSync(path.join(i18nDir, 'dist', 'index.js'))) return true;
+  console.log('[init] 构建 @uilo/i18n...');
+  const args = ['--filter', '@uilo/i18n', 'run', 'build'];
+  const result = process.env.npm_execpath
+    ? spawnSync(process.execPath, [process.env.npm_execpath, ...args], {
+        cwd: root,
+        stdio: 'inherit',
+        timeout: 120_000,
+      })
+    : spawnSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', args, {
+        cwd: root,
+        stdio: 'inherit',
+        timeout: 120_000,
+      });
+  return !result.error && result.status === 0;
+};
+
+if (!ensureI18nBuilt()) {
+  console.error('[init] 构建 @uilo/i18n 失败，初始化中止。');
+  process.exit(1);
+}
+
 if (!runNode(cli, ['build', '--workspace'], '构建规则文档')) {
   console.error('[init] 构建规则文档失败，初始化中止。');
   process.exit(1);
