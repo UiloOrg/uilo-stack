@@ -30,6 +30,7 @@ const homeCopy = {
     actions: {
       primary: { label: '开始使用 AGENTS.md Builder', href: agentsGuideZh },
       secondary: { label: '查看命令参考', href: agentsRefZh },
+      uiKit: { label: '组件库', href: kitDocsZh },
       github: { label: 'GitHub', href: agentsRepoHref },
     },
     meta: ['AGENTS.md / CLAUDE.md', '正文预算 16KB', '只读校验可进 CI', 'MIT 开源'],
@@ -73,7 +74,7 @@ const homeCopy = {
       ],
     },
     features: {
-      eyebrow: '为什么主推 AGENTS.md Builder',
+      eyebrow: '为什么选择 AGENTS.md Builder',
       title: '把规则入口做成可构建、可校验的产物',
       body: '不是再写一份更长的提示词，而是用一套轻量命令行工具管住规则来源、入口预算与文档可发现性。',
       items: [
@@ -106,7 +107,7 @@ const homeCopy = {
     ecosystem: {
       eyebrow: '配套生态',
       title: '与 AGENTS.md Builder 一起使用',
-      body: '除主推的规则工具外，Uilo 还提供文档生成与界面组件能力，可按需组合。',
+      body: '围绕 AGENTS.md Builder，Uilo 还提供文档生成、界面组件与工程配置能力，可按需组合。',
       cards: [
         {
           eyebrow: 'UILO PRESS',
@@ -171,6 +172,7 @@ const homeCopy = {
     actions: {
       primary: { label: 'Start with AGENTS.md Builder', href: agentsGuideEn },
       secondary: { label: 'Command reference', href: agentsRefEn },
+      uiKit: { label: 'UI Kit', href: kitDocsEn },
       github: { label: 'GitHub', href: agentsRepoHref },
     },
     meta: [
@@ -264,7 +266,7 @@ const homeCopy = {
     ecosystem: {
       eyebrow: 'ECOSYSTEM',
       title: 'Use it with AGENTS.md Builder',
-      body: 'Alongside the main rule-building tool, Uilo offers documentation generation and UI components that compose on demand.',
+      body: 'Alongside AGENTS.md Builder, Uilo offers documentation generation, UI components and project config that compose on demand.',
       cards: [
         {
           eyebrow: 'UILO PRESS',
@@ -370,6 +372,9 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
           <a class="page-stack__action" :href="copy.actions.secondary.href">
             {{ copy.actions.secondary.label }}
           </a>
+          <a class="page-stack__link" :href="copy.actions.uiKit.href">
+            {{ copy.actions.uiKit.label }} →
+          </a>
           <a
             class="page-stack__link"
             :href="copy.actions.github.href"
@@ -450,20 +455,6 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
 
     <section class="page-stack__section">
       <header class="page-stack__section-head">
-        <p class="page-stack__eyebrow">{{ copy.features.eyebrow }}</p>
-        <h2 class="page-stack__section-title">{{ copy.features.title }}</h2>
-        <p class="page-stack__section-body">{{ copy.features.body }}</p>
-      </header>
-      <div class="page-stack__features">
-        <article v-for="item in copy.features.items" :key="item.title" class="page-stack__feature">
-          <h3 class="page-stack__feature-title">{{ item.title }}</h3>
-          <p class="page-stack__feature-body">{{ item.body }}</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="page-stack__section">
-      <header class="page-stack__section-head">
         <p class="page-stack__eyebrow">{{ copy.ecosystem.eyebrow }}</p>
         <h2 class="page-stack__section-title">{{ copy.ecosystem.title }}</h2>
         <p class="page-stack__section-body">{{ copy.ecosystem.body }}</p>
@@ -481,6 +472,20 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
             <li v-for="point in card.points" :key="point" class="page-stack__point">{{ point }}</li>
           </ul>
           <a class="page-stack__card-link" :href="card.link.href">{{ card.link.label }} →</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="page-stack__section">
+      <header class="page-stack__section-head">
+        <p class="page-stack__eyebrow">{{ copy.features.eyebrow }}</p>
+        <h2 class="page-stack__section-title">{{ copy.features.title }}</h2>
+        <p class="page-stack__section-body">{{ copy.features.body }}</p>
+      </header>
+      <div class="page-stack__features">
+        <article v-for="item in copy.features.items" :key="item.title" class="page-stack__feature">
+          <h3 class="page-stack__feature-title">{{ item.title }}</h3>
+          <p class="page-stack__feature-body">{{ item.body }}</p>
         </article>
       </div>
     </section>
