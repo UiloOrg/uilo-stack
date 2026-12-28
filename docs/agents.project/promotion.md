@@ -25,6 +25,7 @@ description: '在做 CLI/Kit 文档站与 @uilo/cli-agents-md 的推广、内容
 - 选题先看 `research.md` 的热度数据：优先痛点、方法、实测、模板、对比，不发纯工具公告。
 - 中文标题必须挂靠大词（Claude Code / Codex / Cursor / AI 编程），再带 AGENTS.md；一篇只讲一个点。
 - 文案按平台改写，禁止一稿原样群发；数据必须可核实，不编造、不夸大、不贬低竞品。
+- 标题、封面与短视频脚本按 `.kilo/skills/promotion-copywriting/SKILL.md`：可用反差/悬念/损失等钩子结构，必须内容兑现，禁止虚假数据、绝对化用语与诱导互动。
 
 ## 3. 账号身份
 
