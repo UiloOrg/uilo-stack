@@ -30,7 +30,8 @@ description: '在做 CLI/Kit 文档站与 @uilo/cli-agents-md 的推广、内容
 
 - 所有渠道账号统一 Uilo 官方身份（覆盖全部 Uilo 产品，不只 CLI）：名称 `Uilo`，头像用 `docs/marketing/assets/avatar-uilo.png`，简介含产品范围与 `uiloorg.github.io`。
 - 新账号用专用手机当前手机号注册；发现绑定旧号的遗留账号则退出换新账号，绑定当前手机号的账号直接改官方资料。
-- 账号密码、实名、证件号、验证码按公共规则 `security/凭据与密钥` 与 `security/数据与隐私` 管理：只进本机 Keychain，不进仓库、文档、日志或对话；刷脸由本人操作。
+- 实名信息、证件号、验证码按公共规则 `security/凭据与密钥` 与 `security/数据与隐私` 管理：只进本机 Keychain，不进仓库、文档、日志或对话；刷脸由本人操作。
+- 公开文档不得出现推广手机号、账号 ID、绑定关系、登录状态、设备/代理环境与进度状态；这些只放在本机规则 `docs/agents.local/`（不入库），公开文档只引用路径。
 
 ## 4. 发布与合规（红线）
 
