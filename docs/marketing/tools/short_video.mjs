@@ -1,6 +1,6 @@
 // 生成 9:16 竖屏推广短视频（1080x1920），音频用 Edge 神经语音。
 // 运行：node docs/marketing/tools/short_video.mjs [out.mp4]
-import { spawnSync } from 'node:child_process';
+import { spawnSync, execSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir, homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -12,6 +12,32 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const FFMPEG = '/opt/homebrew/bin/ffmpeg';
 const FFPROBE = '/opt/homebrew/bin/ffprobe';
 const TTS = '/tmp/ttsenv/bin/python';
+const VOICE = process.env.TTS_VOICE || 'zh-CN-XiaoxiaoNeural';
+const TTS_MODE = process.env.TTS_MODE || 'edge';
+const SF_VOICE = process.env.SF_VOICE || 'FunAudioLLM/CosyVoice2-0.5B:alex';
+const SF_INSTR =
+  process.env.SF_INSTRUCTIONS ||
+  '用兴奋、有冲击力的短视频解说语气播报，重点词加强，语速稍快，不要平铺直叙';
+const sfTTS = async (text, out, speed) => {
+  const key = execSync('security find-generic-password -s uilo-siliconflow -a apikey -w', {
+    encoding: 'utf8',
+  }).trim();
+  const res = await fetch('https://api.siliconflow.cn/v1/audio/speech', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'FunAudioLLM/CosyVoice2-0.5B',
+      voice: SF_VOICE,
+      input: text,
+      response_format: 'mp3',
+      speed,
+      instructions: SF_INSTR,
+    }),
+  });
+  if (!res.ok)
+    throw new Error('siliconflow tts ' + res.status + ' ' + (await res.text()).slice(0, 120));
+  writeFileSync(out, Buffer.from(await res.arrayBuffer()));
+};
 const EDGE = join(ROOT, '.kilo/skills/homepage-demo-video/scripts/edge-tts-ipv4.py');
 const DEMO = join(ROOT, 'packages/cli/docs/public/demos/uilo-agents-md-demo-zh-CN.mp4');
 const OUT = resolve(process.argv[2] || join(HERE, '../assets/uilo-agents-md-short-zh.mp4'));
@@ -41,33 +67,51 @@ h1 .hl{color:#fbbf24}
 const slides = [
   {
     id: 1,
-    html: `<div class="kicker">Uilo 开源 · AGENTS.md Builder</div><h1>AGENTS.md<br>越写越长？<br><span class="hl">Agent 反而不听话</span></h1><div class="sub">不是模型变笨——是入口被稀释了</div><div class="foot">30 秒讲清三层读取模型</div>`,
-    tts: 'AGENTS.md 越写越长，Agent 反而不听话了？不是模型变笨，是入口被稀释了。',
+    speed: 1.08,
+    rate: '+9%',
+    pitch: '+4Hz',
+    html: `<div class="kicker">Uilo 开源 · AGENTS.md Builder</div><h1>写满 500 行<br>Agent 还是<br><span class="hl">不听话？</span></h1><div class="sub">先别怪模型——是入口把红线稀释了！</div><div class="foot">3 层读取，把规则压进 16KB</div>`,
+    tts: '写了 500 行 AGENTS.md，Agent 还是不听话？先别怪模型——是你的入口把红线稀释了！',
   },
   {
     id: 2,
-    html: `<div class="kicker">问题</div><h1>500 行的入口<br>每次都全量加载</h1><div class="card bad"><p>✗ 红线混在无关内容里，被稀释</p></div><div class="card bad"><p>✗ 规则移到 docs/，Agent 又找不到</p></div><div class="card bad"><p>✗ 规则越全，执行反而越差</p></div>`,
-    tts: '几百行的入口，每次任务都要全量加载，红线混在无关内容里；把规则移到文档目录，Agent 又不知道有哪些文档、该读哪一份。',
+    speed: 1.03,
+    rate: '+4%',
+    pitch: '+0Hz',
+    html: `<div class="kicker">问题</div><h1>规则越全<br><span class="hl">执行越差？</span></h1><div class="card bad"><p>✗ 每次任务全量加载，红线被无关内容淹没</p></div><div class="card bad"><p>✗ 文档移进 docs/，Agent 不知道读哪份</p></div><div class="card bad"><p>✗ 入口没有预算，越写越长</p></div>`,
+    tts: '规则越写越全，效果反而越来越差？每次任务都全量加载，红线被无关内容淹没；移进 docs 目录，Agent 又不知道有哪些文档、该读哪一份！',
   },
   {
     id: 3,
-    html: `<div class="kicker">解法</div><h1>三层读取模型</h1><div class="card"><h2><span class="num">01</span>inline · 常驻正文</h2><p>红线、项目说明，直接进系统提示</p></div><div class="card"><h2><span class="num">02</span>always · 必读门禁</h2><p>绝对路径，操作前主动读取</p></div><div class="card"><h2><span class="num">03</span>按需索引</h2><p>id — description，判断相关再读</p></div><div class="card"><span class="chip">入口预算 16KB</span><span class="chip">索引不计入</span><span class="chip">check 只读</span></div>`,
-    tts: '解法是三层读取：常驻短规则写进入口；必读门禁在操作前按路径读取；其余文档进入带描述的索引，判断相关再读，入口预算十六 K B。',
+    speed: 1.0,
+    rate: '+0%',
+    pitch: '-2Hz',
+    html: `<div class="kicker">解法</div><h1>3 层读取<br>压进 <span class="hl">16KB</span></h1><div class="card"><h2><span class="num">01</span>inline · 常驻正文</h2><p>红线、项目说明，直接进系统提示</p></div><div class="card"><h2><span class="num">02</span>always · 必读门禁</h2><p>绝对路径，操作前主动读取</p></div><div class="card"><h2><span class="num">03</span>按需索引</h2><p>id — description，判断相关再读</p></div><div class="card"><span class="chip">16KB 硬预算</span><span class="chip">索引不计入</span><span class="chip">check 只读</span></div>`,
+    tts: '解法就三层：第一层 inline，红线写进入口；第二层 always，操作前按绝对路径读必读门禁；第三层按需索引，Agent 看描述判断相关再读。入口 16KB 硬预算，超了直接报错！',
   },
   {
     id: 4,
-    html: `<div class="kicker">真实演示</div><h1>先读门禁<br>再按索引找文档</h1><div class="foot" style="margin-top:0">真实编码代理会话 · 完整演示约 2 分钟</div><div class="foot">文档：uiloorg.github.io/cli</div>`,
-    tts: '这是真实的编码代理会话：先读门禁，再按任务从索引里找到需要的文档。',
+    speed: 1.02,
+    rate: '+2%',
+    pitch: '+0Hz',
+    html: `<div class="kicker">真实演示</div><h1>先读门禁<br>再按索引取文档</h1><div class="foot" style="margin-top:0">只取相关文档，不再全量加载</div><div class="foot">文档：uiloorg.github.io/cli</div>`,
+    tts: '看真实编码代理会话：先读必读门禁，再按任务从索引里只取相关文档。',
   },
   {
     id: 5,
-    html: `<div class="kicker">接入</div><h1>10 分钟接入</h1><div class="mono">$ pnpm add -D @uilo/cli-agents-md @uilo/config<br>$ pnpm exec uilo-agents-md<br>$ pnpm exec uilo-agents-md check</div><div class="foot">零配置可用 · check 只读可进 CI · MIT 开源</div>`,
-    tts: '一个命令接入：安装，生成，再用 check 做只读校验，可以直接放进 CI。',
+    speed: 1.05,
+    rate: '+3%',
+    pitch: '+2Hz',
+    html: `<div class="kicker">接入</div><h1>2 分钟接入<br>3 条命令</h1><div class="mono">$ pnpm add -D @uilo/cli-agents-md @uilo/config<br>$ pnpm exec uilo-agents-md<br>$ pnpm exec uilo-agents-md check</div><div class="foot">零配置可用 · check 可进 CI · MIT 开源</div>`,
+    tts: '接入只要两分钟：安装、构建，再用 check 做只读校验，直接放进 CI！',
   },
   {
     id: 6,
-    html: `<div class="kicker">Uilo · 开源 MIT</div><h1>把规则收进<br><span class="hl">16KB 入口</span></h1><div class="card"><p style="font-size:44px;color:#f8fafc">文档 <b>uiloorg.github.io/cli</b><br>GitHub <b>UiloOrg/cli-agents-md</b></p></div><div class="big">你的 AGENTS.md 现在多少行？<br>评论区聊聊</div>`,
-    tts: '开源 MIT，文档在 uiloorg 点 github 点 io。你的 AGENTS.md 现在多少行？评论区聊聊。',
+    speed: 1.08,
+    rate: '+8%',
+    pitch: '+5Hz',
+    html: `<div class="kicker">Uilo · 开源 MIT</div><h1>把规则收进<br><span class="hl">16KB 入口</span></h1><div class="card"><p style="font-size:44px;color:#f8fafc">文档 <b>uiloorg.github.io/cli</b><br>GitHub <b>UiloOrg/cli-agents-md</b></p></div><div class="big">你的 AGENTS.md 现在多少行？<br>评论区告诉我！</div>`,
+    tts: '开源 MIT，文档地址 uiloorg 点 github 点 io。你的 AGENTS.md 现在多少行？评论区告诉我！',
   },
 ];
 
@@ -97,13 +141,29 @@ try {
     );
     if (r.status !== 0 || !existsSync(png)) throw new Error(`slide ${s.id} failed`);
     const mp3 = join(tmp, `a${s.id}.mp3`);
-    const t = spawnSync(
-      TTS,
-      [EDGE, '--voice', 'zh-CN-XiaoxiaoNeural', '--out', mp3, '--text', s.tts],
-      { timeout: 60000 },
-    );
-    if (t.status !== 0 || !existsSync(mp3))
-      throw new Error(`tts ${s.id} failed: ${String(t.stderr).slice(0, 200)}`);
+    if (TTS_MODE === 'siliconflow') {
+      await sfTTS(s.tts, mp3, s.speed || 1.04);
+    } else {
+      const t = spawnSync(
+        TTS,
+        [
+          EDGE,
+          '--voice',
+          VOICE,
+          '--rate',
+          s.rate || '+0%',
+          '--pitch',
+          s.pitch || '+0Hz',
+          '--out',
+          mp3,
+          '--text',
+          s.tts,
+        ],
+        { timeout: 60000 },
+      );
+      if (t.status !== 0 || !existsSync(mp3))
+        throw new Error(`tts ${s.id} failed: ${String(t.stderr).slice(0, 200)}`);
+    }
     const d = parseFloat(
       spawnSync(
         FFPROBE,
