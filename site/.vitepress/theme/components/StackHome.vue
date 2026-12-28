@@ -10,94 +10,93 @@ const { logo } = docsSiteBrand('root');
 const markLight = logo.light;
 const markDark = logo.dark;
 
-const architectureHref = 'https://github.com/UiloOrg/uilo-stack/blob/main/docs/architecture.md';
 const githubHref = 'https://github.com/UiloOrg';
 
 const homeCopy = {
   zh: {
-    eyebrow: 'UILO STACK · 开源桌面应用平台',
-    title: 'Electron 只装一份，\n每个子应用独立生长。',
-    lead: 'Uilo 把运行时、安装更新、账号会话与平台能力收进一个 Launcher。子应用只带原生引导壳和资源包，安装更轻、更新更快、边界更清晰。',
+    eyebrow: 'UILO STACK · 开源工具集',
+    title: '构建桌面界面，\n整理工程知识。',
+    lead: 'Uilo 提供已经发布的开源 UI 套件与文档、规则工具链：用 @uilo/kit 搭建 Vue 3 桌面界面，用 @uilo/cli-press 生成文档站，用 @uilo/cli-agents-md 维护 Agent 规则。',
     actions: {
       primary: { label: '探索 UI Kit', href: 'https://uiloorg.github.io/kit/zh-CN/' },
       secondary: { label: 'CLI 文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
-      architecture: { label: '架构设计', href: architectureHref },
       github: { label: 'GitHub', href: githubHref },
     },
-    meta: ['单一 Electron 运行时', '按 appId 隔离', '内容指纹更新', 'TypeScript + Zod'],
-    runtime: {
-      title: 'Launcher · 运行时基座',
-      badge: '单运行时',
-      launcher: 'Electron、安装更新、本地注册表与隔离调度',
-      status: '运行中',
-      isolation: 'isolated 进程 · 按 appId 独立调度',
-      apps: [
-        { mark: 'H', name: 'Uilo Hub', status: '已安装' },
-        { mark: 'M', name: 'Market', status: '运行中' },
-        { mark: 'N', name: 'Notes', status: '已安装' },
+    meta: ['已发布 npm 包', 'Vue 3 + TypeScript', '中英文文档', '公开源码'],
+    published: {
+      title: '已发布的公共包',
+      badge: '已发布',
+      summary: 'UI Kit、文档生成器与 Agent 规则工具均可直接安装',
+      status: '可用',
+      groupLabel: '公共 npm 包 · 已上线文档站',
+      packages: [
+        { mark: 'K', name: '@uilo/kit', status: '已发布' },
+        { mark: 'P', name: '@uilo/cli-press', status: '已发布' },
+        { mark: 'A', name: '@uilo/cli-agents-md', status: '已发布' },
+        { mark: 'C', name: '@uilo/config', status: '已发布' },
       ],
-      footer: 'refreshToken 仅存 Launcher safeStorage，不下发渲染端',
+      footer: '文档站：uiloorg.github.io/kit · uiloorg.github.io/cli',
     },
     architecture: {
-      eyebrow: 'ARCHITECTURE',
-      title: '一套运行时，三层清晰边界',
-      body: 'Launcher 是唯一携带 Electron 运行时的程序；Hub 负责元数据、分发与账号；子应用保持原生入口，只关心业务与资源。',
+      eyebrow: 'PUBLISHED',
+      title: '现在就可以采用的开源工具',
+      body: '首页只展示已上线的文档站与已发布的 npm 包；新的能力会在正式发布后再加入。',
       layers: [
         {
           index: '01',
-          name: 'Hub',
-          body: '应用元数据、资源与安装包分发、账号会话、遥测汇聚；角色权限与审计内建。',
-          points: ['应用与版本发布', '分发与配额', '账号与遥测'],
+          name: 'UI Kit',
+          body: '面向桌面界面的 Vue 3 组件与能力套件，提供在线文档、演练场、测试报告与 Agent Skill。',
+          points: ['组件 / hooks / 工具函数', '设计令牌与主题定制', 'SSR / Electron 适用'],
         },
         {
           index: '02',
-          name: 'Launcher',
-          body: '唯一 Electron 运行时，负责安装卸载、更新回滚、本地注册表与 isolated 进程调度。',
-          points: ['增量更新与回滚', '单实例 / 单窗口', '能力白名单与 bridge'],
+          name: 'Uilo Press',
+          body: '@uilo/cli-press 从 Markdown 与组件元数据生成 README、API 文档站与更新日志。',
+          points: ['文档站生成', '共享主题与插件', '多语言支持'],
         },
         {
           index: '03',
-          name: 'Child app',
-          body: '独立原生壳 + resources 目录，只唤起 Launcher；业务能力从 SDK 与 bridge 获取。',
-          points: ['原生壳轻量启动', 'resources 资源包', 'appId + scope 权限'],
+          name: 'AGENTS.md Builder',
+          body: '@uilo/cli-agents-md 把仓库文档组织为 Agent 必读门禁与按需索引，保持入口精炼。',
+          points: ['规则入口生成', '只读校验', '仓库与 CI 集成'],
         },
       ],
     },
     features: {
       eyebrow: 'WHY UILO',
-      title: '为长期运行的桌面应用而设计',
-      body: '不是再包一层 Electron，而是把安装、更新、隔离与能力边界做成平台基础设施。',
+      title: '围绕已发布工具的开源基础设施',
+      body: '只介绍当前可安装、可验证的公开能力：UI Kit、文档生成与 Agent 规则工具。',
       items: [
         {
-          title: '一份运行时，零重复打包',
-          body: 'Launcher 是唯一 Electron 程序；子应用只带原生壳与 resources，显著减少安装体积与升级碎片。',
+          title: '一库一仓一包',
+          body: '每个组件独立 npm 包，可单独安装、测试与升级；聚合入口只做 re-export。',
         },
         {
-          title: '默认隔离的进程模型',
-          body: '每个子应用按 appId 单实例、默认单窗口；独立进程调度，单个应用异常不拖垮整个桌面。',
+          title: '响应式与可访问',
+          body: '容器查询与指针判定覆盖桌面与移动视口；APG 键盘、焦点、ARIA 与减少动效默认内置。',
         },
         {
-          title: '可回滚的内容更新',
-          body: 'asar 增量补丁 + resources 整包，发布后锁定并校验内容指纹；同版本重发也能被客户端识别。',
+          title: '设计令牌与主题定制',
+          body: '语义化 tokens、深浅色同源、运行时覆盖与全局默认配置，主题和组件保持解耦。',
         },
         {
-          title: '白名单能力边界',
-          body: '平台能力只经 Launcher 封装暴露，Hub 与 bridge 按 appId + scope 收紧权限，不暴露内部模块。',
+          title: '文档站与 README 生成',
+          body: 'Uilo Press 从 Markdown 与组件元数据生成文档站、README 与 API 页面，减少手写漂移。',
         },
         {
-          title: '会话唯一源在 Launcher',
-          body: 'refreshToken 只保存在 Launcher safeStorage，不下发子应用、不写日志、不进入渲染端。',
+          title: 'Agent 规则入口',
+          body: 'AGENTS.md Builder 把常驻约束、必读门禁与按需索引分层生成，长规则可发现而不膨胀。',
         },
         {
-          title: '端到端类型与验证',
-          body: 'TypeScript + Zod 覆盖边界契约，Vitest / Playwright 覆盖组件与桌面链路，公共包可独立安装。',
+          title: '可验证的工程交付',
+          body: '组件提供单元与真实浏览器测试报告，公共包具备类型、lint、format 与 CI 校验。',
         },
       ],
     },
     ecosystem: {
       eyebrow: 'ECOSYSTEM',
-      title: '开箱即用的配套能力',
-      body: '从界面组件到命令行工具，从规则文档到 Agent 协作，每一层都可以独立采用。',
+      title: '已上线的文档站与工具',
+      body: '从 UI Kit、CLI 文档到这里，所有入口都对应已经发布的产品与包。',
       cards: [
         {
           eyebrow: 'UI KIT',
@@ -108,150 +107,145 @@ const homeCopy = {
         },
         {
           eyebrow: 'CLI',
-          title: '面向规则与文档的工具链',
-          body: 'AGENTS.md Builder、Uilo Press 文档站生成、i18n 与 CI 工具，把工程约定变成可执行、可校验的基础设施。',
-          points: ['AGENTS.md Builder', 'Uilo Press 文档站', '发布与 CI 工具'],
+          title: '面向规则与文档的 CLI 工具',
+          body: 'AGENTS.md Builder 与 Uilo Press 已发布到公共 npm，把工程约定变成可执行、可校验的基础设施。',
+          points: ['AGENTS.md Builder', 'Uilo Press 文档站', '公共 npm 包'],
           link: { label: '打开 CLI 文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
         },
         {
           eyebrow: 'OPEN SOURCE',
-          title: '透明、可追溯、可扩展',
-          body: '根仓与公开子仓同步维护，架构设计、规则文档与发布记录都在 GitHub 上，欢迎从 Issue 与 PR 开始。',
-          points: ['公开架构与规则', '独立 npm 包', 'MIT 许可'],
+          title: '公开源码与公共 npm 包',
+          body: '已发布的包与文档站均在 GitHub 与公共 npm 同步维护，欢迎从 Issue 与 PR 开始。',
+          points: ['公开源码与发布记录', '独立 npm 包', 'MIT 许可'],
           link: { label: '浏览 GitHub 组织', href: githubHref },
         },
       ],
     },
     quick: {
       eyebrow: 'QUICK START',
-      title: '从一条命令开始',
-      body: '克隆主仓、安装依赖，然后启动根文档站或进入组件库与 CLI 文档。',
+      title: '从一条安装命令开始',
+      body: '以下命令只安装已经发布到公共 npm 的包。',
       steps: [
         {
           index: '01',
-          title: '克隆主仓',
-          body: '获取 Uilo Stack 与全部公开子仓入口。',
-          code: 'git clone https://github.com/UiloOrg/uilo-stack.git',
+          title: '安装 UI Kit',
+          body: '添加聚合包或单个组件。',
+          code: 'pnpm add @uilo/kit',
         },
         {
           index: '02',
-          title: '安装依赖',
-          body: '在根目录安装工作区依赖。',
-          code: 'pnpm install',
+          title: '安装文档工具',
+          body: '添加 Uilo Press 生成文档站与 README。',
+          code: 'pnpm add -D @uilo/cli-press',
         },
         {
           index: '03',
-          title: '启动根文档站',
-          body: '本地预览当前文档矩阵首页。',
-          code: 'pnpm site:dev',
+          title: '安装规则工具',
+          body: '添加 AGENTS.md Builder 与配置辅助包。',
+          code: 'pnpm add -D @uilo/cli-agents-md @uilo/config',
         },
       ],
-      note: '组件库与 CLI 文档分别位于 @uilo/kit 与 @uilo/cli，可单独进入各自仓库开发。',
+      note: '完整指南、示例与 API 见 UI Kit 与 CLI 文档；未发布能力暂不在首页展示。',
     },
     cta: {
-      title: '把桌面应用做成可维护的平台。',
-      body: '从 UI Kit 开始熟悉界面能力，或直接阅读架构设计，开始搭建你自己的 Launcher 与子应用。',
+      title: '选一个入口，马上开始。',
+      body: '从 UI Kit 开始搭建界面，或用 CLI 工具生成文档站与 Agent 规则。',
       primary: { label: '查看 UI Kit', href: 'https://uiloorg.github.io/kit/zh-CN/' },
-      secondary: { label: '阅读架构设计', href: architectureHref },
+      secondary: { label: '查看 CLI 文档', href: 'https://uiloorg.github.io/cli/zh-CN/' },
     },
   },
   en: {
-    eyebrow: 'UILO STACK · OPEN-SOURCE DESKTOP PLATFORM',
-    title: 'One Electron runtime.\nEvery child app, isolated.',
-    lead: 'Uilo puts the runtime, installs, updates, account sessions and platform capabilities into one Launcher. Child apps ship only a native shell and resources — lighter installs, faster updates, clearer boundaries.',
+    eyebrow: 'UILO STACK · OPEN-SOURCE TOOLKIT',
+    title: 'Build desktop interfaces.\nOrganize engineering knowledge.',
+    lead: 'Uilo publishes open-source UI and documentation tooling: build Vue 3 desktop interfaces with @uilo/kit, generate docs sites with @uilo/cli-press, and maintain agent rules with @uilo/cli-agents-md.',
     actions: {
       primary: { label: 'Explore UI Kit', href: 'https://uiloorg.github.io/kit/' },
       secondary: { label: 'CLI docs', href: 'https://uiloorg.github.io/cli/' },
-      architecture: { label: 'Architecture', href: architectureHref },
       github: { label: 'GitHub', href: githubHref },
     },
-    meta: [
-      'Single Electron runtime',
-      'Per-app isolation',
-      'Content-fingerprinted updates',
-      'TypeScript + Zod',
-    ],
-    runtime: {
-      title: 'Launcher · Runtime host',
-      badge: 'Single runtime',
-      launcher: 'Electron, installs, updates, local registry and isolated scheduling',
-      status: 'Running',
-      isolation: 'Isolated processes · scheduled per appId',
-      apps: [
-        { mark: 'H', name: 'Uilo Hub', status: 'Installed' },
-        { mark: 'M', name: 'Market', status: 'Running' },
-        { mark: 'N', name: 'Notes', status: 'Installed' },
+    meta: ['Published on npm', 'Vue 3 + TypeScript', 'Bilingual docs', 'Open source'],
+    published: {
+      title: 'Published packages',
+      badge: 'Published',
+      summary: 'UI Kit, the docs generator and the agent rules builder are ready to install',
+      status: 'Available',
+      groupLabel: 'Public npm packages · live docs sites',
+      packages: [
+        { mark: 'K', name: '@uilo/kit', status: 'Published' },
+        { mark: 'P', name: '@uilo/cli-press', status: 'Published' },
+        { mark: 'A', name: '@uilo/cli-agents-md', status: 'Published' },
+        { mark: 'C', name: '@uilo/config', status: 'Published' },
       ],
-      footer: 'refreshToken stays in Launcher safeStorage, never sent to renderers',
+      footer: 'Docs: uiloorg.github.io/kit · uiloorg.github.io/cli',
     },
     architecture: {
-      eyebrow: 'ARCHITECTURE',
-      title: 'One runtime. Three clear boundaries.',
-      body: 'Launcher is the only program that carries the Electron runtime. Hub owns metadata, distribution and accounts. Child apps keep a native entry point and focus on their own business and resources.',
+      eyebrow: 'PUBLISHED',
+      title: 'Open-source tools available today',
+      body: 'This homepage lists only live documentation sites and published npm packages. More capabilities will be added after release.',
       layers: [
         {
           index: '01',
-          name: 'Hub',
-          body: 'App metadata, resources and installer distribution, account sessions and telemetry aggregation, with roles and audit built in.',
+          name: 'UI Kit',
+          body: 'Vue 3 components and capabilities for desktop interfaces, with online docs, a playground, test reports and Agent Skills.',
           points: [
-            'App and version publishing',
-            'Distribution and quotas',
-            'Accounts and telemetry',
+            'Components / hooks / utilities',
+            'Design tokens and theming',
+            'SSR / Electron ready',
           ],
         },
         {
           index: '02',
-          name: 'Launcher',
-          body: 'The single Electron runtime: install and uninstall, updates and rollback, local registry and isolated process scheduling.',
-          points: [
-            'Delta updates and rollback',
-            'Single instance / single window',
-            'Capability allowlist and bridge',
-          ],
+          name: 'Uilo Press',
+          body: '@uilo/cli-press generates READMEs, API docs sites and changelogs from Markdown and component metadata.',
+          points: ['Docs site generation', 'Shared theme and plugins', 'Multilingual support'],
         },
         {
           index: '03',
-          name: 'Child app',
-          body: 'A native shell plus a resources directory that only starts Launcher; business capabilities come from the SDK and bridge.',
-          points: ['Light native shell startup', 'Resources package', 'appId + scope permissions'],
+          name: 'AGENTS.md Builder',
+          body: '@uilo/cli-agents-md organizes repository docs into required-reading gates and an on-demand index while keeping the entry compact.',
+          points: [
+            'Rule entry generation',
+            'Read-only verification',
+            'Repository and CI integration',
+          ],
         },
       ],
     },
     features: {
       eyebrow: 'WHY UILO',
-      title: 'Built for desktop apps that live for years',
-      body: 'Not another wrapper around Electron — install, updates, isolation and capability boundaries become platform infrastructure.',
+      title: 'Open infrastructure around published tools',
+      body: 'Only installable, verifiable capabilities are shown here: UI Kit, docs generation and the agent rules builder.',
       items: [
         {
-          title: 'One runtime, zero duplication',
-          body: 'Launcher is the only Electron program; child apps ship a native shell and resources, cutting install size and upgrade sprawl.',
+          title: 'One repository and package per component',
+          body: 'Every component is an independent npm package that can be installed, tested and upgraded separately; the aggregate entry only re-exports.',
         },
         {
-          title: 'Isolated by default',
-          body: 'Each child app is single-instance per appId and single-window by default, scheduled in its own isolated process so one failure does not take down the desktop.',
+          title: 'Responsive and accessible',
+          body: 'Container queries and pointer detection cover desktop and mobile viewports; APG keyboard, focus, ARIA and reduced motion are built in.',
         },
         {
-          title: 'Updates you can roll back',
-          body: 'Content-addressed asar patches plus resources bundles, locked after release and verified by content fingerprint — even same-version republishes are detected.',
+          title: 'Design tokens and theming',
+          body: 'Semantic tokens, shared light and dark palettes, runtime overrides and global defaults keep theming decoupled from components.',
         },
         {
-          title: 'A capability allowlist',
-          body: 'Platform capabilities are exposed only through Launcher encapsulation; Hub and bridge restrict them by appId and scope without leaking internal modules.',
+          title: 'Generated docs and READMEs',
+          body: 'Uilo Press generates docs sites, READMEs and API pages from Markdown and component metadata to reduce manual drift.',
         },
         {
-          title: 'One session owned by Launcher',
-          body: 'refreshToken lives only in Launcher safeStorage — never handed to child apps, never written to logs, never exposed to renderers.',
+          title: 'Agent rules entry',
+          body: 'AGENTS.md Builder layers always-on constraints, required reading and an on-demand index so large rule sets stay discoverable without bloating the entry.',
         },
         {
-          title: 'Typed end to end, verified in practice',
-          body: 'TypeScript and Zod cover boundary contracts; Vitest and Playwright cover components and desktop flows; every public package installs on its own.',
+          title: 'Verifiable delivery',
+          body: 'Components publish unit and real-browser test reports; public packages include types, lint, format and CI checks.',
         },
       ],
     },
     ecosystem: {
       eyebrow: 'ECOSYSTEM',
-      title: 'Batteries included',
-      body: 'From UI components to command-line tools, from rule documents to agent collaboration — every layer can be adopted on its own.',
+      title: 'Live docs sites and tools',
+      body: 'From UI Kit and CLI docs to this site, every entry point corresponds to a published product and package.',
       cards: [
         {
           eyebrow: 'UI KIT',
@@ -266,51 +260,51 @@ const homeCopy = {
         },
         {
           eyebrow: 'CLI',
-          title: 'Tooling for rules and documentation',
-          body: 'AGENTS.md Builder, the Uilo Press docs generator, i18n and CI tools turn engineering conventions into executable, verifiable infrastructure.',
-          points: ['AGENTS.md Builder', 'Uilo Press docs', 'Release and CI tools'],
+          title: 'CLI tools for rules and documentation',
+          body: 'AGENTS.md Builder and Uilo Press are published on public npm, turning engineering conventions into executable, verifiable infrastructure.',
+          points: ['AGENTS.md Builder', 'Uilo Press docs', 'Public npm packages'],
           link: { label: 'Open CLI docs', href: 'https://uiloorg.github.io/cli/' },
         },
         {
           eyebrow: 'OPEN SOURCE',
-          title: 'Transparent, traceable, extensible',
-          body: 'The root repository and public subpackages are maintained together, with architecture, rules and release history on GitHub. Start with an issue or a PR.',
-          points: ['Open architecture and rules', 'Independent npm packages', 'MIT license'],
+          title: 'Open source and public npm packages',
+          body: 'Published packages and docs sites are maintained together on GitHub and public npm. Start with an issue or a PR.',
+          points: ['Open source and release history', 'Independent npm packages', 'MIT license'],
           link: { label: 'Browse GitHub', href: githubHref },
         },
       ],
     },
     quick: {
       eyebrow: 'QUICK START',
-      title: 'Start from one command',
-      body: 'Clone the root repository, install dependencies, then start the root docs site or jump into the UI Kit and CLI docs.',
+      title: 'Start with an install command',
+      body: 'These commands install only packages already published to public npm.',
       steps: [
         {
           index: '01',
-          title: 'Clone the repository',
-          body: 'Get Uilo Stack and every public subpackage entry point.',
-          code: 'git clone https://github.com/UiloOrg/uilo-stack.git',
+          title: 'Install UI Kit',
+          body: 'Add the aggregate package or an individual component.',
+          code: 'pnpm add @uilo/kit',
         },
         {
           index: '02',
-          title: 'Install dependencies',
-          body: 'Install workspace dependencies from the root.',
-          code: 'pnpm install',
+          title: 'Install docs tooling',
+          body: 'Add Uilo Press to generate docs sites and READMEs.',
+          code: 'pnpm add -D @uilo/cli-press',
         },
         {
           index: '03',
-          title: 'Start the root docs site',
-          body: 'Preview this documentation matrix locally.',
-          code: 'pnpm site:dev',
+          title: 'Install rules tooling',
+          body: 'Add AGENTS.md Builder and the config helper.',
+          code: 'pnpm add -D @uilo/cli-agents-md @uilo/config',
         },
       ],
-      note: 'UI Kit and CLI docs live in @uilo/kit and @uilo/cli and can be developed independently.',
+      note: 'Full guides, examples and API references live in the UI Kit and CLI docs; unreleased capabilities stay off this homepage.',
     },
     cta: {
-      title: 'Turn desktop apps into a maintainable platform.',
-      body: 'Start with UI Kit to explore the interface capabilities, or read the architecture design and build your own Launcher and child apps.',
+      title: 'Pick an entry point and start.',
+      body: 'Start with UI Kit to build interfaces, or use CLI tools to generate docs sites and agent rules.',
       primary: { label: 'Explore UI Kit', href: 'https://uiloorg.github.io/kit/' },
-      secondary: { label: 'Read architecture', href: architectureHref },
+      secondary: { label: 'Read CLI docs', href: 'https://uiloorg.github.io/cli/' },
     },
   },
 } as const;
@@ -353,9 +347,6 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
           <a class="page-stack__action" :href="copy.actions.secondary.href">
             {{ copy.actions.secondary.label }}
           </a>
-          <a class="page-stack__link" :href="copy.actions.architecture.href">
-            {{ copy.actions.architecture.label }} →
-          </a>
           <a
             class="page-stack__link"
             :href="copy.actions.github.href"
@@ -370,40 +361,40 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
         </ul>
       </div>
 
-      <aside class="page-stack__runtime" :aria-label="copy.runtime.title">
-        <header class="page-stack__runtime-head">
+      <aside class="page-stack__published" :aria-label="copy.published.title">
+        <header class="page-stack__published-head">
           <div class="page-stack__window-dots" aria-hidden="true">
             <span class="page-stack__window-dot"></span>
             <span class="page-stack__window-dot"></span>
             <span class="page-stack__window-dot"></span>
           </div>
-          <span class="page-stack__runtime-title">{{ copy.runtime.title }}</span>
-          <span class="page-stack__runtime-badge">{{ copy.runtime.badge }}</span>
+          <span class="page-stack__published-title">{{ copy.published.title }}</span>
+          <span class="page-stack__published-badge">{{ copy.published.badge }}</span>
         </header>
-        <div class="page-stack__runtime-body">
-          <div class="page-stack__runtime-row">
-            <span class="page-stack__runtime-mark">L</span>
-            <div class="page-stack__runtime-copy">
-              <p class="page-stack__runtime-name">Launcher</p>
-              <p class="page-stack__runtime-desc">{{ copy.runtime.launcher }}</p>
+        <div class="page-stack__published-body">
+          <div class="page-stack__published-row">
+            <span class="page-stack__published-mark">U</span>
+            <div class="page-stack__published-copy">
+              <p class="page-stack__published-name">Uilo Open Source</p>
+              <p class="page-stack__published-desc">{{ copy.published.summary }}</p>
             </div>
             <span class="page-stack__status page-stack__status--active">{{
-              copy.runtime.status
+              copy.published.status
             }}</span>
           </div>
           <div class="page-stack__isolation">
             <span class="page-stack__isolation-line"></span>
-            <span class="page-stack__isolation-label">{{ copy.runtime.isolation }}</span>
+            <span class="page-stack__isolation-label">{{ copy.published.groupLabel }}</span>
             <span class="page-stack__isolation-line"></span>
           </div>
           <div class="page-stack__apps">
-            <div v-for="app in copy.runtime.apps" :key="app.name" class="page-stack__app">
-              <span class="page-stack__app-mark">{{ app.mark }}</span>
-              <span class="page-stack__app-name">{{ app.name }}</span>
-              <span class="page-stack__app-status">{{ app.status }}</span>
+            <div v-for="pkg in copy.published.packages" :key="pkg.name" class="page-stack__app">
+              <span class="page-stack__app-mark">{{ pkg.mark }}</span>
+              <span class="page-stack__app-name">{{ pkg.name }}</span>
+              <span class="page-stack__app-status">{{ pkg.status }}</span>
             </div>
           </div>
-          <p class="page-stack__runtime-foot">{{ copy.runtime.footer }}</p>
+          <p class="page-stack__published-foot">{{ copy.published.footer }}</p>
         </div>
       </aside>
     </section>
@@ -653,7 +644,7 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
   line-height: var(--uilo-line-height-normal);
 }
 
-.page-stack__runtime {
+.page-stack__published {
   min-width: 0;
   overflow: hidden;
   border: var(--uilo-border-width-hairline) solid var(--uilo-color-border-default);
@@ -661,7 +652,7 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
   background: var(--uilo-color-bg-surface);
 }
 
-.page-stack__runtime-head {
+.page-stack__published-head {
   display: flex;
   align-items: center;
   gap: var(--uilo-space-3);
@@ -682,7 +673,7 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
   background: var(--uilo-color-border-strong);
 }
 
-.page-stack__runtime-title {
+.page-stack__published-title {
   min-width: 0;
   flex: 1;
   overflow: hidden;
@@ -693,7 +684,7 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
   white-space: nowrap;
 }
 
-.page-stack__runtime-badge {
+.page-stack__published-badge {
   flex: none;
   padding: var(--uilo-space-1) var(--uilo-space-2);
   border-radius: var(--uilo-radius-sm);
@@ -703,17 +694,17 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
   font-weight: var(--uilo-font-weight-medium);
 }
 
-.page-stack__runtime-body {
+.page-stack__published-body {
   padding: var(--uilo-space-4);
 }
 
-.page-stack__runtime-row {
+.page-stack__published-row {
   display: flex;
   align-items: center;
   gap: var(--uilo-space-3);
 }
 
-.page-stack__runtime-mark,
+.page-stack__published-mark,
 .page-stack__app-mark {
   display: inline-flex;
   flex: none;
@@ -737,19 +728,19 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
   font-size: var(--uilo-font-size-12);
 }
 
-.page-stack__runtime-copy {
+.page-stack__published-copy {
   min-width: 0;
   flex: 1;
 }
 
-.page-stack__runtime-name {
+.page-stack__published-name {
   margin: 0;
   color: var(--uilo-color-text-primary);
   font-size: var(--uilo-font-size-13);
   font-weight: var(--uilo-font-weight-semibold);
 }
 
-.page-stack__runtime-desc {
+.page-stack__published-desc {
   margin: var(--uilo-space-1) 0 0;
   color: var(--uilo-color-text-muted);
   font-size: var(--uilo-font-size-12);
@@ -816,7 +807,7 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
   font-size: var(--uilo-font-size-12);
 }
 
-.page-stack__runtime-foot {
+.page-stack__published-foot {
   margin: var(--uilo-space-4) 0 0;
   padding-top: var(--uilo-space-3);
   border-top: var(--uilo-border-width-hairline) solid var(--uilo-color-border-subtle);
@@ -1000,7 +991,6 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
 .page-stack__command {
   margin: var(--uilo-space-4) 0 0;
   padding: var(--uilo-space-3);
-  overflow-x: auto;
   border: var(--uilo-border-width-hairline) solid var(--uilo-color-border-subtle);
   border-radius: var(--uilo-radius-md);
   background: var(--uilo-color-bg-canvas);
@@ -1008,6 +998,8 @@ const copy = computed(() => (isZh.value ? homeCopy.zh : homeCopy.en));
   font-family: var(--uilo-font-mono);
   font-size: var(--uilo-font-size-12);
   line-height: var(--uilo-line-height-relaxed);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .page-stack__quick-note {
