@@ -275,6 +275,7 @@ export const docsSites = {
 };
 ```
 
+- 根站生产入口为组织 Pages 仓 `UiloOrg/uiloorg.github.io`（`https://uiloorg.github.io/`），由根仓 Pages workflow 以 `UILO_SITE_BASE=/` 构建同步；`docsSites.root.base` 的 `/uilo-stack/` 保留供项目页与本地兼容。
 - `UILO_DOCS_ORIGIN` 与站点级 `origin/base` 可覆盖，未来换域名不改页面。
 - README 链接用 `docs.package.siteId` + `sitePath` + `siteUrl`；缺 `siteId` 或 `sitePath` 报错。
 - 站点切换器由 `@uilo/docs-theme` 读取矩阵，保持当前 locale。

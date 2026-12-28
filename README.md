@@ -7,7 +7,7 @@ A desktop application platform where the Electron runtime is installed once and 
 - Category: Stack
 - Since: 0.1.0
 - Repository: [UiloOrg/uilo-stack](https://github.com/UiloOrg/uilo-stack)
-- Documentation: [uiloorg.github.io/uilo-stack/](https://uiloorg.github.io/uilo-stack/)
+- Documentation: [uiloorg.github.io/](https://uiloorg.github.io/)
 
 - **Launcher**: the only base that bundles Electron, responsible for install/uninstall/update, the local registry and isolated process scheduling; its UI is a lightweight popup launcher with marketplace and management downscoped by default.
 - **Hub**: app metadata, resources distribution, Launcher installer distribution, account sessions and telemetry aggregation.
@@ -34,6 +34,6 @@ pnpm + Turborepo + Changesets; TypeScript 5; Electron + Vue 3; NestJS + Fastify 
 
 ## Documentation sites
 
-- Documentation matrix: https://uiloorg.github.io/uilo-stack/
+- Documentation matrix: https://uiloorg.github.io/
 - UI Kit: https://uiloorg.github.io/kit/
 - CLI: https://uiloorg.github.io/cli/

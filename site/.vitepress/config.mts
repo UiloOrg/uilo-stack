@@ -1,7 +1,10 @@
 import { mergeDocsNav, readDocsNav } from '@uilo/config/docs-site';
 import { defineDocsSiteConfig } from '@uilo/docs-theme/config';
 
+const base = process.env.UILO_SITE_BASE;
+
 export default defineDocsSiteConfig({
+  ...(base ? { base } : {}),
   siteId: 'root',
   title: 'Uilo',
   description: 'Uilo 文档站点矩阵',

@@ -7,7 +7,7 @@ Electron 运行时只装一份，子应用拥有独立原生入口的桌面应�
 - 分类：方案
 - 起始版本：0.1.0
 - 仓库：[UiloOrg/uilo-stack](https://github.com/UiloOrg/uilo-stack)
-- 文档：[uiloorg.github.io/uilo-stack/zh-CN/](https://uiloorg.github.io/uilo-stack/zh-CN/)
+- 文档：[uiloorg.github.io/zh-CN/](https://uiloorg.github.io/zh-CN/)
 
 - **Launcher**：唯一携带 Electron 运行时的基座，负责安装/卸载/更新、本地注册表与 isolated 进程调度；UI 是轻量小弹窗启动器，应用市场与管理默认降权且可隐藏。
 - **Hub**：应用元数据、resources 资源包分发、Launcher 安装包分发、账号会话、遥测汇聚。
@@ -42,6 +42,6 @@ pnpm + Turborepo + Changesets；TypeScript 5；Electron + Vue3；NestJS + Fastif
 
 ## 文档站
 
-- 站点总览：https://uiloorg.github.io/uilo-stack/
+- 站点总览：https://uiloorg.github.io/
 - 组件库：https://uiloorg.github.io/kit/
 - 命令行：https://uiloorg.github.io/cli/

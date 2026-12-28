@@ -38,3 +38,27 @@ jobs:
           path: site/.vitepress/dist
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Build root-path site
+        run: |
+          UILO_SITE_BASE=/ ./node_modules/.bin/vitepress build site
+      - uses: actions/checkout@v4
+        with:
+          repository: UiloOrg/uiloorg.github.io
+          ref: main
+          token: ${{ secrets.UILO_PAGES_TOKEN }}
+          path: root-pages
+      - name: Sync root-path site to organization Pages
+        run: |
+          set -euo pipefail
+          find root-pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a site/.vitepress/dist/. root-pages/
+          touch root-pages/.nojekyll
+          git -C root-pages config user.name 'UiloAgent DsV4.1'
+          git -C root-pages config user.email '35365908+Binote@users.noreply.github.com'
+          git -C root-pages add --all
+          if git -C root-pages diff --cached --quiet; then
+            echo 'Root site unchanged'
+          else
+            git -C root-pages commit -m 'chore: 同步根文档矩阵站点'
+            git -C root-pages push origin main
+          fi
