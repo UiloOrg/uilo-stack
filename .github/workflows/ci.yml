@@ -13,7 +13,17 @@ on:
       - '.github/workflows/**'
   workflow_dispatch:
     inputs:
-      api:
+      components:
+        description: 运行全部前端组件 CI（耗时较长，按需手动触发）
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -24,16 +34,6 @@ on:
       - uses: ./.github/actions/setup
       - run: pnpm check:api
 
-  components:
-        description: 运行全部前端组件 CI（耗时较长，按需手动触发）
-        type: boolean
-        default: false
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
-jobs:
   root:
     runs-on: ubuntu-latest
     timeout-minutes: 15
