@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rulesCore = path.join(root, 'docs', 'agents', 'core');
-const cli = path.join(root, 'packages', 'cli', 'packages', 'rules', 'src', 'cli.mjs');
+const cli = path.join(root, 'packages', 'cli', 'packages', 'agents-md', 'src', 'cli.mjs');
 
 const runNode = (script, args = [], label) => {
   console.log(`[init] ${label}...`);
