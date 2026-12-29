@@ -1,3 +1,9 @@
+---
+name: reference-component-audits
+description: 参考：核对组件与主流组件库的功能对照、缺口与取舍时使用（非规则）。
+relatedRules: [frontend/组件规范]
+---
+
 # 组件外部调研记录
 
 > 用途：记录 Uilo kit 组件与主流组件库的功能对照、缺口判断与取舍。

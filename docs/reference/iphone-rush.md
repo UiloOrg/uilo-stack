@@ -1,3 +1,9 @@
+---
+name: reference-iphone-rush
+description: 参考：移植 iphone-rush 的发布、测试、规则做法时核对来源与取舍（非规则）。
+relatedRules: [release/发布与更新]
+---
+
 # iphone-rush 参考（架构规划）
 
 > 用途：移植 iphone-rush 的发布、测试、规则做法时的来源与取舍记录。

@@ -1,3 +1,9 @@
+---
+name: reference-wanwu-conventions
+description: 参考：核对从玩物项目提取的组件开发、页面拆分、命名约定时使用（非规则）。
+relatedRules: [frontend/页面拆分规范]
+---
+
 # 玩物项目约定提取
 
 > 用途：从 `~/Code/work/archive-wanwu` 的组件库与业务项目提取组件开发、页面拆分、class 命名规则。

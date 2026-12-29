@@ -24,3 +24,10 @@ tests/artifacts/
 /.cache/
 site/.vitepress/dist/
 site/.vitepress/cache/
+
+# 规则文档生成的按需索引
+.kilo/generated/
+/docs/reference/index.md
+/docs/runbooks/index.md
+/docs/records/index.md
+/docs/*.local/

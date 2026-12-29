@@ -1,3 +1,9 @@
+---
+name: reference-frontend-standards
+description: 参考：核对前端采用的业内规范体系与映射时使用（非规则）。
+relatedRules: [core/代码规范]
+---
+
 # 前端规范体系采用
 
 > 用途：说明 Uilo 采用哪些业内成体系规范，以及如何映射到本仓库。

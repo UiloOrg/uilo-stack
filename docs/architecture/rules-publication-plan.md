@@ -19,12 +19,13 @@
 ## 1. 工具现状（认知同步）
 
 - **配置**：规则配置只从仓根 `uilo.config.*`（`.ts > .mjs > .js > .json`）的 `rules` 段读取，**不再读取 `rules.config.*`**；`@uilo/config/rules` 提供 `defaultRules` / `defaultRulesRepo`、域配置（`root` / `component` / `functions` / `cli` / `hub` / `shell` / `platform` / `aggregator`）、`defineRulesConfig` 与 `resolveDomain`；默认源修改用 `composeConfig` + `ops` / `customize`。
-- **规则模型**：`rules` 只有 `always`、`outputs`、`sources`、`limit`。
-  - `always`：文档 ID 或仓库内路径选择器；生成顶部必读门禁，输出绝对路径；未命中跳过。
+- **规则模型**：`rules` 包含 `always`、`outputs`、`sources`、`limit`、`totalLimit`、`indexLimit`、`purity`。
+  - `always`：文档 ID 或仓库内路径选择器，只作用于规则文档；生成顶部必读门禁，输出绝对路径；未命中跳过。
   - `outputs`：`AGENTS.md` / `CLAUDE.md`，默认 `['AGENTS.md']`。
-  - `sources`：`{ name, desc?, glob, exclude?, inline?, optional?, custom? }`，统一处理规则、Skill 与其他 Markdown；`inline: true` 整组内联，`inline: string[]` 按 ID／路径／glob 选择子集；`optional` 允许缺失；`custom` 标记项目定制层（方案新增）。
+  - `sources`：`{ name, desc?, glob, exclude?, inline?, optional?, custom?, kind?, index? }`；`kind` 默认 `rule`，可设 `reference` / `runbook` / `record` 非规则源（必须 `desc` + 独立 `index`，禁止 `inline` / `custom`，不进入规则索引）；`inline: true` 整组内联，`inline: string[]` 按 ID／路径／glob 选择子集；`optional` 允许缺失；`custom` 标记项目定制层（仅规则源）。
+  - 非规则文档必须用 `relatedRules`（已存在规则 ID）挂到规则条目下，可选 `questions` / `keywords` / `updated` / `source` / `verify`（`record` 必须有 `updated` 与 `verify`）；规则索引条目下只生成聚合关联指针，独立生成索引由 `build` 写入、`check --only agents` 校验，按需读取；不按 Skill 类型特判。
   - 文档 ID 是 `glob` 通配符匹配到的路径段（去 `.md`）；索引每组只写一次绝对基准目录；`always` 与 inline 文档不进索引。
-  - `limit`：规则文档正文预算（UTF-8 字节，正整数，默认 `16384`）；统计生成说明、必读门禁与全部 inline 正文，索引不计入；`build` 预检与 `check --only rules` 超限失败并列出各 inline 源字节，不截断。
+  - `limit`：规则文档正文预算（UTF-8 字节，正整数，默认 `16384`）；`totalLimit`（默认 `32768`）限制生成总大小，`indexLimit`（默认 `120`）限制规则索引条目；`purity` 可选拒绝规则文档里的状态/记录标记；`build` 预检与 `check --only rules` 超限失败并列出各 inline 源字节，不截断。
 - **已移除**：`resident`、`rules.skills`、`local` 字段与 `--no-local`；旧 `rules.config.*` 读取路径与旧命令兼容已移除。
 - **CLI**：`uilo-agents-md` 已改用 commander；命令收口为 `build`（默认）与 `check`；`check` 支持 `--only` / `--skip` / `--categories` / `--strict` / `--workspace`，facets 为 `rules` / `agents` / `components` / `i18n` / `sub-components`；`--lang` 默认 `en-US`；`--json` 输出稳定 code；退出码 0/1/2。
 - **当前体量**：根仓 `rules: root`，`always: ['core/规则体系']`，正文约 10.3 KB；默认 `limit` 余量约 6 KB。
