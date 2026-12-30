@@ -23,7 +23,6 @@ const COMPONENT_FILES = [
   'tsconfig.json',
   'vite.config.ts',
   'playwright.config.ts',
-  '.npmrc',
   '.nvmrc',
   '.editorconfig',
   '.gitattributes',
@@ -129,7 +128,7 @@ function collectRules(dir, root, projects) {
   addProject(projects, root, dir, { type: 'rules-root' });
   for (const topic of RULE_TOPICS) {
     const topicDir = path.join(dir, topic);
-    if (fs.existsSync(topicDir))
+    if (fs.existsSync(topicDir) && fs.readdirSync(topicDir).length > 0)
       addProject(projects, root, topicDir, { type: 'rules-topic', repo: false });
   }
 }
@@ -141,6 +140,8 @@ const SPECIAL_TYPES = {
 };
 
 const LEAF_TYPES = {
+  'packages/runtime': 'docs',
+  'packages/platform': 'docs',
   'packages/runtime/shell': 'rust',
   'packages/runtime/launcher': 'launcher',
   'packages/hub/server': 'hub-server',
@@ -255,7 +256,6 @@ function checkRust(ctx) {
 function checkRulesRoot(ctx) {
   const { project, fail } = ctx;
   checkUserReadme(ctx);
-  checkAgents(ctx);
   if (!exists(project.dir, 'README.md') && !exists(project.dir, 'docs/agents/README.md')) {
     fail('rules-index', '缺少 rules README.md', 'README.md');
   }
@@ -307,6 +307,8 @@ function checkScripts(ctx, pkg) {
   const scripts = pkg.scripts ?? {};
   const exempt = new Set();
   if (pkg.bin) for (const name of ['build', 'dev', 'typecheck']) exempt.add(name);
+  if (!exists(project.dir, 'tsconfig.json'))
+    for (const name of ['build', 'typecheck']) exempt.add(name);
   if (pkg.name === '@uilo/kit-tokens') for (const name of ['test', 'typecheck']) exempt.add(name);
   for (const name of COMMON_SCRIPTS) {
     if (!scripts[name] && !exempt.has(name)) {
@@ -490,6 +492,7 @@ export function checkProject(project, root) {
   else if (project.type === 'rust') checkRust(ctx);
   else if (project.type === 'rules-root') checkRulesRoot(ctx);
   else if (project.type === 'rules-topic') checkRulesTopic(ctx);
+  else if (project.type === 'docs') checkAgents(ctx);
   else checkNpmProject(ctx);
   return ctx.issues;
 }

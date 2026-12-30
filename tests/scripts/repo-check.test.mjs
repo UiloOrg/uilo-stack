@@ -47,6 +47,7 @@ async function writeLibrary(root, rel, overrides = {}) {
     '# demo\n\n规则见 `docs/agents/AGENTS.md`，命令 `pnpm test`。\n',
   );
   await writeFile(join(dir, '.gitignore'), 'node_modules/\n');
+  await writeFile(join(dir, 'tsconfig.json'), '{}\n');
   return { label: rel, dir, type: 'library', repo: true };
 }
 
@@ -197,6 +198,18 @@ test('连续两次检查结果一致', async () => {
   await withTemp(async (root) => {
     const project = await writeLibrary(root, 'packages/demo');
     assert.deepEqual(checkProject(project, root), checkProject(project, root));
+  });
+});
+
+test('无 tsconfig 的源码包不要求 build 与 typecheck', async () => {
+  await withTemp(async (root) => {
+    const project = await writeLibrary(root, 'packages/demo', {
+      scripts: { test: 'node --test', lint: 'eslint .' },
+    });
+    await rm(join(project.dir, 'tsconfig.json'));
+    const issues = checkProject(project, root);
+    assert.ok(!issues.some((item) => item.message.includes('build')));
+    assert.ok(!issues.some((item) => item.message.includes('typecheck')));
   });
 });
 
