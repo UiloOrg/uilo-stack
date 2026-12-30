@@ -41,9 +41,15 @@ describe('焦点环校验', () => {
     assert.equal(problems.length, 1);
   });
 
-  it('拒绝移除 outline', () => {
-    assert.equal(check('.a:focus-visible { outline: none; }').length, 1);
-    assert.equal(check('.a:focus-visible { outline: 0; }').length, 1);
+  it('允许用中性边框或背景状态替代 outline', () => {
+    assert.deepEqual(check('.a:focus-visible { outline: none; }'), []);
+    assert.deepEqual(check('.a:focus-visible { outline: 0; }'), []);
+    assert.deepEqual(
+      check(
+        '.a:focus-visible { outline: var(--uilo-focus-ring-width) solid var(--uilo-color-border-strong); }',
+      ),
+      [],
+    );
   });
 
   it('拒绝硬编码颜色', () => {
