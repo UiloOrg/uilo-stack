@@ -68,6 +68,7 @@ jobs:
         with:
           install-browser: 'false'
       - run: node scripts/build-workspace.mjs packages/platform/i18n
+      - run: node packages/cli/packages/agents-md/src/cli.mjs build --root .
       - run: pnpm ci:public
 
   packages:
