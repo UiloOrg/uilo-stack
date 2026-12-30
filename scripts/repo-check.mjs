@@ -504,45 +504,9 @@ function checkComponentVersions(projects) {
   return [issue('warn', 'version-drift', `组件版本不一致：${[...versions].join(', ')}`)];
 }
 
-function readRuleLinks(root) {
-  const file = path.join(root, 'scripts/rules-link.mjs');
-  if (!fs.existsSync(file)) return new Set();
-  const content = fs.readFileSync(file, 'utf8');
-  const match = content.match(/RULE_LINKS\s*=\s*\{([\s\S]*?)\};/);
-  if (!match) return new Set();
-  return new Set([...match[1].matchAll(/'([^']+)'\s*:/g)].map((item) => item[1]));
-}
-
-function checkSymlinkMounts(ctx) {
-  const { project, declared, parentMode, rulesReal, issues } = ctx;
-  const symlinked = declared.filter((item) => isSymlink(path.join(project.dir, item)));
-  if (symlinked.length === 0) return;
-  if (!parentMode) {
-    issues.push(
-      issue('error', 'rules-mount', `${project.label}: 独立仓规则目录不得为软链`, '.gitmodules'),
-    );
-    return;
-  }
-  for (const item of symlinked) {
-    const target = path.join(project.dir, item);
-    let actual;
-    try {
-      actual = fs.realpathSync(target);
-    } catch {
-      issues.push(issue('error', 'rules-mount', `${project.label}/${item}: 软链无法解析`));
-      continue;
-    }
-    if (!actual.startsWith(rulesReal)) {
-      issues.push(issue('error', 'rules-mount', `${project.label}/${item}: 软链指向非法位置`));
-    }
-  }
-}
-
-function checkRuleMount(root, project, ruleLinks) {
+function checkRuleMount(root, project) {
   const declared = gitmodulePaths(project.dir).filter((item) => item.startsWith('docs/agents'));
   const issues = [];
-  const parentMode = fs.existsSync(path.join(root, 'docs', 'agents'));
-  const rulesReal = parentMode ? fs.realpathSync(path.join(root, 'docs', 'agents')) : null;
   if (STRICT_SUBMODULE_TYPES.has(project.type) && declared.length === 0) {
     issues.push(
       issue(
@@ -553,22 +517,35 @@ function checkRuleMount(root, project, ruleLinks) {
       ),
     );
   }
-  checkSymlinkMounts({ project, declared, parentMode, rulesReal, issues });
+  for (const item of declared) {
+    if (isSymlink(path.join(project.dir, item))) {
+      issues.push(
+        issue(
+          'error',
+          'rules-mount',
+          `${project.label}/${item}: 规则目录不得为软链`,
+          '.gitmodules',
+        ),
+      );
+    }
+  }
   const agentsDir = path.join(project.dir, 'docs/agents');
-  const hasLinks =
-    fs.existsSync(agentsDir) &&
-    fs.readdirSync(agentsDir).some((name) => isSymlink(path.join(agentsDir, name)));
-  if (declared.length === 0 && hasLinks && !ruleLinks.has(project.label)) {
-    issues.push(issue('warn', 'rules-link', `${project.label}: 软链仓未登记到 RULE_LINKS`));
+  if (fs.existsSync(agentsDir)) {
+    for (const name of fs.readdirSync(agentsDir)) {
+      if (isSymlink(path.join(agentsDir, name))) {
+        issues.push(
+          issue('error', 'rules-mount', `${project.label}/docs/agents/${name}: 规则目录不得为软链`),
+        );
+      }
+    }
   }
   return issues;
 }
 
 function checkRuleMounts(root, projects) {
-  const ruleLinks = readRuleLinks(root);
   return projects
     .filter((project) => project.repo)
-    .flatMap((project) => checkRuleMount(root, project, ruleLinks));
+    .flatMap((project) => checkRuleMount(root, project));
 }
 
 function checkCi(root) {
@@ -673,7 +650,6 @@ function printResult(result) {
     'agents-commands',
     'root-convention',
     'ci-shell',
-    'rules-link',
   ]);
   for (const item of result.warnings.filter((entry) => visible.has(entry.code))) {
     console.log(`- [warn] ${item.message}${item.file ? ` (${item.file})` : ''}`);

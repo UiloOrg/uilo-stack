@@ -1,6 +1,6 @@
 # AGENTS.md Builder（`uilo-agents-md`）命令设计调研与优化方案
 
-> 日期：2026-12-21
+> 日期：2026-12-21（2026-12-30 注：规则挂载已由软链改为原生 `.gitmodules` + `update = none` + 通用 `uilo-subrepo`，软链与 `rules:link` 仅作为历史记录）
 > 范围：`@uilo/cli-agents-md` 的命令结构、选项、别名、输出格式、退出码、帮助与迁移路径；含最终实施记录。
 > 方法：核对当前源码与仓库内调用面，调研 CLI 设计指南、同类检查工具和 Node CLI 框架官方文档；调用面统计使用 `rg` 扫描仓库内 `package.json`。
 > 状态：已实施（2026-12-21）；第 9 节为定位修订（AGENTS.md Builder，默认 `build`），第 12 节为旧命令兼容移除（仅保留 `build` / `check`）；与旧 `check` 默认 / `fix` / 旧命令兼容表述冲突处以第 9、12 节为准。

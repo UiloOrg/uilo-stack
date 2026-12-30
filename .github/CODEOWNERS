@@ -1,0 +1,10 @@
+* @Binote
+
+/.github/ @Binote
+/scripts/ @Binote
+/docs/agents/ @Binote
+/docs/agents.custom/ @Binote
+/docs/architecture/ @Binote
+/packages/cli/packages/publish/ @Binote
+/packages/cli/packages/subrepo-manager/ @Binote
+/packages/cli/packages/agents-md/ @Binote

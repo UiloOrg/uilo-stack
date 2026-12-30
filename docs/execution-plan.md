@@ -2,7 +2,7 @@
 
 > 说明：本文是阶段执行记录；当前结构与组件清单以 `docs/architecture.md` 与各 `package.json` 为准。
 > 依据：`docs/architecture.md`（§4–§22 里程碑与已定稿项）与 `docs/agents/*` 各专题
-> 更新：2026-11-08
+> 更新：2026-11-08（2026-12-30 注：规则挂载/子仓库管理改以 `docs/architecture.md` §29 与 `docs/architecture/subrepo-manager-execution-plan.md` 为准；旧 `rules-link`/软链条目仅作历史记录）
 > 用法：按阶段推进，状态用 `[ ] 待开始 / [x] 完成`；每阶段结束时必须实际执行验收命令并留证；架构文档只定方向，计划不重复设计。
 
 ## 0. 阶段总览与依赖

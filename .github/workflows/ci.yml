@@ -5,12 +5,18 @@ on:
     branches: [main]
     paths:
       - 'packages/**'
+      - 'docs/**'
       - 'scripts/**'
       - 'tests/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - '.gitmodules'
+      - 'AGENTS.md'
+      - 'BOOTSTRAP.md'
       - '.github/workflows/**'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       components:
@@ -24,13 +30,14 @@ concurrency:
 
 jobs:
   api:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN }}
+          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
       - uses: ./.github/actions/setup
       - run: pnpm check:api
 
@@ -41,31 +48,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN }}
+          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
       - uses: ./.github/actions/setup
         with:
           install-browser: 'false'
-      - run: pnpm format:check
-      - run: pnpm lint:root
-      - run: pnpm repo-check
-      - run: pnpm test:rules
-      - run: pnpm test:repo
-      - run: pnpm test:deploy
-      - run: pnpm test:i18n
-      - run: pnpm test:sub-components
-      - run: pnpm test:tokens
-      - run: pnpm test:units
-      - run: pnpm test:docs
-      - run: pnpm test:ops
+      - run: pnpm ci:public
 
   packages:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN }}
+          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
       - uses: ./.github/actions/setup
       - run: pnpm --filter @uilo/config --if-present run build
       - run: pnpm --filter "@uilo/kit..." --filter "@uilo/i18n..." --filter "@uilo/shared..." --filter "@uilo/tracker..." --filter "@uilo/bridge..." --filter "./packages/cli/packages/*" --if-present run build
@@ -79,20 +76,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN }}
+          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
       - uses: ./.github/actions/setup
       - run: pnpm --filter @uilo/config --if-present run build
       - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run build
       - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run ci
 
   shell:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN }}
+          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --manifest-path packages/runtime/shell/Cargo.toml
       - run: cargo build --manifest-path packages/runtime/shell/Cargo.toml

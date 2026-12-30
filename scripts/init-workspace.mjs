@@ -1,66 +1,52 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const rulesCore = path.join(root, 'docs', 'agents', 'core');
-const cli = path.join(root, 'packages', 'cli', 'packages', 'agents-md', 'src', 'cli.mjs');
+const localCli = path.join(root, 'packages/cli/packages/subrepo-manager/src/cli.mjs');
 
-const runNode = (script, args = [], label) => {
+const run = (command, args, label) => {
   console.log(`[init] ${label}...`);
-  const result = spawnSync(process.execPath, [script, ...args], {
+  const result = spawnSync(command, args, {
     cwd: root,
     stdio: 'inherit',
-    timeout: 120_000,
+    timeout: 600_000,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
   });
-  return !result.error && result.status === 0;
+  if (result.error || result.status !== 0) {
+    console.error(`[init] ${label} 失败。`);
+    process.exit(result.status || 1);
+  }
 };
 
-if (!fs.existsSync(rulesCore)) {
-  console.log('[init] 未检测到规则源（docs/agents/core 不存在），跳过初始化。');
+if (!fs.existsSync(path.join(root, '.gitmodules'))) {
+  console.log('[init] 未发现 .gitmodules，跳过子仓库初始化。');
   process.exit(0);
 }
 
-if (process.argv.includes('--link')) {
-  if (process.env.CI) {
-    console.log('[init] CI 环境跳过规则软链。');
-    process.exit(0);
-  }
-  if (!runNode(path.join(root, 'scripts', 'rules-link.mjs'), [], '链接子仓规则')) {
-    console.warn('[init] 规则软链失败，已跳过（由 rules:link:check 负责门禁）。');
-  }
-  process.exit(0);
+if (fs.existsSync(localCli)) {
+  run(
+    process.execPath,
+    [
+      localCli,
+      'sync',
+      '--root',
+      root,
+      '--recursive',
+      '--exclude',
+      'packages/**/docs/agents/**',
+      '--exclude',
+      'packages/**/docs/agents.custom/**',
+      '--exclude',
+      'packages/**/docs/agents.project/**',
+    ],
+    '初始化子仓库',
+  );
+} else {
+  run('git', ['submodule', 'sync', '--recursive'], '同步子仓库配置');
+  run('git', ['submodule', 'update', '--init', '--recursive'], '初始化子仓库');
 }
 
-const i18nDir = path.join(root, 'packages', 'platform', 'i18n');
-const ensureI18nBuilt = () => {
-  if (fs.existsSync(path.join(i18nDir, 'dist', 'index.js'))) return true;
-  console.log('[init] 构建 @uilo/i18n...');
-  const args = ['--filter', '@uilo/i18n', 'run', 'build'];
-  const result = process.env.npm_execpath
-    ? spawnSync(process.execPath, [process.env.npm_execpath, ...args], {
-        cwd: root,
-        stdio: 'inherit',
-        timeout: 120_000,
-      })
-    : spawnSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', args, {
-        cwd: root,
-        stdio: 'inherit',
-        timeout: 120_000,
-      });
-  return !result.error && result.status === 0;
-};
-
-if (!ensureI18nBuilt()) {
-  console.error('[init] 构建 @uilo/i18n 失败，初始化中止。');
-  process.exit(1);
-}
-
-if (!runNode(cli, ['build', '--workspace'], '构建规则文档')) {
-  console.error('[init] 构建规则文档失败，初始化中止。');
-  process.exit(1);
-}
-
-console.log('[init] 工作区初始化完成。');
+console.log('[init] 子仓库初始化完成。');

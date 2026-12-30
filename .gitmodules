@@ -2,21 +2,25 @@
 	path = packages/runtime
 	url = https://github.com/UiloOrg/runtime.git
 	branch = main
+	update = none
 
 [submodule "packages/platform"]
 	path = packages/platform
 	url = https://github.com/UiloOrg/platform.git
 	branch = main
+	update = none
 
 [submodule "packages/hub/server"]
 	path = packages/hub/server
 	url = https://github.com/UiloOrg/hub-server.git
 	branch = main
+	update = none
 
 [submodule "packages/hub/admin"]
 	path = packages/hub/admin
 	url = https://github.com/UiloOrg/hub-admin.git
 	branch = main
+	update = none
 
 [submodule "packages/kit"]
 	path = packages/kit
@@ -32,3 +36,9 @@
 	path = docs/agents
 	url = https://github.com/UiloOrg/agent-rules-zh.git
 	branch = main
+
+[submodule "docs/agents.custom"]
+	path = docs/agents.custom
+	url = https://github.com/UiloOrg/agent-rules-custom.git
+	branch = main
+	update = none

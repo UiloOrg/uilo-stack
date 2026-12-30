@@ -1,0 +1,87 @@
+name: Verify Direct Gitlink Push
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  verify-gitlink:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require direct pushes to change only gitlinks
+        id: verify
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { execFileSync } = require('node:child_process');
+            const sha = context.payload.after;
+            if (!sha || /^0+$/.test(sha)) return;
+            const { data: pulls } = await github.rest.repos.listPullRequestsAssociatedWithCommit({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: sha,
+              per_page: 10,
+            });
+            if (pulls.length > 0) {
+              core.info(`Commit ${sha} is associated with a pull request; skipping direct-push gitlink verification.`);
+              core.setOutput('valid', 'true');
+              core.setOutput('paths', '');
+              return;
+            }
+            const raw = execFileSync('git', ['diff-tree', '--no-commit-id', '--root', '-r', '--raw', sha], { encoding: 'utf8' }).trim();
+            const lines = raw ? raw.split('\n') : [];
+            const invalid = [];
+            const changed = [];
+            for (const line of lines) {
+              const match = line.match(/^:(\d{6}) (\d{6}) [0-9a-f]+ [0-9a-f]+ \w+\t(.+)$/);
+              if (!match) continue;
+              const [, oldMode, newMode, filePath] = match;
+              changed.push(filePath);
+              if (oldMode !== '160000' || newMode !== '160000') invalid.push(`${filePath} (${oldMode}->${newMode})`);
+            }
+            if (changed.length === 0) {
+              invalid.push('no gitlink changes detected');
+            }
+            core.setOutput('valid', invalid.length === 0 ? 'true' : 'false');
+            core.setOutput('paths', changed.join(', '));
+            core.setOutput('invalid', invalid.join('; '));
+            if (invalid.length > 0) {
+              core.warning(`Direct push ${sha} contains non-gitlink changes: ${invalid.join('; ')}`);
+            }
+
+      - name: Email invalid direct push alert
+        if: steps.verify.outputs.valid == 'false'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          secure: ${{ secrets.SMTP_SECURE != '0' }}
+          username: ${{ secrets.SMTP_USER }}
+          password: ${{ secrets.SMTP_PASS }}
+          subject: '[uilo-stack] Invalid direct push to main'
+          to: ${{ secrets.REVIEW_EMAIL }}
+          from: ${{ secrets.SMTP_FROM }}
+          body: |
+            A direct push to main contains non-gitlink changes.
+
+            Commit: ${{ github.event.after }}
+            Invalid changes: ${{ steps.verify.outputs.invalid }}
+            Changed paths: ${{ steps.verify.outputs.paths }}
+
+            Release process has been marked failed by this check.
+
+      - name: Fail invalid direct push
+        if: steps.verify.outputs.valid == 'false'
+        run: |
+          echo "Direct push must contain gitlink (160000) updates only."
+          exit 1

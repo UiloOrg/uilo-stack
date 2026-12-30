@@ -2,6 +2,7 @@
 
 > 状态：100 个公开包 `1.0.0` 与 `@uilo/docs-theme` / `@uilo/cli-ci` / `@uilo/cli-i18n` `1.0.1`、`@uilo/cli-docs-plugins` `1.0.0` 已发布到公共 npm；102 个目标仓与 `docs-theme` / `cli-docs-plugins` 仓已切 public，root/kit/cli GitHub Pages 已启用并通过；公开包独立 clone（badge）安装/构建/类型检查验收通过；新版本发布标签已补齐并复核；待清理旧 npm staged 记录与英文规则仓
 > 关联：`docs/architecture/rules-publication-plan.md`、`docs/architecture/docs-site-matrix-plan.md`
+> 2026-12-30 更新：规则挂载已改为原生 `.gitmodules` + `update = none` 权限同步（私有 URL/gitlink 可入库，凭据禁止入库），软链及“私有不得进入公开 gitmodules”旧限制已废止；以 `docs/architecture.md` §29 与 `docs/architecture/subrepo-manager-execution-plan.md` 为准。
 
 ## 1. 公共规则
 

@@ -1,7 +1,7 @@
 # Uilo Stack 架构方案
 
 > 状态：一期落地中（完成度见 `docs/execution-plan.md` 当前状态）
-> 更新：2026-11-27
+> 更新：2026-12-30
 > 依据：豆包对话最终方案 + 后续确认决策（isolated 一期、socket 通信、per-user 安装、NestJS 技术栈、多语言、国家/地区）
 > 一句话：Uilo Stack 是一套「Electron 运行时只装一份 + 子应用独立原生入口」的桌面应用平台。
 
@@ -59,7 +59,7 @@ Uilo 由四部分组成：
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
 - **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、config、agents-md、press）、`docs/agents`（中文公开规则主仓 `agent-rules-zh`）。
 - **L2 聚合内三级**：`kit` 下按分类的组件/功能子仓 + 规则主题；`cli` 下工具包子仓；`docs/agents` 下 9 个规则主题仓（数量以 `.gitmodules` 为准）。
-- **规则挂载**：独立仓（kit、56 组件、functions/hooks/commons）用真 submodule；monorepo 内非独立仓用相对软链，且不写 `.gitmodules`（见 `docs/agents/core/架构与仓库.md`）。
+- **规则挂载**：目标方案为继续使用 `.gitmodules` 原生 submodule，私有/可选条目设 `update = none`，由通用 `uilo-subrepo` 按权限逐项初始化真实目录，禁止规则软链；详见 §29（待实施，旧软链方案已废止）。
 
 ```text
 uilo-stack/
@@ -129,7 +129,7 @@ packages:
 - `cli`：工具包子模块（`create/dev/build/validate/publish/config/agents-md/press/skeleton/test-utils`，另有 `cli-ci`、`cli-i18n`、`docs-plugins`、`docs-theme`，以 `.gitmodules` 为准）。
 - `docs/agents`：9 个规则主题子模块。
 - 仓库数量以各层 `.gitmodules` 与 GitHub API 为准，新增/移除后同步更新本节。
-- 子仓独立 Git、分支 `main`；先提交推送子仓，再更新父仓指针；软链仓不记录指针。
+- 子仓独立 Git、分支 `main`；先提交推送子仓，再更新父仓指针；规则仓使用 `.gitmodules` 与 gitlink 管理，私有/可选条目由通用子仓库管理工具 `uilo-subrepo` 按权限初始化（见 §29）；旧软链方案已废止。
 
 ### 3.5 构建、测试、文档与发布
 
@@ -785,7 +785,7 @@ POST /v1/payments/callback                                    -> 远期
 - 产物托管：站内 `internal` 可配置，GitHub/Gitee Release 默认推荐，支持发布者自有 CDN/OSS 链接；外部源按不可信校验，Hub 不代理下载，站内流量只统计 `internal`。
 - 更新可靠性：超时、暂停继续、Range 续传、待应用与自愈、失败上报队列。
 - 测试数据：不明文入库，统一环境变量与 fixture。
-- 规则体系：照搬 iphone-rush 的 AGENTS.md + docs/agents + rules-check 结构。
+- 规则体系：AGENTS.md + docs/agents + `uilo-agents-md`；规则继续使用 `.gitmodules` 原生 submodule，由独立通用 `uilo-subrepo` 按权限初始化私有/可选条目，废弃规则软链（见 §29）。
 - 测试框架：Vitest + Jest + Playwright + Testcontainers + cargo test。
 - 发布前必测：先搭框架，逐项补齐。
 - 身份与权限：角色=权限包，权限拆到 `resource:action`，支持直授/直拒；Admin 复用 `User` + `role`，管理员/reviewer/operator 强制 2FA。
@@ -844,7 +844,9 @@ UiloOrg/agent-rules-zh           # 中文公开父仓：README、索引、子仓
 - 公开与定制双层已落地：中文公开主题仓 `agent-rules-<theme>-zh`、私有定制主题仓 `agent-rules-<theme>-custom` 与 `agent-rules-private`；多语言配对发布见 `docs/architecture/rules-publication-plan.md`。
 - `uilo-agents-md check --only rules` 校验 submodule 已初始化、指针有效、规则文档（`AGENTS.md` / `CLAUDE.md`）指路存在。
 
-### 25.1.1 双模式：完整项目软链 / 独立子仓 submodule
+### 25.1.1 旧双模式：完整项目软链 / 独立子仓 submodule（已废止）
+
+> 本节仅记录既有方案；目标架构见 §29（`.gitmodules` 原生 submodule + 通用 `uilo-subrepo`，禁止规则软链）。
 
 同一套规则支持两种工作方式，按 clone 范围切换：
 
@@ -1110,8 +1112,8 @@ commons / hooks / functions（基础与前端类库）
   - `packages/commons/<name>`、`packages/hooks/<name>`、`packages/functions/<name>`（基础与函数子库，含 `functions/navigation`、`functions/i18n`）；
   - `docs/agents/{core,testing,frontend}`（3 个规则 submodule）。
 - commons/hooks/functions 与组件一样是独立 Git 仓（submodule），不得回退为 kit 仓内包，也不得跨库合并。`test-utils`、`config` 属工具链，必须在 `cli/packages/`，不得回流 `platform/`。
-- 父 kit 必须可单独 `git clone --recurse-submodules` 后独立开发；提交结构固定为规则 submodule。
-- 在完整 `uilo-stack` 内本地开发时，可用 `pnpm rules:link` 把规则目录临时替换为相对软链；软链不提交，提交与发布始终以 submodule 结构为准（见 §25.1.1）。
+- 父 kit 必须可单独 clone 后独立开发；规则继续使用 `.gitmodules` submodule，私有/可选条目由通用 `uilo-subrepo` 按权限初始化，不再使用规则软链（见 §29）。
+- 禁止使用 `pnpm rules:link` 或相对软链挂载规则目录；旧方案见已废止的 §25.1.1。
 - 每个组件 / 基础 / 工具目录必须是独立 Git 仓，包名遵循 `@uilo/kit-<name>`。
 - 组件 `package.json` 的 `repository` 必须指向 `UiloOrg/kit-<name>`，包名必须为 `@uilo/kit-<name>`。
 - 父仓文档、侧边栏、演练场必须来自同一份子库扫描结果。
@@ -1191,3 +1193,132 @@ commons / hooks / functions（基础与前端类库）
 - README 与文档页同结构，包含全部示例源码和文档站链接；README 由 `uilo-press readme` 生成，`pnpm docs:gen` 末尾批量同步所有子仓 README。
 - 校验：组件仓 `pnpm test:rules` 自动执行 `uilo-agents-md check`（包含 `i18n` facet）；根仓 `pnpm test:i18n`。以源语言为基准，非源语言必须覆盖源 key 且无空值，允许额外 `props/slots/events/examples` 文档 key；未配置 `src/i18n` 或 `uilo.i18n=false` 时跳过。
 - 站内链接统一经 `packages/kit/docs/.vitepress/locale-path.ts`，禁止硬编码 `/en/`；页面骨架示例用 `uilo.flushExamples`。
+
+## 29. 子仓库管理与规则挂载方案（2026-12-30 定稿，待实施）
+
+> 状态：目标架构已确认，代码与仓库迁移尚未实施。本节取代 §25.1.1 的规则软链方案和规则 submodule 双模式。此前 `.rulesmodules` 与 `uilo-agents-md bootstrap` 方案取消。
+> 执行任务、迁移步骤与验收清单见 `docs/architecture/subrepo-manager-execution-plan.md`。
+
+### 29.1 决策与边界
+
+- **继续使用原生 submodule**：公开、定制、私有规则以及其他私有子仓全部保留标准 `.gitmodules` 与 gitlink，继续使用原生 Git submodule 目录结构与命令体验。
+- **根仓唯一规则源**：`uilo-stack` 是完整 workspace 的唯一规则源；子仓在母仓内不初始化、不复制规则，也不保留规则软链。
+- **子仓库管理独立成包**：新建通用包 `@uilo/cli-subrepo-manager`，提供 CLI `uilo-subrepo`，管理 `.gitmodules` 中的全部子仓库（公开、私有、代码、规则），不是私有子仓库专用工具；不再把任何相关能力放入 `uilo-agents-md`。
+- **职责分离**：`uilo-subrepo` 负责子仓库 `sync/update/status/check/add/remove/permissions`、权限探测、公开性检测、缓存与逐项原生 submodule 操作；`uilo-agents-md` 只负责规则 `build` 与只读 `check`，不访问网络、不执行 clone、不参与权限判断。
+- **每仓一行脚本**：各仓配置 `"subrepo:sync": "uilo-subrepo sync"`，不复制通用脚本；规则仓可在其后按需调用 `uilo-agents-md build`。
+- **父仓初始化脚本**：根仓/聚合父仓保留受跟踪的初始化子仓脚本（改造 `scripts/init-workspace.mjs` 等，去除软链），用于初始化直接子仓，不复制到每个子仓；BOOTSTRAP 保持 `pnpm install` 优先，随后调用父仓脚本或 `subrepo:sync`。
+- **真实目录、禁止软链**：所有规则仓与其他 submodule 均使用原生 Git 真实目录，禁止相对软链、目录软链和 JSON junction。
+- **链接可入库、凭据禁止**：私有仓库 URL、路径及 gitlink 允许随仓库提交；token、SSH 私钥、cookie、账号密码及任何凭据禁止入库或写入日志。
+- **按权限执行**：初始化时按当前 Git 用户权限决定是否拉取；无权限不再导致普通用户整仓递归 clone 失败。
+
+### 29.2 `.gitmodules` 协议与 `update = none`
+
+- 所有规则与非规则 submodule 继续在 `.gitmodules` 注册，使用标准字段 `path`、`url`、`branch` 等；允许公开与私有地址，禁止 URL 内嵌凭据。
+- 私有/可选 submodule 设置 standard `update = none`，避免无权限用户执行 `git clone --recurse-submodules` 或 `git submodule update --init` 时尝试拉取并失败：
+
+```ini
+[submodule "docs/agents.core"]
+  path = docs/agents/core
+  url = https://github.com/UiloOrg/agent-rules-core-zh.git
+  branch = main
+
+[submodule "docs/agents.custom.core"]
+  path = docs/agents.custom/core
+  url = https://github.com/UiloOrg/agent-rules-core-custom.git
+  branch = main
+  update = none
+```
+
+- 公开规则与公开条目保持标准 checkout，可由原生递归 clone 获取（原生递归可能拉取子仓公开规则，已确认接受）；仅私有/定制规则及按需私有子仓设置 `update = none`。
+- `docs/agents` 下未公开的 `api`、`desktop`、`identity` 主题迁移为私有 submodule：`.gitmodules` 声明私有 URL、gitlink 并设置 `update = none`，由权限控制同步；迁移前保留现有本地内容。
+- `.gitmodules` 为 URL/update 真源；本地 `.git/config` 的 URL 漂移、`ignore=all`、陈旧配置与 `.git/info/exclude` 规则残留必须清理，sync 使用 `git submodule sync`/显式 `-c` 覆盖。
+- `uilo-subrepo` 扫描 `.gitmodules` 的全部条目；`update = none` 条目按权限控制处理，未设置 `update = none` 的条目校验公开性，发现非公开时同样执行权限判断并输出缺少 `update = none` 的告警；不新增 `.rulesmodules` 或自定义注册文件。
+- 版本固定继续使用索引中的 gitlink SHA；`uilo-subrepo` 通过原生 `git submodule update` 检出对应提交。
+- 根仓与规则使用仓的关键公共/项目规则源设置 `optional: false`（私有/定制源保持可选），必需规则缺失时 `uilo-agents-md build/check` 直接失败；`update = none` 无权限条目默认跳过并输出状态，非公开但缺少 `update = none` 的无权限条目告警并按错误处理。
+
+### 29.3 `uilo-subrepo` 通用流程
+
+1. `sync` 默认处理当前仓库 `.gitmodules` 中的全部子仓库；可通过位置参数过滤路径，`--recursive` 默认关闭（根仓/CI 显式传入并精确排除代码子仓规则路径），支持 `--exclude`、`--dry-run`、`--refresh-permissions`、`--cache-file`、`--timeout`、`--json` 等；另有 `update`、`status`、`check`、`add`、`remove`、`permissions` 子命令。
+2. 先解析并校验条目（路径、URL、无凭据、gitlink、无重复/越界），检查本地 `.git/config` 漂移；路径校验先于写入；dirty 不覆盖；非法目录/软链报错。
+3. `update = none` 条目：使用当前 Git 用户凭据按缓存或重新探测判断权限；有权限时初始化，明确无权限时跳过，网络/服务异常单独报错且不得缓存为无权限。
+4. 未设置 `update = none` 的条目：检查公开性。HTTP(S) 用隔离凭据的无交互匿名探测；匿名不可读但当前用户可读则判定非公开；非公开条目有权限初始化并告警缺少 `update = none`，无权限告警、跳过并按错误返回非零。SSH 等无法匿名判断的协议记录 `visibility = unknown` 并提醒执行当前用户权限检测，`sync` 告警可继续，`check --online` 对未设 `update = none` 的 unknown 返回非零。初始化认证失败也触发探测与告警。
+5. 有权限时逐项执行真实原生 submodule 初始化，优先用 `git submodule update --init --checkout -- <path>` 或等效显式 checkout 方式覆盖 `update = none`。
+6. 初始化父仓库后，仅在显式启用递归时处理其内部 `.gitmodules`；根仓/CI 显式递归规则父仓并排除代码子仓规则路径；公开规则保持标准 checkout，原生递归拉子仓公开规则已接受。
+7. 工具不修改全局 Git 配置、不自动提交/推送、不自动 reset、不输出凭据；`check --online` 可复现非公开/未知公开性告警并阻断不合规条目。
+
+常用命令：
+
+```bash
+pnpm subrepo:sync
+pnpm subrepo:sync -- --refresh-permissions
+pnpm subrepo:sync -- --cache-file <path>
+uilo-subrepo status
+uilo-subrepo check --online
+uilo-subrepo permissions refresh
+```
+
+### 29.4 权限判断与本地缓存
+
+- 使用当前 Git 用户已有凭据执行权限探测（例如 `git ls-remote`），必须禁用交互提示、设置超时，不绕过验证码、2FA 或凭据保护机制。
+- 权限状态区分有权限、明确无权限、网络/服务异常；网络抖动、超时和临时服务错误不得缓存为无权限。
+- 权限结果保存到本机忽略文件，默认 `.uilo/subrepo-manager.cache.json`，支持 `--cache-file <path>` 覆盖。
+- 缓存记录仓库标识/URL、权限结果、公开性结果、检测时间、检测方式、失败分类、缓存版本及可配置过期时间；缓存键包含规范化 URL 与本地用户身份指纹。
+- 默认执行优先读缓存，只对未命中或过期项重新探测；`permissions list/refresh/clear` 提供缓存管理。
+- `--refresh-permissions` 与 `permissions refresh` 必须绕过缓存重新探测并覆盖更新缓存。
+- 缓存显示有权限但实际初始化失败时，重新探测并更新缓存，不静默继续。
+- 缓存文件加入忽略规则，不得提交；不缓存凭据本身。
+
+### 29.5 子仓入口与规则生成
+
+- 根仓与各子仓提交受跟踪的最小 `AGENTS.md`，只指向 `BOOTSTRAP.md` 并声明必须先完整阅读，确保 Agent 在初始化前必读引导文档；不写规则正文、不重复触发矩阵。
+- 根仓、父仓、叶子仓保留各自受跟踪的 `BOOTSTRAP.md` 模板，并按项目类型区分：pnpm 仓使用 `pnpm install` → `pnpm subrepo:sync` → `pnpm exec uilo-agents-md build`（根仓 `subrepo:sync` 调用保留的根初始化脚本递归并排除子仓规则路径，父仓调用 `uilo-subrepo sync --recursive`，叶子仓直接同步自身子仓库）；Rust/Cargo 仓使用适用极简命令；纯规则主题仓写“无需初始化”；完成后建议切换新会话使新 `AGENTS.md` 生效；不包含当前位置判断；详细模板见执行文档 §5.2。
+- 运行 `uilo-agents-md build` 后，`AGENTS.md` 被生成的完整规则覆盖（根仓为 workspace 统一入口、子仓独立构建为本仓入口），生成内容中的必读门禁指向下方规则文档与按需索引；生成后的完整版本不提交、不手改，提交内容始终是初始最小引导版本。构建后工作区保留生成版；pre-commit 拒绝暂存生成版，提供 restore-min，release 干净检查豁免/恢复该文件；规则校验在生成态执行。取消 `AGENTS.generated.md` 方案。
+- `.uilo/` 缓存与 `/AGENTS.md` 保持加入 `.gitignore`，避免生成的完整规则被误入库；最小 `AGENTS.md` 通过强制添加受跟踪并随 clone 存在（Git 对已跟踪文件的生成修改由 pre-commit/repo-check 门禁拦截，不能只靠忽略），`BOOTSTRAP.md` 正常受跟踪且不被构建覆盖。根仓与各仓 README/模板指向 `BOOTSTRAP.md`。
+- 不复制规则正文，不新增第二触发矩阵。
+- 母仓内子仓默认不运行子仓库管理工具，由根仓统一提供规则；通用子仓库管理工具仅处理所在仓库的 `.gitmodules`，不依赖 Uilo 规则结构；`--workspace` 规则发现逻辑不得把空 `docs/agents` 目录误判为已初始化规则根。
+- 执行完成后必须同步全部相关文档（规则文档公共/定制成对、架构与架构子文档、项目/包/根说明、README/生成文档与索引等），详见执行文档 §7.4；文档同步是完成条件。
+
+### 29.6 原生 submodule 体验与收敛
+
+- 保留 `.gitmodules`、gitlink、`.git/modules` 与标准 Git 子模块结构；`git submodule status`、IDE/Git 客户端识别、diff 与父仓指针同步继续可用。
+- 与普通 submodule 的差异仅在：`update = none` 的私有/定制条目不会被原生递归命令自动拉取，需通过 `uilo-subrepo` 按权限初始化；公开规则保持标准 checkout，原生递归 clone 可能拉取子仓公开规则，已确认接受。
+- 公开条目可继续由 `git clone --recurse-submodules` 获取；私有/定制条目由通用子仓库管理工具统一处理，避免无权限失败。
+- `uilo-agents-md check` 保持只读；规则缺失时提示用户运行 `pnpm subrepo:sync`，不在规则工具内执行网络或 clone。
+- `repo-check` 检测规则目录缺失、非真实仓库或误用软链，并给出修复命令；README、子仓引导、CI 与 pre-commit 统一说明脚本入口。
+
+### 29.7 迁移与清理
+
+- 当前软链迁移处于中断后的混合状态：793 条中已处理约 475 条、已恢复约 133 个真实 submodule，尚未提交；迁移前必须先只读审计，禁止直接清理。
+- 审计并输出：剩余规则软链、已恢复真实 submodule、迁移产生的复制目录、并行会话改动和本机文件。
+- 根仓恢复并保持 `docs/agents`、`docs/agents.custom` 为真实规则仓检出；全部继续使用 `.gitmodules` 注册，仅私有/定制规则与按需私有子仓设置 `update = none`；公开规则保持标准 checkout。
+- `docs/agents` 下未公开主题 `api`、`desktop`、`identity` 迁移为私有 `.gitmodules` 条目 + gitlink + `update = none`（先保留本地内容并绑定私有远端），不再以本地隐藏目录作为最终态。
+- 清理本地 `.git/config` 漂移（URL 不一致、`submodule.*.ignore=all`、陈旧配置）与 `.git/info/exclude` 规则残留，`git submodule sync`/显式 `-c` 使 `.gitmodules` 成为真源；保留本机敏感排除项。
+- 子仓删除规则软链与迁移复制目录；保留原生规则 gitlink 与 `.gitmodules` 声明；母仓内不初始化规则工作树。
+- 不进行 `.rulesmodules` 迁移；已写架构草稿中的 `.rulesmodules` 方案删除。
+- 清理旧软链逻辑 `scripts/rules-link.mjs`、`pnpm rules:link`；保留并改造父仓初始化子仓脚本（`scripts/init-workspace.mjs` 等），移除软链逻辑、负责初始化直接子仓；改造 `repo-check.mjs` 检查软链、`.gitmodules`、本地配置漂移、缓存、生成物、凭据和越界路径。
+- 修改 gitlink 使用 `git update-index --cacheinfo 160000,...` 或明确 submodule 操作，禁止用 `git add -A` 将 gitlink 误转为软链。
+- 保留并行会话改动及本机文件：`docs/agents.local/credentials-registry.md`、`promotion-status.md` 保留正文与 frontmatter，不删除、不移动、不提交；删除前核对 git 状态与归属。
+
+### 29.8 发布、版本与校验流程
+
+- 发布顺序固定：检查相关代码/文档已提交（最小 `AGENTS.md` 生成态按约定豁免）→ 执行测试/类型检查/lint/规则校验/构建 → 重建并更新 CHANGELOG 及 build 生成的 README/文档/版本文件 → 提交 CHANGELOG 与生成文档/版本文件 → 打 tag → 正式发布 → 发布后校验版本与 tag。
+- 非 patch 版本升版必须在 CHANGELOG 或发布提交说明中写明原因；版本语义遵循修复/重发 patch、新功能 minor、破坏性 major。
+- 已发布的 `@uilo/config@1.1.0`、`@uilo/cli-agents-md@1.1.0` 不回滚、不改写既有 tag；新通用子仓库管理包 `@uilo/cli-subrepo-manager` 首次可人工自举，接入受保护 PR + main 自动发布流水线后由 main 合并且校验通过自动发布。
+- npm 生命周期统一使用 `prepublishOnly` 做发布前校验、`prepack` 构建，不使用旧 `prepublish`。
+- 核查并处理 `@uilo/cli-agents-md` 发布时 `bin[uilo-agents-md] ... invalid and removed` 的警告。
+- 继续使用 `simple-git-hooks`，不切换 Husky；pre-commit 执行仓库全量校验门禁（lint、typecheck、规则校验、相关测试、文档/配置检查），根仓与可独立提交的叶子子仓分别配置；pre-commit 拒绝暂存生成后的 `AGENTS.md`，仅允许最小模板。
+- CI 增加 workflow paths（`docs/**`、`.gitmodules`、`AGENTS.md`、`BOOTSTRAP.md`）、无软链检查、`.gitmodules`/本地配置漂移检查、显式 `uilo-subrepo sync`、`check --online`、权限/缓存/强制刷新测试、非公开/未知公开性告警测试、独立 clone 验证、必需规则源校验、发布门禁、构建与文档站部署；匿名探测隔离 CI token。
+- 分支/PR：`main` 受保护，普通代码/规则/文档/CI 改动走 PR；PR 提交触发 checks，检查通过邮件通知人工审查，不自动合并；纯 gitlink 指针更新由受信任自动化直接推送 `main` 并校验仅含 `160000` 变更，不走 PR。
+- 自动发布/部署：`main` 推送触发校验与发布计划，发布前邮件通知人工确认（配合 protected environment 审批），确认后才 tag/publish/deploy；私有/未发布包在受信任环境或内网 registry 先处理，公开 CI 明细跳过。
+- 公共规则与定制规则成对更新：`core/规则体系`、`core/架构与仓库`、`core/规则维护`、`release/发布与更新` 等内容同步；规则体系内除 README/AGENTS 外所有文档必须有合法 frontmatter，校验失败即阻断。
+
+### 29.9 测试与验收
+
+- 无规则软链、无规则复制目录；规则继续在 `.gitmodules` 注册，公开规则标准 checkout、私有/定制条目设置 `update = none`；未公开主题迁移为 `update = none` 私有 submodule。
+- 通用子仓库管理工具覆盖：默认处理全部子仓库、解析 `.gitmodules`、本地 `.git/config` 漂移检查、`update = none` 权限控制、路径/URL/凭据非法失败、逐项初始化覆盖 `update = none`、递归嵌套 submodule、跳过无权限条目、`status/check/check --online/update/add/remove/permissions`；`remove` 默认保留 `.git/modules` 并保护未推送提交。
+- 非公开未设置 `update = none` 覆盖：有权限初始化并告警、无权限告警且跳过并返回非零、公开无告警、SSH 等 `visibility = unknown` 在 sync 告警可继续、`check --online` 返回非零、初始化认证失败触发探测与告警。
+- 权限与缓存覆盖：默认读缓存、未命中探测、`--refresh-permissions`/`permissions refresh` 绕过缓存、无权限跳过、网络失败不缓存为无权限、缓存允许但初始化失败后刷新、原子写入与损坏重建；匿名探测隔离 credential helper/token/extraHeader；测试隔离 HOME/Git 配置/SSH/缓存。
+- 公开规则独立 clone 无私有权限可按 BOOTSTRAP 完成初始化与同步；有权限环境可拉取私有规则与其他私有 submodule；父仓保留初始化子仓脚本且 `pnpm install` 优先；所有 submodule 路径均为原生真实目录。
+- 关键规则源 `optional: false` 缺失失败、最小/生成 `AGENTS.md` 提交状态机、按仓库类型 BOOTSTRAP 模板、规则分类基线回归与隔离真实 kilo-cli 验收通过。
+- `uilo-agents-md build` 与只读 `check` 不触发网络/clone；发布脚本、hook 与 CI 流程完成验证。
+- 实施顺序：确认方案 → 审计当前迁移状态 → 实现通用 `uilo-subrepo` 与测试 → 更新 `.gitmodules`、`update = none`、最小 `AGENTS.md`、`BOOTSTRAP.md` 与构建覆盖初始化 → 清理软链/旧脚本 → 更新发布/hook/CI/PR 分支保护与 main 自动发布部署 → 全量同步规则文档、架构设计与其他相关文档并重建生成文档/索引 → 全量验证后按子仓到父仓整理提交；目标为受保护 main PR 合并且校验通过后自动发布/部署，首次接入前按人工指令。完整任务清单与 CI/CD/PR 方案见 `docs/architecture/subrepo-manager-execution-plan.md`。

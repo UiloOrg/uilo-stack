@@ -4,6 +4,7 @@
 > 基准：`@uilo/cli-agents-md` 0.4.0+（含 `rules.custom` 与 `rules.limit`）、`@uilo/config` 0.2.21+ 的 `uilo.config.*` `rules` 配置模型
 > 目标：通用规则按 9 个主题子仓公开，用户通过 submodule 接入；本项目使用「公开规则 + 私有定制」，规则效果不变
 > 关联：`docs/agents/README.md`、`docs/agents/core/规则体系.md`、`docs/agents/core/规则维护.md`
+> 2026-12-30 更新：规则注册/挂载改为原生 `.gitmodules` 全量注册与 `update = none` 权限控制，通用 `uilo-subrepo` 负责权限探测、缓存、公开性告警与逐项初始化；规则软链、`rules:link`、`.rulesmodules` 方案均取消。以 `docs/architecture.md` §29 与 `docs/architecture/subrepo-manager-execution-plan.md` 为准。
 
 ## 0. 结论
 

@@ -1,4 +1,6 @@
-# 架构实现进度与方案变更（2026-11-27）
+# 架构实现进度与方案变更（2026-11-27；2026-12-30 规则挂载更新）
+
+> 2026-12-30：规则挂载已改为原生 `.gitmodules` + 私有/定制 `update = none` + 通用 `uilo-subrepo` 权限同步；规则软链与 `rules:link` 方案已废止。本文旧表格中涉及规则软链/submodule 双模式的描述以 `docs/architecture.md` §29 与 `docs/architecture/subrepo-manager-execution-plan.md` 为准。
 
 > 适用：确认架构基线、评估实现进度、同步架构文档时先读。
 > 关键结论：基础与 Hub/Launcher 主链路已完成；未完成集中在管理后台闭环、Launcher UI/安全基线、真包发布与 Electron 45 升级。规则系统、kit 定位、多语言与更新算法均发生过方案变更。
