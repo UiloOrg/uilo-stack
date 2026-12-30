@@ -50,9 +50,20 @@ jobs:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
       - name: Sync private rules
+        env:
+          UILO_RULES_TOKEN: ${{ secrets.UILO_RULES_TOKEN }}
         run: |
+          if [ -z "$UILO_RULES_TOKEN" ]; then
+            echo "UILO_RULES_TOKEN 未设置，跳过私有规则同步"
+            exit 0
+          fi
+          git config --global --unset-all url."https://github.com/".insteadOf || true
+          git config --global --unset-all url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf || true
+          git config --global --add url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git config --global --add url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf "git@github.com:"
           git -c submodule.docs/agents.custom.update=checkout submodule update --init --recursive docs/agents.custom
           git -C docs/agents -c submodule.api.update=checkout -c submodule.desktop.update=checkout -c submodule.identity.update=checkout submodule update --init api desktop identity
+          git config --global --unset-all url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf || true
       - uses: ./.github/actions/setup
         with:
           install-browser: 'false'
