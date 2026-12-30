@@ -49,6 +49,11 @@ jobs:
         with:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
+      - name: Sync private rules
+        if: ${{ secrets.UILO_RULES_TOKEN != '' }}
+        run: |
+          git -c submodule.docs/agents.custom.update=checkout submodule update --init --recursive docs/agents.custom
+          git -C docs/agents -c submodule.api.update=checkout -c submodule.desktop.update=checkout -c submodule.identity.update=checkout submodule update --init api desktop identity
       - uses: ./.github/actions/setup
         with:
           install-browser: 'false'
