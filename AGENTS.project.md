@@ -9,7 +9,7 @@
 3. **更新**：asar 增量补丁 + resources 整包；发布后锁定；同版本覆盖重发用内容指纹判定。
 4. **测试**：Vitest Browser Mode（Playwright Chromium，headless；禁止 jsdom）、`packages/hub/server` 用 Jest、E2E 用 Playwright。
 5. **安装**：per-user（Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`）。
-6. **仓库**：三级子仓；规则源唯一在 `docs/agents`，子仓只挂载并生成 L0 索引。
+6. **仓库**：三级子仓；公开规则源唯一在 `docs/agents`；项目定制/私有在 `docs/agents.custom`（本地不进公开 `.gitmodules`）；项目独立规则在 `docs/agents.project`；本机规则在 `docs/agents.local`；子仓只挂载并生成 L0 索引。
 7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
 8. **凭据**：环境文件就近放服务目录（提交版仅非敏感默认值）；敏感值用 macOS Keychain（`uilo-*`）或编排层注入；GitHub 操作现取 `TOK=$(security find-generic-password -s uilo-github-mcp -w)`，禁止回显/落文件。细则见 `docs/agents/security/凭据与密钥.md`。
 
@@ -21,9 +21,9 @@
 - **平台能力走白名单**：Electron 能力经 Launcher 封装，Hub 与 bridge 按 `appId` + `scope` 限制，不暴露内部模块。
 - **发布可回滚**：产物签名、内容指纹、发布锁定、回滚路径必须同时具备。
 - **内部包可独立安装**：发布依赖用 semver，禁止只靠 `workspace:*`；子仓自带 lockfile、CI 与规则挂载，并能独立运行 `uilo-agents-md check`（只读）与 `uilo-agents-md build`；新增能力必须下沉到叶子子仓，父仓只编排。
-- **父仓只统合**：父仓只做聚合导出、组件文档站与命令编排；测试、文档源、CI 与配置留在子仓；生成物不入库（组件 README 例外）。
+- **父仓只统合**：父仓只做聚合导出、组件文档站与命令编排；测试、文档源、CI 与配置留在子仓；站点页面/报告等生成物不入库；README 由生成器生成并提交入库（含根与各包），禁止手改生成物。
 - **前端 kit 体系**：`@uilo/kit` 只做聚合导出与组件文档站；每子库 = 独立 Git 仓 + npm 包 + submodule，一库一仓一包。
-- **规则挂载**：公开规则主题注册为 HTTPS submodule；定制/私有规则不进公开仓 `.gitmodules`，本地开发用 `.git/info/exclude` 软链；父仓内用软链复用根规则（节省空间），独立 clone 用 `--recurse-submodules`；细则见 `docs/agents/core/架构与仓库.md`。
+- **规则挂载**：公开规则主题在 `.gitmodules` 以 HTTPS 正常 checkout；私有/定制规则允许登记 URL/gitlink 但必须设置 `update = none`，由通用 `uilo-subrepo` 按当前 Git 用户权限同步；URL 可入库、凭据禁止入库；禁止规则软链与 `.rulesmodules`；母仓内子仓不初始化规则，独立 clone 按 `BOOTSTRAP.md` / `subrepo:sync` 执行；纯 gitlink 更新直接推送 `main` 并校验仅含 `160000` 变更，不走 PR；细则见 `docs/agents/core/架构与仓库.md`。
 - **地区与语言独立**：国家控制市场可见性与版本范围；推荐语言只作默认，不限制用户切换。
 
 ## 三、红线（Stack 与通用结论 · 必读）

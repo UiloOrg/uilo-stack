@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "always": ["process/change-gate"],
+    "outputs": ["AGENTS.md"],
+    "sources": [
+      {
+        "name": "项目说明",
+        "glob": "AGENTS.project.md",
+        "inline": true
+      },
+      {
+        "name": "规则",
+        "desc": "先按 description 判断相关性，命中后读取基准目录下对应文档全文。",
+        "glob": "docs/agents/**/*.md",
+        "exclude": ["**/README.md", "**/AGENTS.md"]
+      }
+    ]
+  }
+}
