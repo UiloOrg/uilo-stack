@@ -92,6 +92,9 @@ importers:
       '@uilo/cli-publish':
         specifier: ^1.0.0
         version: link:packages/publish
+      '@uilo/cli-subrepo-manager':
+        specifier: ^0.1.0
+        version: link:packages/subrepo-manager
       '@uilo/cli-validate':
         specifier: ^1.0.0
         version: link:packages/validate
@@ -591,6 +594,27 @@ importers:
       prettier:
         specifier: ^3.4.2
         version: 3.9.10
+
+  packages/cli/packages/subrepo-manager:
+    devDependencies:
+      '@uilo/cli-agents-md':
+        specifier: ^1.0.0
+        version: link:../agents-md
+      '@uilo/cli-ci':
+        specifier: ^1.0.0
+        version: link:../cli-ci
+      '@uilo/config':
+        specifier: ^1.0.0
+        version: link:../config
+      eslint:
+        specifier: ^9.17.0
+        version: 9.39.5(jiti@2.7.0)
+      prettier:
+        specifier: ^3.4.2
+        version: 3.9.10
+      simple-git-hooks:
+        specifier: ^2.11.1
+        version: 2.14.0
 
   packages/cli/packages/test-utils:
     devDependencies:
