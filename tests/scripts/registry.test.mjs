@@ -104,10 +104,10 @@ test('compose 只绑定回环地址并带健康检查', async () => {
   assert.match(compose, /UILO_REGISTRY_IMAGE/);
 });
 
-test('config 对 @uilo/* 拒绝匿名访问与发布', async () => {
+test('config 允许匿名浏览 @uilo/* 但发布与下架需要认证', async () => {
   const config = await readFile(join(rootDir, 'infra/registry/config.yaml'), 'utf8');
   const scope = config.slice(config.indexOf("'@uilo/*'"), config.indexOf("'**'"));
-  assert.match(scope, /access: \$authenticated/);
+  assert.match(scope, /access: \$all/);
   assert.match(scope, /publish: \$authenticated/);
   assert.match(scope, /unpublish: \$authenticated/);
   assert.match(config, /max_users: \d+/);
