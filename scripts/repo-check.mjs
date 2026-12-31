@@ -569,25 +569,10 @@ function checkCi(root) {
   const file = path.join(root, '.github/workflows/ci.yml');
   if (!fs.existsSync(file)) return [];
   const content = fs.readFileSync(file, 'utf8');
-  const issues = [];
-  for (const [, matrixPath] of content.matchAll(/^\s*-\s*(packages\/[^\s]+)\s*$/gm)) {
-    if (!fs.existsSync(path.join(root, matrixPath))) {
-      issues.push(
-        issue(
-          'error',
-          'ci-path',
-          `CI matrix 指向不存在的路径：${matrixPath}`,
-          '.github/workflows/ci.yml',
-        ),
-      );
-    }
-  }
-  if (!content.includes('runtime/shell')) {
-    issues.push(
-      issue('warn', 'ci-shell', 'CI 未包含 shell 的 cargo 构建/测试', '.github/workflows/ci.yml'),
-    );
-  }
-  return issues;
+  if (content.includes('ci:public')) return [];
+  return [
+    issue('warn', 'ci-public', '根仓 CI 未执行根仓 ci:public 检查', '.github/workflows/ci.yml'),
+  ];
 }
 
 function checkLockfiles(projects) {
