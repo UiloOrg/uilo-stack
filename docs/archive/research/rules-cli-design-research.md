@@ -1,3 +1,10 @@
+---
+name: archive-rules-cli-research
+description: 参考：追溯规则 CLI 设计调研与历史命令方案时使用（历史归档，非现行依据）。
+metadata:
+  relatedRules: 'core/document-maintenance'
+---
+
 # AGENTS.md Builder（`uilo-agents-md`）命令设计调研与优化方案
 
 > 日期：2026-12-21（2026-12-30 注：规则挂载已由软链改为原生 `.gitmodules` + `update = none` + 通用 `uilo-subrepo`，软链与 `rules:link` 仅作为历史记录）
@@ -13,7 +20,7 @@
 
 - 7 个平级命令中，`check` / `validate` / `check-rules` / `index` / `agents` 语义重叠，`index` 和 `agents` 又靠 `--write` / `--check` 在读写模式间切换；`check-i18n` 的别名 `ci` 容易被理解为 CI，而不是“检查 i18n”。
 - 短别名与短选项冲突：`index` 的 `-c` 是布尔 `--check`，`check-i18n` 的 `-c` 却是带值的 `--component`；`-s` 在 `validate` 是 `--state`，在 `agents` 是 `--strict`。`src/cli-args.mjs` 不得不用手写扫描来判断命令位置，新增命令或选项时容易出错。
-- 只读与写没有分离：114 个 `package.json` 声明 `test:rules`，其中 110 个串联 `index --write && validate && check-rules && index --check && check`。`index --write` 后紧跟 `index --check`，后者恒过，且违反 `docs/agents/core/规则体系.md` 中“`test:rules` 只校验不写”的约定。
+- 只读与写没有分离：114 个 `package.json` 声明 `test:rules`，其中 110 个串联 `index --write && validate && check-rules && index --check && check`。`index --write` 后紧跟 `index --check`，后者恒过，且违反 `docs/agents/core/document-system.md` 中“`test:rules` 只校验不写”的约定。
 - 命令承诺与行为不一致：`--json` 被所有命令声明，但多数命令没有结构化输出；大量失败信息硬编码中文，`--lang` 只覆盖部分摘要；退出码只有 `0/1`，用法或配置异常没有独立码 `2`。
 - `index` 检查模式下 `AGENTS.md` 缺失只提示并返回 `0`，CI 可能在产物缺失时仍然通过；`index --check` 与不带选项的 `index` 行为相同，而 `--write` 与 `--check` 同时出现时静默按写入处理。
 
@@ -39,7 +46,7 @@
 | `--json` 无结构化输出、失败信息大量硬编码中文                                                                               | `src/cli.mjs:35-112`；`src/commands.mjs:43-55,86-88`                                                              |
 | `test:rules` 链式调用 `index --write`；仓库内 114 个 `package.json` 声明 `test:rules`，110 个使用该链式形态                 | 根 `package.json:61`；`packages/cli/packages/agents-md/package.json:24`；其余 `packages/**/package.json` 统计结果 |
 | `lint-staged` 在同一个钩子里先 `index --write` 再 `index --check`                                                           | `packages/cli/packages/config/src/lint-staged/lint-staged.config.mjs:14-19`                                       |
-| 文档约定 `test:rules` 只校验不写，与实际脚本不一致                                                                          | `docs/agents/core/规则体系.md`“生成逻辑放 postinstall…”节                                                         |
+| 文档约定 `test:rules` 只校验不写，与实际脚本不一致                                                                          | `docs/agents/core/document-system.md`“生成逻辑放 postinstall…”节                                                  |
 
 ## 3. 公开资料调研摘要
 
@@ -270,7 +277,7 @@ Examples:
 - **默认命令**：`uilo-agents-md` / `uilo-agents-md build` 默认构建配置的全部输出（原子写入、幂等、`--dry-run` 不落盘；`--workspace` 同步嵌套规则仓）；`--json` 输出 `command: "build"`，`facets: []`，附 `fixes`。build 不执行规则结构 / 组件 / i18n 校验。
 - **显式校验**：`uilo-agents-md check` 保留为只读校验与 CI 门禁，聚合 `rules` / `agents` / `components` / `i18n` / `sub-components` facets；`agents` 与 `rules` 校验配置的全部规则文档（缺失或不一致按错误报出）。
 - **兼容（已由第 12 节移除）**：`fix` 曾降为隐藏兼容命令（映射 `build`，输出弃用提示）；旧 `validate` / `index` / `agents` / `check-i18n` / `check-sub-components` 适配器曾保留；`test:rules` 等 CI 脚本继续显式调用 `uilo-agents-md check`，不依赖默认命令。
-- **调用方**：根 `scripts/init-workspace.mjs`、`rules:agents` / `rules:sync` 改用 `build`；`docs/agents/core`、规则父仓、`docs/architecture.md`、Rules 包中英文文档与类型声明同步。
+- **调用方**：根 `scripts/init-workspace.mjs`、`rules:agents` / `rules:sync` 改用 `build`；`docs/agents/core`、规则父仓、`docs/reference/architecture/overview.md`、Rules 包中英文文档与类型声明同步。
 
 ## 10. 附加扩展：自定义 Skills 目录索引（已实现）
 
@@ -299,7 +306,7 @@ Examples:
 
 - **CLI 清理**：删除隐藏旧命令 `fix`、`validate`、`check-rules`、`index`、`agents`、`check-i18n`、`check-sub-components`、短别名与 `--components` / `--lenient` / `--file` 兼容选项；删除 `warnDeprecated`、旧命令专用报告与语言文案、`agents.mjs` 的旧直连 CLI 入口，以及 `runAgents` 的 `lenient` 降级分支。旧命令或旧选项现在按未知命令/选项返回退出码 `2`。
 - **调用方迁移**：`scripts/init-workspace.mjs` 改为 `uilo-agents-md build --workspace`；根仓移除 `rules:index` / `rules:validate` 旧脚本别名，其余脚本统一调用 `build` / `check`；规则包与根仓规则测试迁移到 `build`、`check --only rules|agents|i18n|sub-components`，并补充旧命令/旧选项移除回归测试。
-- **文档同步**：agents-md 包中英文内容、README 与 CLI 文档站页面移除旧命令迁移表和隐藏兼容选项，改为说明旧命令已移除；规则体系 / 规则维护 / 规则父仓 README 中的 `validate` 表述统一改为 `check --only rules`；旧命令兼容不再作为契约或优势。
+- **文档同步**：agents-md 包中英文内容、README 与 CLI 文档站页面移除旧命令迁移表和隐藏兼容选项，改为说明旧命令已移除；文档体系 / 文档维护 / 规则父仓 README 中的 `validate` 表述统一改为 `check --only rules`；旧命令兼容不再作为契约或优势。
 
 ## 13. 统一文档源与生成物定稿（2026-12-22，取代第 10–11 节的分组设计；2026-12-29 扩展见第 14 节）
 
@@ -312,7 +319,7 @@ Examples:
 - **`always` 匹配**：支持文档 ID（重复 ID 全部命中）、仓库根相对路径与仓库内绝对路径；命中结果按 `sources` 顺序展开并去重，门禁列出绝对文件路径；`always` 命中文档不进入索引；未命中跳过且不报错。
 - **产物结构**：生成说明 → `# 必读门禁` → 各 inline 源正文（`sources` 顺序）→ `## 按需索引`（分组按 `sources` 顺序，组内按 ID / 路径排序）；每组只写一次绝对基准目录，条目只写 `- <文档 ID> — <description>`，不写入口路径；统一索引不计入 16 KB 正文上限。
 - **默认源**：省略 `sources` 时使用内置默认源：`AGENTS.project.md`（inline，项目说明）、`docs/agents/**/*.md`（公共规则）、`docs/agents.custom/**/*.md`（项目定制）、`docs/agents.custom/private/**/*.md`（私有规则）、`docs/agents.project/**/*.md`（项目规则）、`docs/agents.project.custom/**/*.md`（项目规则定制）、`AGENTS.local.md`（inline，本地说明）、`docs/agents.local/**/*.md`（本地规则），以及共享/本机非规则源（见第 14 节）；规则仓默认 `**/*.md`（排除 README / AGENTS）。默认源均为可选源，缺失不报错；默认 `defaultRules` 显式携带 `limit: 16384` / `totalLimit: 32768` / `indexLimit: 120` / `purity: false`。
-- **调用方与文档**：规则域配置、`rules` 包 tests 与文档全部迁移到 `sources` 模型；`uilo-agents-md` 中英文内容、README、config 中英文内容与 README、`docs/agents` 规则体系 / 规则维护 / 配置体系 / 架构与仓库、规则父仓 AGENTS / README、架构文档同步。
+- **调用方与文档**：规则域配置、`rules` 包 tests 与文档全部迁移到 `sources` 模型；`uilo-agents-md` 中英文内容、README、config 中英文内容与 README、`docs/agents` 文档体系 / 文档维护 / 配置体系 / 架构与仓库、规则父仓 AGENTS / README、架构文档同步。
 - **命令选项收尾**：移除已无效果的隐藏 `--state` 选项及其转发；清理 locale 中过时的全局 `help.state` / `help.categories` 文案；`--categories` 明确仅 `components` facet 生效。CLI 选项保留 `--root`（可选，默认 cwd）、`--lang`、`--json`、`--no-color`、`build --dry-run|--workspace`、`check --only|--skip|--categories|--strict|--workspace`。
 - **文档补充**：rules / config 中英文内容与 README、规则父仓 README 与核心规则文档补充本版核心优势与设计思路（统一模型、内置默认开箱即用与显式全量声明、ID/索引省上下文、路径可移植、三级读取职责、集中预检与幂等）；默认配置修改统一改用 `@uilo/config` 的 `composeConfig` + `@uilo/config/rules` 导出的 `defaultRules` / `defaultRulesRepo` 与 `ops` / `customize`，不再手抄默认列表。
 
@@ -326,4 +333,4 @@ Examples:
 - **共享与本机**：非规则默认源区分共享（`项目参考` / `操作手册` / `项目记录`）与本机（`本地参考` / `本地手册` / `本地记录`，`docs/*.local/**/*.md`）；设备、账号、环境等本机专属内容放本机目录，共享文档只写跨设备通用事实。
 - **规则纯净与预算**：规则文档禁止状态/记录性内容（`rules.purity` 可开启校验）；`rules.totalLimit`（默认 32768）限制生成总大小，`rules.indexLimit`（默认 120）限制规则索引条目；`rules.limit` 仍只计正文。
 - **本仓落地**：根 `uilo.config.ts` 直接使用默认源（含 6 个共享/本机非规则源），仅覆盖 `totalLimit: 24576`、`indexLimit: 80`；当前实现/接口事实放参考、步骤放手手册、状态/进度放记录；本机记录放 `docs/records.local/`（本地记录源，含必需元数据，不提交）。
-- **文档同步**：公共/定制规则体系与配置体系、架构与实现状态、CLI 与配置中英文内容/README、CLI 指南与 FAQ、`docs/agents*.md` 规则与文档站规则同步更新。
+- **文档同步**：公共/定制文档体系与配置体系、架构与实现状态、CLI 与配置中英文内容/README、CLI 指南与 FAQ、`docs/agents*.md` 规则与文档站规则同步更新。

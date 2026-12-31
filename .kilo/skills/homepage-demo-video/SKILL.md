@@ -88,8 +88,8 @@ Agents 视频必须是**完整说明动画 + 真实隔离 VS Code / Kilo Code �
 中英文夹具结构一致，只改语言：
 
 - 中文规则：复制仓库 `docs/agents/{api,core,desktop,frontend,identity,release,security,testing,workspace}` 到项目 `docs/agents/`。
-- 英文规则：使用英文翻译版公共规则，并把正文、标题、文件名/路径（如 `core/rules-system.md`、`testing/pre-release-testing-requirements.md`）、AGENTS 模板文字都切换为英文，不能只翻正文而保留中文路径/模板。
-- 写 `AGENTS.project.md` 作为 inline 规则；`always` 指向必读门禁 `core/规则体系` / `core/rules-system`；`limit: 16384`；公共规则作为按需索引。
+- 英文规则：使用英文翻译版公共规则，正文、标题与 AGENTS 模板文字切换为英文；规则文件名与路径使用统一英文规范名（如 `core/document-system.md`、`testing/pre-release.md`），不得只翻正文而保留中文路径/模板。
+- 写 `AGENTS.project.md` 作为 inline 规则；`always` 指向必读门禁 `core/document-system`；`limit: 16384`；公共规则作为按需索引。
 - `.gitignore` 加入 `AGENTS.md`、`CLAUDE.md`，生成后不跟踪它们，保持 `git status` 干净。
 - 英文夹具不要保留 `node_modules/@uilo/cli-agents-md` 本地源码链接或校验脚本：模型会去读工具源码并质疑错误提示而不停探索；中文夹具可以保留并执行 `rules:check`。
 - 会话提示使用发布准备场景：为 `0.3.0` 发布做准备，遵循仓库规则、读取必读文档、运行适用的发布前检查与规则校验，汇报是否可发布，不修改文件、不运行写文件命令。英文对应：
@@ -147,7 +147,7 @@ PY
 - 解说词按自然口语重写，产品名用自然读法（中文“优洛 Agents M D / 优洛 Press”，英文 “Youlo Agents M D / Youlo Press”）；把 `rules.limit` 写成“rules 的 limit 配置”，避免把点号读成生硬断句。按场景拆成完整句，不要按字数劈句。
 - 每段先用 `silenceremove` 去除头尾静音，测量时长，按场景边界与留白检查是否越界/重叠；过长则缩短文案或极小幅 `atempo`（不超过 ~1.1，优先重写文案），再 `aresample=48000,loudnorm=I=-17:TP=-2:LRA=11,pan=stereo|c0=c0|c1=c0`。
 - 背景加低音量合成氛围（如 146.83/220/293.66Hz，约 -35dB，带淡入淡出），场景切换/真实录屏进出加柔和 whoosh，outro 起点加短促轻 chime；最终 `alimiter=limit=0.95`。成片 `volumedetect` 平均约 -17~-19dB、峰值约 -1dB。
-- 真实录屏段解说要与画面节奏对应：开场介绍隔离实例 → 必读门禁/规则体系 → 命中按需读取发布前必测 → 只读校验与项目证据检查 → 最终判定与阻塞项。
+- 真实录屏段解说要与画面节奏对应：开场介绍隔离实例 → 必读门禁/文档体系 → 命中按需读取发布前必测 → 只读校验与项目证据检查 → 最终判定与阻塞项。
 
 ## 6. 裁剪静止无语音段、验收与同步
 

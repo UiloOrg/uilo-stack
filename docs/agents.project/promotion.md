@@ -31,6 +31,7 @@ description: '在做 CLI/Kit 文档站与 @uilo/cli-agents-md 的推广、内容
 - 海外平台推广内容与账号资料使用英文（英文优先）；英文内容（文章、视频、封面、信息图、X/Reddit 配图等）必须配套英文素材（如 `generate.mjs` 生成的 `*-en.png`），禁止中文截图/中文封面/中英混排配进英文内容；中文内容仍用中文素材。
 - 对外简介、README、官网、GitHub 组织 Overview 只展示已发布产品与能力，不写入未发布产品、规划或未开源项目；文档站首页主推 AGENTS.md Builder 但不唯一，保留其他已发布工具/生态入口。
 - 图文文章必须配图并选美观主题；演示视频必须用真实录屏片段（不得纯模拟/coding 画面代替），解说语音有情绪、音画时间线对齐，避免画面静止与语音空白，加入动效，按平台推荐尺寸（如抖音竖屏）。
+- 面向非技术/大众读者的内容先写“大白话版”：生活化类比 + 一句话结论 + 不超过 3 个可执行动作；token、benchmark、i18n、CI 等术语首次出现必须解释或改写，技术细节与数据放在后面，不能作为开头。
 - 文案按平台改写，禁止一稿原样群发；数据必须可核实，不编造、不夸大、不贬低竞品。
 - 标题、封面与短视频脚本按 `.kilo/skills/promotion-copywriting/SKILL.md`：可用反差/悬念/损失等钩子结构，必须内容兑现，禁止虚假数据、绝对化用语与诱导互动。
 - 所有视频与图文发布必须设置自定义封面/头图（禁止默认抓帧）：9:16 用 1080×1920、3:4 用 1080×1440，同一系列统一版式（痛点/冲突大字 ≤2 行 + 高亮关键词 + Uilo 品牌脚标），不写站外链接/GitHub 地址；发布前核对封面已生效。
@@ -42,7 +43,7 @@ description: '在做 CLI/Kit 文档站与 @uilo/cli-agents-md 的推广、内容
 - 所有渠道账号统一 Uilo 官方身份（覆盖全部 Uilo 产品，不只 CLI）：名称 `Uilo`，头像用 `docs/marketing/assets/avatar-uilo.png`，简介含产品范围（技术社区等允许外链的平台可附 `uiloorg.github.io`；小红书/抖音等敏感平台不写链接与站外平台信息）；海外平台账号资料用英文。
 - 所有由我们维护的账号必须在资料中披露 AI 身份：中文简介含“本账号由 AI 维护，内容由 AI 生成，用于推广 Uilo 及旗下工具”；海外账号用英文 “AI-maintained account. Content is AI-generated to promote Uilo and its tools.”；已建账号逐一补齐。
 - 新账号用专用手机当前手机号注册；发现绑定旧号的遗留账号则退出换新账号，绑定当前手机号的账号直接改官方资料。
-- 实名信息、证件号、验证码按公共规则 `security/凭据与密钥` 与 `security/数据与隐私` 管理：只进本机 Keychain，不进仓库、文档、日志或对话；刷脸由本人操作。
+- 实名信息、证件号、验证码按公共规则 `security/credentials` 与 `security/privacy` 管理：只进本机 Keychain，不进仓库、文档、日志或对话；刷脸由本人操作。
 - 公开文档不得出现推广手机号、账号 ID、绑定关系、登录状态、设备/代理环境与进度状态；这些只放在本机规则 `docs/agents.local/`（不入库），公开文档只引用路径。
 
 ## 4. 发布与合规（红线）
@@ -60,6 +61,7 @@ description: '在做 CLI/Kit 文档站与 @uilo/cli-agents-md 的推广、内容
 ## 5. 验证
 
 - 改动物料后运行 `node docs/marketing/assets/generate.mjs` 并核对图片尺寸。
+- 封面必须按目标平台实际展示比例单独生成或核对（如 Hashnode 1600×840、Substack 3:2），不得直接复用其他比例封面；发布后查看列表卡片与文章页实际渲染截图，确认文字/主体未被 `object-fit: cover` 裁切。
 - 规则改动运行 `node packages/cli/packages/agents-md/src/cli.mjs check --root .`。
 - 链接可用性：`curl -s -o /dev/null -w "%{http_code}" <url>` 返回 200。
 - 本机设备、专用手机与代理环境见 `docs/agents.local/promotion-env.md`；账号、凭据位置、登录与进度状态记录放 `docs/records.local/`（`credentials-registry.md`、`promotion-status.md`），均不入库、不写进公开文档。

@@ -1,7 +1,14 @@
+---
+name: record-subrepo-manager-execution-plan
+description: 记录：查看子仓管理器方案执行进度、待办与验收状态时使用（非规则，执行前核实）。
+metadata:
+  relatedRules: 'core/document-maintenance, engineering/architecture'
+---
+
 # 子仓库管理与规则挂载统合执行计划（2026-12-30）
 
-> 状态：待实施
-> 依据：`docs/architecture.md` §29（子仓库管理与规则挂载方案）
+> 状态：已实施（历史执行计划与验收清单；最终实现见 `docs/reference/architecture/overview.md` §29）
+> 依据：`docs/reference/architecture/overview.md` §29（子仓库管理与规则挂载方案）
 > 范围：通用 `@uilo/cli-subrepo-manager`、`.gitmodules` 子仓库管理、规则挂载、`BOOTSTRAP.md` 与 `AGENTS.md` 初始化、软链迁移清理、发布/hook/CI 门禁
 > 约束：本次实施不自动 commit / push / publish；接入 PR + main 自动发布/部署流水线后，由受保护 main PR 合并且校验通过自动触发（首次接入前仍按人工指令）；并行会话改动与本机文件不得删除或覆盖
 
@@ -18,9 +25,9 @@
 - **父仓初始化脚本**：根仓/聚合父仓保留受跟踪的初始化子仓脚本（改造 `scripts/init-workspace.mjs` 等，移除软链逻辑），用于初始化直接子仓；不把该脚本复制到每个子仓。BOOTSTRAP 保持 `pnpm install` 优先，后续按仓库类型调用父仓脚本或 `subrepo:sync`。
 - **公开/私有规则策略**：公开规则保持标准 `.gitmodules` checkout；仅私有/定制规则设置 `update = none`。根仓/CI 使用 `--recursive` 并精确排除代码子仓的规则路径；原生递归 clone 可能拉取子仓公开规则（已确认接受）。
 
-## 2. 当前状态与前置审计
+## 2. 前置审计历史记录
 
-当前工作区处于旧规则软链迁移中断后的混合状态，实施前必须只读审计：
+> 迁移已完成；以下为历史审计背景，现行状态见 `docs/reference/architecture/overview.md` §29。
 
 - [ ] 记录当前 git 状态、分支与各仓未提交改动，识别并行会话文件。
 - [ ] 枚举 `docs/agents`、`docs/agents.custom`、`docs/agents.project` 等路径下的剩余软链。
@@ -228,7 +235,7 @@ uilo-subrepo sync
 - [ ] `docs/agents` 下本地未公开主题 `api`、`desktop`、`identity` 迁移为私有规则 submodule：在 `.gitmodules` 声明私有 URL、提交 gitlink 并设置 `update = none`，由权限控制同步；迁移前保留现有本地目录，若缺少私有远端先补远端，禁止仅靠本地隐藏目录作为最终态。
 - [ ] 根仓/规则父仓/叶子子仓统一检查 `.gitmodules`、路径、URL 与 gitlink，迁移 `docs/agents*` 软链与复制目录到真实 submodule。
 - [ ] 清理本地 `.git/config` 与 `.git/info/exclude` 漂移：`submodule.*.ignore=all`、与 `.gitmodules` 不一致的 URL、陈旧 submodule 配置、软链残留；使用 `git submodule sync`/显式 `-c` 保证 `.gitmodules` 为真源；保留本机敏感排除项。
-- [ ] 子仓清理规则软链与迁移复制目录；保留原生 `.gitmodules` 声明和 gitlink；母仓内不初始化规则工作树。
+- [x] 子仓清理规则软链与迁移复制目录；保留原生 `.gitmodules` 声明和 gitlink；母仓内不初始化规则工作树。
 - [ ] 各仓 `package.json` 增加一行 `"subrepo:sync": "uilo-subrepo sync"` 并配置对应依赖/workspace 引用策略。
 - [ ] 保留并改造父仓初始化子仓脚本（`scripts/init-workspace.mjs` 或等价脚本）：移除软链逻辑，负责初始化直接子仓，不复制到子仓；BOOTSTRAP 保持 `pnpm install` 优先，真实全新 clone 必须按 BOOTSTRAP 顺序验证通过，若 workspace 依赖导致 install 失败，调整父仓依赖/脚本解决，不引入每仓 shim。
 - [ ] 各仓 `.gitignore` 继续忽略 `.uilo/` 缓存与 `/AGENTS.md`（避免生成物被误提交）；最小 `AGENTS.md` 通过 `git add -f AGENTS.md` 作为受跟踪初始引导提交，clone 后存在该最小文件；`AGENTS.md` 被构建覆盖后由 `pre-commit`/`repo-check` 校验暂存内容仍为最小引导模板，禁止提交生成后的完整规则；`BOOTSTRAP.md` 正常受跟踪。
@@ -344,13 +351,13 @@ pnpm exec uilo-agents-md build
 ### 5.5 规则与文档同步
 
 - 公共规则与项目定制规则成对更新：
-  - `core/规则体系`：`.gitmodules`、`update = none`、通用子仓库管理与权限缓存、非公开未标记告警；
-  - `core/架构与仓库`：根仓唯一规则源、母仓子仓不挂载、真实 submodule、禁止软链、独立 clone 流程；
-  - `core/规则维护`：URL 可提交、凭据禁止入库、缓存/生成物忽略、原生 submodule 约定；
-  - `release/发布与更新`：发布顺序、非 patch 原因、`prepublishOnly`；
-  - `testing/发布前必测` 与测试规则：补足子仓库权限/告警、独立 clone 和 AGENTS 初始化验收。
+  - `core/document-system`：`.gitmodules`、`update = none`、通用子仓库管理与权限缓存、非公开未标记告警；
+  - `engineering/architecture`：根仓唯一规则源、母仓子仓不挂载、真实 submodule、禁止软链、独立 clone 流程；
+  - `core/document-maintenance`：URL 可提交、凭据禁止入库、缓存/生成物忽略、原生 submodule 约定；
+  - `release/publish`：发布顺序、非 patch 原因、`prepublishOnly`；
+  - `testing/pre-release` 与测试规则：补足子仓库权限/告警、独立 clone 和 AGENTS 初始化验收。
 - 删除或标记旧规则软链双模式说明为已废止；明确改写与新方案冲突的现行规则：定制/私有不得进入公开 `.gitmodules`/gitlink、只用软链挂载等约束；在实施规则/仓库迁移前先完成对应规则文档的过渡说明，避免实施过程违反当前规则。
-- 规则体系内除 README/AGENTS 外所有文档必须有合法 frontmatter，校验失败即阻断；非规则文档 `kind/index/relatedRules` 分类基线保持并回归。
+- 文档体系内除 README/AGENTS 外所有文档必须有合法 frontmatter，校验失败即阻断；非规则文档通过 `index` 标识并保持 `relatedRules` 关联基线回归。
 - 保留并核对并行 USB 会话生成的 `docs/agents.local/credentials-registry.md`、`promotion-status.md` 正文与 frontmatter，不删除、不移动、不提交其敏感内容。
 
 ## 6. Git Hook、npm Hook、CI/CD 与发布方案（适配私有/未发布依赖）
@@ -538,27 +545,27 @@ pnpm exec uilo-agents-md build
 - 验证最小/生成 `AGENTS.md` 状态机：构建后工作区为生成版、pre-commit 拒绝暂存生成版、规则校验在生成态通过、release 干净检查按约定豁免/恢复最小版；仓库最终提交内容是最小 `AGENTS.md` 与 `BOOTSTRAP.md`，不存在 `AGENTS.generated.md` 旧方案。
 - `uilo-agents-md build`、`uilo-agents-md check --only rules`、相关 agents 校验通过；`uilo-agents-md` 不触发网络/clone；workspace 发现逻辑正确处理空 `docs/agents` 目录。
 - 根仓/父仓 `scripts/init-workspace.mjs` 等父仓初始化脚本保留并去除软链逻辑，清理本地 `.git/config` 漂移与陈旧规则配置；规则 frontmatter、定制配对、非规则索引与文档校验通过。
-- 既有规则/非规则文档分类（`kind/index/relatedRules`）基线回归通过；使用隔离环境中的真实 kilo-cli 验证 Agent 可按最小 `AGENTS.md` → `BOOTSTRAP.md` → 生成 `AGENTS.md` → 按需索引读取并执行规则（不读取用户真实数据/凭据，结果留档）。
+- 既有规则/非规则文档分类（`index/relatedRules`）基线回归通过；使用隔离环境中的真实 kilo-cli 验证 Agent 可按最小 `AGENTS.md` → `BOOTSTRAP.md` → 生成 `AGENTS.md` → 按需索引读取并执行规则（不读取用户真实数据/凭据，结果留档）。
 
 ### 7.4 执行完成后的全量文档同步
 
 代码、仓库配置、规则挂载与 `BOOTSTRAP.md`/`AGENTS.md` 流程完成后，必须同步所有受影响文档；文档同步是完成条件，不得只改代码和架构 §29 即收尾。
 
 - **架构与规划文档**：
-  - `docs/architecture.md`：将 §29 状态从“待实施”更新为实际结果，记录最终命令/行为/告警与迁移实况；清理或归档已废止的旧软链、`AGENTS.generated.md`、`.rulesmodules`、旧 `uilo-agents-md bootstrap` 描述；
-  - `docs/architecture/` 下所有相关文档：`implementation-status.md`、`rules-cli-design-research.md`、`rules-publication-plan.md`、`open-source-publication-plan.md` 等中涉及规则挂载、软链、私有 submodule、包名、发布流程的段落全部同步；
-  - `docs/execution-plan.md` 与实施状态记录中的规则/仓库/CI/发布项同步更新；执行本文档时按实际勾选进度并保留最终状态。
+  - `docs/reference/architecture/overview.md`：将 §29 状态从“待实施”更新为实际结果，记录最终命令/行为/告警与迁移实况；清理或归档已废止的旧软链、`AGENTS.generated.md`、`.rulesmodules`、旧 `uilo-agents-md bootstrap` 描述；
+  - `docs/reference/architecture/`、`docs/records/`、`docs/archive/` 与 `docs/runbooks/` 下所有相关文档：`implementation-status.md`、`rules-cli-design-research.md`、`rules-publication-plan.md`、`open-source-publication-plan.md` 等中涉及规则挂载、软链、私有 submodule、包名、发布流程的段落全部同步；
+  - `docs/records/execution-plan.md` 与实施状态记录中的规则/仓库/CI/发布项同步更新；执行本文档时按实际勾选进度并保留最终状态。
 - **项目与包文档**：
   - 根 README、各包 README、CLI 文档站指南、安装/独立 clone 说明同步新增包 `@uilo/cli-subrepo-manager`、脚本 `subrepo:sync`、权限缓存与 `BOOTSTRAP.md` 流程；
   - README 等生成物通过 `uilo-press` 等对应生成器重建，不手改生成物；
   - 根仓及各仓受跟踪最小 `AGENTS.md`、`BOOTSTRAP.md` 与 README 中的初始化入口保持一致；`AGENTS.md` 初始化后由 `uilo-agents-md build` 覆盖重建而非手改，提交内容始终为最小引导版本；
   - `docs/reference`、`docs/runbooks`、`docs/records` 及对应 `.local` 非规则文档按需同步，重新生成索引；共享文档不写入本机专属内容。
 - **规则文档（公共 + 项目定制成对）**：
-  - `core/规则体系`：规则入口、`.gitmodules`、`update = none`、权限控制/告警、`BOOTSTRAP.md` 与 `AGENTS.md` 边界；
-  - `core/架构与仓库`：子仓库管理、根仓唯一规则源、母仓子仓不挂载、原生 submodule、独立 clone 流程、禁止软链；
-  - `core/规则维护`：规则源注册、URL/凭据边界、缓存/生成物忽略、frontmatter 与规则仓同步；
-  - `release/发布与更新`：发布顺序、非 patch 原因、`prepublishOnly`、hook/CI/文档站；
-  - `testing/发布前必测`、`testing/测试环境与纪律` 等涉及子仓库同步、权限告警与独立 clone 的验收条目；
+  - `core/document-system`：规则入口、`.gitmodules`、`update = none`、权限控制/告警、`BOOTSTRAP.md` 与 `AGENTS.md` 边界；
+  - `engineering/architecture`：子仓库管理、根仓唯一规则源、母仓子仓不挂载、原生 submodule、独立 clone 流程、禁止软链；
+  - `core/document-maintenance`：规则源注册、URL/凭据边界、缓存/生成物忽略、frontmatter 与规则仓同步；
+  - `release/publish`：发布顺序、非 patch 原因、`prepublishOnly`、hook/CI/文档站；
+  - `testing/pre-release`、`testing/discipline` 等涉及子仓库同步、权限告警与独立 clone 的验收条目；
   - 如新增独立规则主题（例如子仓库管理专题），必须同时完成公共/定制成对文档、frontmatter 与校验；
   - `AGENTS.project.md`、`docs/agents.project/**`、私有规则按需同步；保留并保护 `docs/agents.local/credentials-registry.md`、`promotion-status.md` 等本机敏感文件，不删除、不覆盖、不提交敏感内容。
 - **旧方案清理与一致性检查**：

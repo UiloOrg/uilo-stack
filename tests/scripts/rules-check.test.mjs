@@ -34,7 +34,7 @@ async function writeRules(root, { agents, doc }) {
   await writeFile(join(root, 'AGENTS.md'), agents);
   const dir = join(root, 'docs', 'agents', 'security');
   await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, '凭据与密钥.md'), doc);
+  await writeFile(join(dir, 'credentials.md'), doc);
 }
 
 function run(check, root) {

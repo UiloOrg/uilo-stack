@@ -1,7 +1,14 @@
+---
+name: architecture-responsive-adaptation
+description: 参考：核对响应式布局、字号与组件适配规范时使用（非规则）。
+metadata:
+  relatedRules: 'engineering/architecture, frontend/style'
+---
+
 # 响应式适配方案（2026-12-08 定稿）
 
 > 状态：P0 底座已完成（2026-12-08）；组件结构层与文档站全量待办见第 8 节
-> 关联：`docs/architecture/mobile-touch-adaptation.md`、`docs/kit-migration.md`、`docs/agents/frontend/前端样式规范.md`
+> 关联：`docs/records/mobile-touch-adaptation.md`、`docs/reference/architecture/kit-migration.md`、`docs/agents/frontend/style.md`
 > 目标：接入 tokens 后，组件、文档站、示例在桌面/平板/手机上有一致且可预测的响应式行为；桌面默认视觉不变，移动端不依赖宿主根字号做布局缩放。
 
 ## 1. 结论
@@ -101,10 +108,10 @@
 
 必须同步：
 
-- `docs/architecture.md` §25.5、本文件、`docs/architecture/mobile-touch-adaptation.md`。
-- `docs/kit-migration.md` §12：统一 640 断点，rem 只给字号，布局 px/clamp，禁止整体缩放。
-- `docs/agents/frontend/前端样式规范.md` §9；`移动端与触屏交互.md`；`组件规范.md` §12；`页面拆分规范.md` §8；`组件文档与示例.md`。
-- `docs/agents/testing/测试框架.md`、`测试环境与纪律.md`、`发布前必测.md`。
+- `docs/reference/architecture/overview.md` §25.5、本文件、`docs/records/mobile-touch-adaptation.md`。
+- `docs/reference/architecture/kit-migration.md` §12：统一 640 断点，rem 只给字号，布局 px/clamp，禁止整体缩放。
+- `docs/agents/frontend/style.md` §9；`mobile-touch.md`；`component.md` §12；`page-split.md` §8；`component-docs.md`。
+- `docs/agents/testing/framework.md`、`discipline.md`、`pre-release.md`。
 - 根 `AGENTS.project.md`、`packages/kit/AGENTS.project.md`、tokens 子仓 `AGENTS.project.md`；改后重新生成 `AGENTS.md`。
 - `packages/kit/docs/guide/tokens.md` 与 zh-CN；tokens `docs/tokens.md`、`token-meta.ts`、`schema` 由生成器重跑。
 - 若新增专题，登记 `docs/agents/README.md` 与主题 README。

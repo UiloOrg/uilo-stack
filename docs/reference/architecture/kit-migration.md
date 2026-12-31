@@ -1,8 +1,15 @@
+---
+name: architecture-kit-migration
+description: 参考：迁移、整理或核对 kit 组件与仓库结构时使用（非规则）。
+metadata:
+  relatedRules: 'engineering/architecture'
+---
+
 # Kit 迁移方案：base-vue → @uilo/kit
 
 > 状态：执行中（2026-11-16 制定，2026-11-27 同步当前结构）
 > 适用：`packages/kit` 的组件子库新增、功能补齐与 base-vue 能力判定
-> 依据：`docs/architecture.md` §27、`docs/agents/frontend/`
+> 依据：`docs/reference/architecture/overview.md` §27、`docs/agents/frontend/`
 > 原则：架构不变——每个组件 = 独立 npm 包 + 独立 Git 仓 + kit submodule；未发布，不做兼容。
 
 ## 1. 目标与非目标
@@ -514,9 +521,9 @@
 
 ## 11. 相关文档
 
-- 架构与子库归档：`docs/architecture.md` §27
-- 执行计划：`docs/execution-plan.md` M9
-- 组件规范：`docs/agents/frontend/组件规范.md`
-- 样式规范：`docs/agents/frontend/前端样式规范.md`
-- 文档与示例：`docs/agents/frontend/组件文档与示例.md`
-- 测试纪律：`docs/agents/testing/测试环境与纪律.md`
+- 架构与子库归档：`docs/reference/architecture/overview.md` §27
+- 执行计划：`docs/records/execution-plan.md` M9
+- 组件规范：`docs/agents/frontend/component.md`
+- 样式规范：`docs/agents/frontend/style.md`
+- 文档与示例：`docs/agents/frontend/component-docs.md`
+- 测试纪律：`docs/agents/testing/discipline.md`

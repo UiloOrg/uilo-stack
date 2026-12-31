@@ -1,8 +1,15 @@
+---
+name: record-mobile-touch-adaptation
+description: 记录：查看移动端与触屏适配进度、待办和证据时使用（非规则，执行前核实）。
+metadata:
+  relatedRules: 'engineering/architecture, frontend/mobile-touch'
+---
+
 # 移动端与触屏适配方案
 
 > 状态：实施中（2026-12-07）
-> 规则：`docs/agents/frontend/移动端与触屏交互.md`
-> 统一响应式底座：`docs/architecture/responsive-adaptation.md`（2026-12-08 定稿；单位、断点、容器查询与测试以该文为准）
+> 规则：`docs/agents/frontend/mobile-touch.md`
+> 统一响应式底座：`docs/reference/architecture/responsive-adaptation.md`（2026-12-08 定稿；单位、断点、容器查询与测试以该文为准）
 > 目标：桌面行为不变，触屏按输入能力与可用宽度切换交互表面；新增 TreeSelect 组合 Select 触发器与 Tree 内容。
 
 ## 0. 实施状态

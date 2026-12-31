@@ -5,7 +5,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-import { checkHeader as checkRuleHeader } from '../packages/cli/packages/agents-md/src/rules-check.mjs';
+import {
+  checkHeader as checkRuleHeader,
+  checkRuleMountRegistrations,
+  checkWorkspaceRuleCoverage,
+} from '../packages/cli/packages/agents-md/src/rules-check.mjs';
 
 import { KIT_CATEGORIES } from '../packages/kit/categories.ts';
 
@@ -532,6 +536,9 @@ function checkRuleMount(root, project) {
       );
     }
   }
+  for (const message of checkRuleMountRegistrations(project.dir, project.label)) {
+    issues.push(issue('error', 'rules-mount', message, '.gitmodules'));
+  }
   const agentsDir = path.join(project.dir, 'docs/agents');
   if (fs.existsSync(agentsDir)) {
     for (const name of fs.readdirSync(agentsDir)) {
@@ -546,9 +553,16 @@ function checkRuleMount(root, project) {
 }
 
 function checkRuleMounts(root, projects) {
-  return projects
+  const issues = projects
     .filter((project) => project.repo)
     .flatMap((project) => checkRuleMount(root, project));
+  for (const message of checkWorkspaceRuleCoverage(
+    root,
+    projects.filter((project) => project.repo).map((project) => project.dir),
+  )) {
+    issues.push(issue('error', 'rules-mount', message, '.gitmodules'));
+  }
+  return issues;
 }
 
 function checkCi(root) {
@@ -592,10 +606,72 @@ function checkLockfiles(projects) {
   return issues;
 }
 
+function normalizeProjectRuleLine(line) {
+  return line
+    .replace(/`[^`]*`/g, '')
+    .replace(/[\s#>*_~\-—–:：;；。，,./\\|()[\]{}'"“”‘’、]/g, '')
+    .toLowerCase();
+}
+
+function collectRuleMarkdown(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const files = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === '.git') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectRuleMarkdown(full));
+    } else if (
+      entry.name.endsWith('.md') &&
+      entry.name !== 'README.md' &&
+      entry.name !== 'AGENTS.md' &&
+      entry.name !== 'CONTRIBUTING.md' &&
+      entry.name !== 'SECURITY.md' &&
+      entry.name !== 'CODE_OF_CONDUCT.md'
+    ) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+function checkProjectRuleDuplication(root) {
+  const projectFile = path.join(root, 'AGENTS.project.md');
+  if (!fs.existsSync(projectFile)) return [];
+  const publicTexts = [
+    ...collectRuleMarkdown(path.join(root, 'docs/agents')),
+    ...collectRuleMarkdown(path.join(root, 'docs/agents.custom')),
+  ].map((file) => normalizeProjectRuleLine(fs.readFileSync(file, 'utf8')));
+  const issues = [];
+  const lines = fs.readFileSync(projectFile, 'utf8').split(/\r?\n/);
+  for (const [index, raw] of lines.entries()) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#') || line.startsWith('>')) continue;
+    const content = line
+      .replace(/^[-*]\s+/, '')
+      .replace(/^\d+\.\s+/, '')
+      .replace(/\*\*/g, '');
+    const normalized = normalizeProjectRuleLine(content);
+    if (normalized.length < 18) continue;
+    if (publicTexts.some((text) => text.includes(normalized))) {
+      issues.push(
+        issue(
+          'error',
+          'project-rules-duplicate',
+          `AGENTS.project.md:${index + 1} 与公共/定制规则重复，请改为差异说明或只保留索引指路`,
+          'AGENTS.project.md',
+        ),
+      );
+    }
+  }
+  return issues;
+}
+
 export function checkGlobal(root, projects) {
   return [
     ...checkComponentVersions(projects),
     ...checkRuleMounts(root, projects),
+    ...checkProjectRuleDuplication(root),
     ...checkCi(root),
     ...checkLockfiles(projects),
   ];

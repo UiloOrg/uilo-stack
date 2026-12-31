@@ -32,12 +32,53 @@ const makeRepo = () => {
   fs.writeFileSync(path.join(repo, 'docs', 'agents', 'core', '演示.md'), RULE);
   fs.writeFileSync(
     path.join(repo, 'docs', 'agents', 'core', '其他.md'),
-    RULE.replace('core-demo', 'core-other').replace('演示', '其他'),
+    RULE.replace('core-demo', 'core-other').replace(/演示/g, '其他'),
   );
   fs.writeFileSync(path.join(repo, 'AGENTS.project.md'), '# 演示\n');
   fs.writeFileSync(
     path.join(repo, '.gitmodules'),
-    '[submodule "docs/agents/core"]\n\tpath = docs/agents/core\n\turl = git@github.com:UiloOrg/agent-rules-core.git\n',
+    [
+      '[submodule "docs/agents/core"]',
+      '\tpath = docs/agents/core',
+      '\turl = git@github.com:UiloOrg/agent-rules-core.git',
+      '[submodule "docs/agents.custom/core"]',
+      '\tpath = docs/agents.custom/core',
+      '\turl = git@github.com:UiloOrg/agent-rules-core-custom.git',
+      '\tupdate = none',
+      '[submodule "docs/agents.custom/private"]',
+      '\tpath = docs/agents.custom/private',
+      '\turl = git@github.com:UiloOrg/agent-rules-private.git',
+      '\tupdate = none',
+      '',
+    ].join('\n'),
+  );
+  fs.mkdirSync(path.join(root, 'docs', 'agents', 'core'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'docs', 'agents', 'core', '演示.md'), RULE);
+  fs.mkdirSync(path.join(root, 'docs', 'agents.custom', 'core'), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, 'docs', 'agents.custom', 'core', '演示.md'),
+    RULE.replace('core-demo', 'core-demo-custom').replace(
+      'description: "在改演示规则时使用。"',
+      'description: "项目差异：在改演示规则时使用。"',
+    ),
+  );
+  fs.mkdirSync(path.join(root, 'docs', 'agents.custom', 'private', 'core'), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, 'docs', 'agents.custom', 'private', 'core', '私有.md'),
+    RULE.replace('core-demo', 'core-private').replace(/演示/g, '私有'),
+  );
+  fs.writeFileSync(
+    path.join(root, '.gitmodules'),
+    [
+      '[submodule "docs/agents"]',
+      '\tpath = docs/agents',
+      '\turl = https://github.com/UiloOrg/agent-rules-zh.git',
+      '[submodule "docs/agents.custom"]',
+      '\tpath = docs/agents.custom',
+      '\turl = https://github.com/UiloOrg/agent-rules-custom.git',
+      '\tupdate = none',
+      '',
+    ].join('\n'),
   );
   fs.writeFileSync(path.join(repo, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
   fs.writeFileSync(
@@ -61,7 +102,7 @@ test('子库写入 Skill 式索引并可校验', () => {
   try {
     const write = runAgents({ root });
     assert.deepEqual(write.failures, []);
-    assert.equal(write.actions.length, 1);
+    assert.equal(write.actions.length, 2);
 
     const agents = fs.readFileSync(path.join(repo, 'AGENTS.md'), 'utf8');
     assert.match(agents, /^> 生成物：/);

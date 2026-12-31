@@ -1,6 +1,13 @@
+---
+name: architecture-overview
+description: 参考：核对 Uilo Stack 总体架构、仓库分层、模块边界和依赖方向时使用（非规则）。
+metadata:
+  relatedRules: 'engineering/architecture, core/document-system'
+---
+
 # Uilo Stack 架构方案
 
-> 状态：一期落地中（完成度见 `docs/execution-plan.md` 当前状态）
+> 状态：一期落地中（完成度见 `docs/records/execution-plan.md` 当前状态）
 > 更新：2026-12-30
 > 依据：豆包对话最终方案 + 后续确认决策（isolated 一期、socket 通信、per-user 安装、NestJS 技术栈、多语言、国家/地区）
 > 一句话：Uilo Stack 是一套「Electron 运行时只装一份 + 子应用独立原生入口」的桌面应用平台。
@@ -14,7 +21,7 @@ Uilo 由四部分组成：
 - **子应用**：独立原生引导壳（Windows `.exe` / macOS `.app`）+ `resources/` 资源目录；壳只负责找到并唤起 Launcher。
 - **配套包**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/kit`、`@uilo/cli`。
 
-一期范围（目标与当前状态；完成度以 `docs/execution-plan.md` 的 M 阶段为准；变更与缺口见 `docs/architecture/implementation-status.md`）：
+一期范围（目标与当前状态；完成度以 `docs/records/execution-plan.md` 的 M 阶段为准；变更与缺口见 `docs/records/implementation-status.md`）：
 
 | 能力                     | 一期目标 | 当前状态 | 说明                                                                                  |
 | ------------------------ | -------- | -------- | ------------------------------------------------------------------------------------- |
@@ -59,7 +66,7 @@ Uilo 由四部分组成：
 - **L0 主仓**：`uilo-stack`，只做子模块编排、聚合命令、架构文档与规则入口。
 - **L1 领域仓**：`runtime`（launcher、shell）、`platform`（宿主与跨端：sdk、bridge、tracker、shared、i18n-server）、`hub`（server、admin）、`kit`（前端库聚合：UI 组件 / hooks / functions / commons）、`cli`（工具链聚合，含 test-utils、config、agents-md、press）、`docs/agents`（中文公开规则主仓 `agent-rules-zh`）。
 - **L2 聚合内三级**：`kit` 下按分类的组件/功能子仓 + 规则主题；`cli` 下工具包子仓；`docs/agents` 下 9 个规则主题仓（数量以 `.gitmodules` 为准）。
-- **规则挂载**：目标方案为继续使用 `.gitmodules` 原生 submodule，私有/可选条目设 `update = none`，由通用 `uilo-subrepo` 按权限逐项初始化真实目录，禁止规则软链；详见 §29（待实施，旧软链方案已废止）。
+- **规则挂载**：已落地 `.gitmodules` 原生 submodule：私有/可选条目设 `update = none`，由通用 `uilo-subrepo` 按权限逐项初始化真实目录，禁止规则软链；详见 §29（已实施，旧软链方案已废止）。
 
 ```text
 uilo-stack/
@@ -135,9 +142,9 @@ packages:
 
 - **构建**：根 `turbo run build` 编排 npm 包；`launcher` 用 electron-vite，`hub-server` 用 NestJS，`hub-admin` 用 Vue3，`kit` 用 tsc，`cli` 工具包直接运行 `.mjs` 或用 tsup。`shell` 是 Rust 项目，用 `cargo build`，**不在 turbo 编排内**。
 - **测试**：前端与包用 Vitest，`hub-server` 用 Jest，E2E 用 Playwright（launcher + 组件仓），`shell` 用 `cargo test`。
-- **文档**：`uilo-press`（`@uilo/cli-press`）按包内 `uilo.config.ts` 的 `docs.package` / `docs.site` 读取 `content/*.md`、`src/i18n`、`examples/*.vue` 与入口 TSDoc，生成组件、库、CLI、指南四类页面与 sidebar、README、manifest；`uilo-press readme` 是 README 唯一生成方式，禁止手写。站点分 kit / cli / runtime / platform 四域站 + 根矩阵首页，独立构建、互相链接；域名与路径统一来自 `@uilo/config/docs-site`（`siteId` + `sitePath` + `siteUrl`），`UILO_DOCS_ORIGIN` 可覆盖。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文。骨架示例用 `flushExamples` 贴边，缺失英文翻译记录到 `docs/i18n-missing.json`。方案与阶段见 `docs/architecture/docs-site-matrix-plan.md`。
+- **文档**：`uilo-press`（`@uilo/cli-press`）按包内 `uilo.config.ts` 的 `docs.package` / `docs.site` 读取 `content/*.md`、`src/i18n`、`examples/*.vue` 与入口 TSDoc，生成组件、库、CLI、指南四类页面与 sidebar、README、manifest；`uilo-press readme` 是 README 唯一生成方式，禁止手写。站点分 kit / cli / runtime / platform 四域站 + 根矩阵首页，独立构建、互相链接；域名与路径统一来自 `@uilo/config/docs-site`（`siteId` + `sitePath` + `siteUrl`），`UILO_DOCS_ORIGIN` 可覆盖。默认英文：站点根 `/` 英文、`/zh-CN/` 中文；`README.md` 英文、`README.zh-CN.md` 中文。骨架示例用 `flushExamples` 贴边，缺失英文翻译记录到 `docs/i18n-missing.json`。方案与阶段见 `docs/reference/architecture/docs-site-matrix.md`。
 - **发布**：根 Changesets 管理聚合版本；组件独立版本；内部包发布顺序 `kit-tokens` → `kit-style` → `kit-config` / `kit-overlay` / hooks → 组件 → `@uilo/kit`。当前内部包发布到本地 Verdaccio：`pnpm publish:internal`（预览）/ `pnpm publish:internal:apply`，按依赖拓扑发布并以 npm pack SRI 做同版本覆盖判定；组件仓在空目录安装并连续两次 `ci` 通过（`pnpm verify:components`）。
-- **规则**：中文公开主仓 `docs/agents`（`agent-rules-zh`）为中文规则协作入口；规则文档由 `uilo-agents-md build`（默认命令，按 `rules.outputs` 生成 `AGENTS.md` / `CLAUDE.md`；`rules.sources` 用 `kind` 区分规则/参考/手册/记录并内置共享 `docs/{reference,runbooks,records}` 与本机 `docs/{reference,runbooks,records}.local` 非规则源，规则源生成 inline 正文与规则按需索引，非规则文档必须用 `relatedRules` 挂到规则条目下并生成 `docs/.../index.md` 独立按需索引（生成索引路径自动排除出扫描）；本地生成物每组各写一次统一绝对基准目录）构建，`test:rules` 统一执行只读的 `uilo-agents-md check`（默认聚合 `rules`、`agents`、`components`、`i18n` 与适用的 `sub-components` facets）；根 `test:rules` 校验规则仓结构、软链与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
+- **规则**：中文公开主仓 `docs/agents`（`agent-rules-zh`）为中文规则协作入口；规则文档由 `uilo-agents-md build` 构建（按 `rules.outputs` 生成 `AGENTS.md` / `CLAUDE.md`；`rules.sources` 以是否声明 `index` 区分规则文档与外置索引非规则文档，不使用 `kind`；内置共享 `docs/{reference,runbooks,records,archive}` 与本机 `docs/{reference,runbooks,records}.local` 非规则源；规则文档生成 inline 正文与按需索引，非规则文档通过 `relatedRules` 关联规则并生成独立 `docs/.../index.md` 索引；本地生成物每组写一次绝对基准目录）；frontmatter 仅使用 Agent Skills 字段；`test:rules` 执行只读 `uilo-agents-md check`（聚合 `rules`、`agents`、`components`、`i18n` 与适用的 `sub-components` facets）；根 `test:rules` 校验规则仓结构、挂载与引用，`test:sub-components` / `test:i18n` 分别校验复合组件透传与组件文档国际化。
 
 ### 3.6 约定
 
@@ -172,7 +179,7 @@ Launcher 首先是 Electron 运行时入口，UI 只是轻量启动器；市场�
 - **设置**：语言/主题跟随系统、开机自启、启动器更新策略三档、子应用自动检查、遥测、版本与目录操作。
 - **账号**：登录、注册（邮箱 + 密码 + 验证码）、找回密码、TOTP、退出；不强制登录；验证通过后自动登录。
 
-完整任务与验收见 `docs/execution-plan.md` M11。
+完整任务与验收见 `docs/records/execution-plan.md` M11。
 
 ### 4.2 @uilo/hub-server（private）
 
@@ -679,7 +686,7 @@ hub-server/src/common/
 - 平台图标由 Hub/CDN 托管，不打入壳与 resources。
 - 地区判定只依赖系统区域与用户选择，不采集 IP。
 - 一期 OS 代码签名采用自签（Windows 自签证书、macOS ad-hoc/自签），用户需手动信任；正式发布前替换为正式证书与公证。包内容签名（Ed25519）一期就启用，与 OS 代码签名是两套机制。
-- 详细清单见 `docs/agents/security/安全基线.md`、`docs/agents/identity/身份与权限.md`。
+- 详细清单见 `docs/agents/security/baseline.md`、`docs/agents/identity/permissions.md`。
 
 ## 19. Hub API 草案
 
@@ -785,7 +792,7 @@ POST /v1/payments/callback                                    -> 远期
 - 产物托管：站内 `internal` 可配置，GitHub/Gitee Release 默认推荐，支持发布者自有 CDN/OSS 链接；外部源按不可信校验，Hub 不代理下载，站内流量只统计 `internal`。
 - 更新可靠性：超时、暂停继续、Range 续传、待应用与自愈、失败上报队列。
 - 测试数据：不明文入库，统一环境变量与 fixture。
-- 规则体系：AGENTS.md + docs/agents + `uilo-agents-md`；规则继续使用 `.gitmodules` 原生 submodule，由独立通用 `uilo-subrepo` 按权限初始化私有/可选条目，废弃规则软链（见 §29）。
+- 文档体系：AGENTS.md + docs/agents + `uilo-agents-md`；规则继续使用 `.gitmodules` 原生 submodule，由独立通用 `uilo-subrepo` 按权限初始化私有/可选条目，废弃规则软链（见 §29）。
 - 测试框架：Vitest + Jest + Playwright + Testcontainers + cargo test。
 - 发布前必测：先搭框架，逐项补齐。
 - 身份与权限：角色=权限包，权限拆到 `resource:action`，支持直授/直拒；Admin 复用 `User` + `role`，管理员/reviewer/operator 强制 2FA。
@@ -820,7 +827,7 @@ POST /v1/payments/callback                                    -> 远期
 
 ```text
 UiloOrg/agent-rules-zh           # 中文公开父仓：README、索引、子仓 .gitmodules、统一 CI
-├── core        # 架构与仓库、代码规范、函数拆分、版本与兼容、github-仓库与MCP、规则体系
+├── core        # 文档体系、文档维护、任务执行、知识沉淀
 ├── testing     # 测试框架、测试环境与纪律、覆盖率、发布前必测
 ├── frontend    # 前端样式、组件规范、页面拆分、国际化
 ├── security    # 安全基线、安全与签名、凭据与密钥、数据与隐私
@@ -841,7 +848,7 @@ UiloOrg/agent-rules-zh           # 中文公开父仓：README、索引、子仓
 - `AGENTS.md` 只写该仓定位、命令、改动面矩阵、专属红线与指路。
 - 子仓根 `AGENTS.md` 指路路径为 `docs/agents/<主题>/<文件>.md`。
 - 全部规则仓默认 private；需要公开时逐个调整可见性，公开子仓只能引用已公开的规则子仓。
-- 公开与定制双层已落地：中文公开主题仓 `agent-rules-<theme>-zh`、私有定制主题仓 `agent-rules-<theme>-custom` 与 `agent-rules-private`；多语言配对发布见 `docs/architecture/rules-publication-plan.md`。
+- 公开与定制双层已落地：中文公开主题仓 `agent-rules-<theme>-zh`、私有定制主题仓 `agent-rules-<theme>-custom` 与 `agent-rules-private`；多语言配对发布见 `docs/archive/plans/rules-publication-plan.md`。
 - `uilo-agents-md check --only rules` 校验 submodule 已初始化、指针有效、规则文档（`AGENTS.md` / `CLAUDE.md`）指路存在。
 
 ### 25.1.1 旧双模式：完整项目软链 / 独立子仓 submodule（已废止）
@@ -866,7 +873,7 @@ UiloOrg/agent-rules-zh           # 中文公开父仓：README、索引、子仓
 - `pnpm rules:sync:check` 校验软链指向与子库索引；`docs/agents` 未初始化时自动跳过。
 - 提交仍以 submodule 结构为准；完整项目下不提交子仓的软链变更。
 
-> 迁移已完成：根仓不再保留规则散篇副本，规则实体在 `docs/agents` 父仓与 9 个主题子仓；各子仓规则目录由 submodule 或软链提供。
+> 迁移已完成：根仓不再保留规则散篇副本，规则实体在 `docs/agents` 父仓与各主题子仓；各子仓规则目录只由原生 submodule 提供，不再使用软链。
 
 - 每个专题以 Skill frontmatter（`name` + `description`）开头，首屏结论建议前置；校验用 `uilo-agents-md check --only rules`，规则文档用 `uilo-agents-md build` 生成。
 - `npm run test:rules` 执行校验；frontmatter 缺失或死链视为失败。
@@ -892,19 +899,19 @@ UiloOrg/agent-rules-zh           # 中文公开父仓：README、索引、子仓
 
 ### 25.4 发布前必测
 
-`docs/agents/testing/发布前必测.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `pnpm test:release:gate`。
+`docs/agents/testing/pre-release.md` 先建立场景表：Launcher 安装、resources 更新、asar 补丁、回滚、isolated 启动、登录、地区/语言、Hub 发布。每项包含命令、前置、通过标准、证据路径；命令先占位，后续逐项接入 `pnpm test:release:gate`。
 
 ### 25.5 前端样式与组件
 
-- 样式规范：`docs/agents/frontend/前端样式规范.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
-- 组件规范：`docs/agents/frontend/组件规范.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
+- 样式规范：`docs/agents/frontend/style.md`（design tokens、间距、排版、颜色、响应式、可访问性、自检）。
+- 组件规范：`docs/agents/frontend/component.md`（API、状态矩阵、a11y、表单/表格/弹窗、文档与测试）。
 - tokens：`packages/kit/packages/commons/tokens/src/styles/tokens.css`（primitive / semantic / dark 映射；`--uilo-unit` 布局、`--uilo-font-unit` 字号）。
 - skill：组件库 skill 由 kit 自身脚本 `scripts/gen-skill.mjs` 扫描子包目录与 README/i18n 生成，复用 rules 的通用文档源扫描与 frontmatter 约定（`uilo-agents-md` 通过 `rules.sources` 的 glob 分组生成按需索引，不区分 Skill 类型，不增加 skill facet）；输出英文 `packages/kit/skills/uilo-kit` 与中文 `packages/kit/skills/uilo-kit-zh-cn`（主 `SKILL.md` 索引 + `resources/*.md` 子技能），由 `pnpm docs:gen` 同步并随 `@uilo/kit` 发布；文档站首页、指南 `guide/agent-skill` 与 README 提供接入方案。
 - 外部参考：`docs/reference/design-systems.md`（Material 3、Apple HIG、Fluent 2、Primer、Carbon、Polaris、Spectrum、Ant Design、WAI-ARIA APG、DTCG）。
 - 主题：light/dark/system + brand + 局部 token 覆盖；`createUiloConfig` / `uiloConfig` 统一入口，Provider 只做子树作用域；切换不闪烁、不位移。
 - 保障：只用 token、复用 `@uilo/kit`、三态齐全、深色与窄屏验证、UI 改动必须截图。
 - 响应式：组件优先容器查询，页面用统一断点 640/768/1024/1280/1536（Stylelint 强制）；320–1440 视口与 320–768 容器宽度测试，无横向溢出。
-- 响应式定稿：`docs/architecture/responsive-adaptation.md`（分层模型、单位契约、组件白/黑名单、测试矩阵、发布顺序）。
+- 响应式定稿：`docs/reference/architecture/responsive-adaptation.md`（分层模型、单位契约、组件白/黑名单、测试矩阵、发布顺序）。
 
 ### 25.6 代码规范与提交前校验
 
@@ -953,7 +960,7 @@ UiloOrg/agent-rules-zh           # 中文公开父仓：README、索引、子仓
 
 `commons`、`hooks`、`functions` 是基础层的固定分类；组件只允许放在七个组件分类下。所有子库（组件 / commons / hooks / functions）统一「一库一仓一包」，禁止跨库合并。
 
-移动端与触屏适配（含全组件分级、Table/Tree/Select 方案与 TreeSelect）见 `docs/architecture/mobile-touch-adaptation.md`；执行规则见 `docs/agents/frontend/移动端与触屏交互.md`。
+移动端与触屏适配（含全组件分级、Table/Tree/Select 方案与 TreeSelect）见 `docs/records/mobile-touch-adaptation.md`；执行规则见 `docs/agents/frontend/mobile-touch.md`。
 
 **分类定义**：
 
@@ -1153,7 +1160,7 @@ commons / hooks / functions（基础与前端类库）
 
 **遗漏原因**：22 个新增组件按 Element Plus 清单与桌面产品需要选取，未以 base-vue 清单为基线；上表第一组缺口已收口为 56 个组件，其余按上述边界不迁。
 
-迁移批次、组件 API 规格、验收矩阵与进度清单见 `docs/kit-migration.md`。
+迁移批次、组件 API 规格、验收矩阵与进度清单见 `docs/reference/architecture/kit-migration.md`。
 
 ## 28. 多语言与客户端标识（2026-11-08 定稿）
 
@@ -1182,7 +1189,7 @@ commons / hooks / functions（基础与前端类库）
 - 版本读各自 `package.json`；子应用从 `AppContext` 的 `appId` / `version` / `hostVersion` 读取。
 - 语言用 `Accept-Language`，不塞进 UA。
 - 服务端解析后写入请求上下文，用于版本偏斜、兼容提示、遥测与审计；不作为鉴权。
-- 详见 `docs/agents/frontend/国际化.md` 与 `docs/agents/api/hub-api.md`。
+- 详见 `docs/agents/frontend/i18n.md` 与 `docs/agents/api/hub-api.md`。
 
 ### 28.3 组件文档多语言
 
@@ -1194,10 +1201,10 @@ commons / hooks / functions（基础与前端类库）
 - 校验：组件仓 `pnpm test:rules` 自动执行 `uilo-agents-md check`（包含 `i18n` facet）；根仓 `pnpm test:i18n`。以源语言为基准，非源语言必须覆盖源 key 且无空值，允许额外 `props/slots/events/examples` 文档 key；未配置 `src/i18n` 或 `uilo.i18n=false` 时跳过。
 - 站内链接统一经 `packages/kit/docs/.vitepress/locale-path.ts`，禁止硬编码 `/en/`；页面骨架示例用 `uilo.flushExamples`。
 
-## 29. 子仓库管理与规则挂载方案（2026-12-30 定稿，待实施）
+## 29. 子仓库管理与规则挂载方案（2026-12-30 定稿，已实施）
 
-> 状态：目标架构已确认，代码与仓库迁移尚未实施。本节取代 §25.1.1 的规则软链方案和规则 submodule 双模式。此前 `.rulesmodules` 与 `uilo-agents-md bootstrap` 方案取消。
-> 执行任务、迁移步骤与验收清单见 `docs/architecture/subrepo-manager-execution-plan.md`。
+> 状态：架构与迁移已落地（2026-12-31 更新）：保留原生 `.gitmodules` 与 gitlink，私有/可选条目使用 `update = none`，由 `@uilo/cli-subrepo-manager` / `uilo-subrepo` 按权限同步，禁止规则软链。本节取代 §25.1.1 的旧双模式；`.rulesmodules` 与 `uilo-agents-md bootstrap` 方案取消。
+> 执行任务、迁移步骤与验收清单见 `docs/records/subrepo-manager-execution-plan.md`。
 
 ### 29.1 决策与边界
 
@@ -1288,14 +1295,13 @@ uilo-subrepo permissions refresh
 
 ### 29.7 迁移与清理
 
-- 当前软链迁移处于中断后的混合状态：793 条中已处理约 475 条、已恢复约 133 个真实 submodule，尚未提交；迁移前必须先只读审计，禁止直接清理。
-- 审计并输出：剩余规则软链、已恢复真实 submodule、迁移产生的复制目录、并行会话改动和本机文件。
+- 迁移已完成：规则目录均为原生 submodule 真实目录，旧软链与迁移复制目录已清理；执行记录见 `docs/records/subrepo-manager-execution-plan.md`。
 - 根仓恢复并保持 `docs/agents`、`docs/agents.custom` 为真实规则仓检出；全部继续使用 `.gitmodules` 注册，仅私有/定制规则与按需私有子仓设置 `update = none`；公开规则保持标准 checkout。
-- `docs/agents` 下未公开主题 `api`、`desktop`、`identity` 迁移为私有 `.gitmodules` 条目 + gitlink + `update = none`（先保留本地内容并绑定私有远端），不再以本地隐藏目录作为最终态。
+- `docs/agents` 下未公开主题已按私有 `.gitmodules` 条目 + gitlink + `update = none` 管理，由权限控制同步；不再以本地隐藏目录作为最终态。
 - 清理本地 `.git/config` 漂移（URL 不一致、`submodule.*.ignore=all`、陈旧配置）与 `.git/info/exclude` 规则残留，`git submodule sync`/显式 `-c` 使 `.gitmodules` 成为真源；保留本机敏感排除项。
-- 子仓删除规则软链与迁移复制目录；保留原生规则 gitlink 与 `.gitmodules` 声明；母仓内不初始化规则工作树。
-- 不进行 `.rulesmodules` 迁移；已写架构草稿中的 `.rulesmodules` 方案删除。
-- 清理旧软链逻辑 `scripts/rules-link.mjs`、`pnpm rules:link`；保留并改造父仓初始化子仓脚本（`scripts/init-workspace.mjs` 等），移除软链逻辑、负责初始化直接子仓；改造 `repo-check.mjs` 检查软链、`.gitmodules`、本地配置漂移、缓存、生成物、凭据和越界路径。
+- 子仓已删除规则软链与迁移复制目录；保留原生规则 gitlink 与 `.gitmodules` 声明；母仓内不初始化规则工作树。
+- 已取消 `.rulesmodules` 与自定义注册文件方案。
+- 已清理旧软链逻辑 `scripts/rules-link.mjs`、`pnpm rules:link`；保留并改造父仓初始化子仓脚本（`scripts/init-workspace.mjs` 等），移除软链逻辑、负责初始化直接子仓；`repo-check.mjs` 检查软链、`.gitmodules`、本地配置漂移、缓存、生成物、凭据和越界路径。
 - 修改 gitlink 使用 `git update-index --cacheinfo 160000,...` 或明确 submodule 操作，禁止用 `git add -A` 将 gitlink 误转为软链。
 - 保留并行会话改动及本机文件：`docs/agents.local/credentials-registry.md`、`promotion-status.md` 保留正文与 frontmatter，不删除、不移动、不提交；删除前核对 git 状态与归属。
 
@@ -1310,7 +1316,7 @@ uilo-subrepo permissions refresh
 - CI 增加 workflow paths（`docs/**`、`.gitmodules`、`AGENTS.md`、`BOOTSTRAP.md`）、无软链检查、`.gitmodules`/本地配置漂移检查、显式 `uilo-subrepo sync`、`check --online`、权限/缓存/强制刷新测试、非公开/未知公开性告警测试、独立 clone 验证、必需规则源校验、发布门禁、构建与文档站部署；匿名探测隔离 CI token。
 - 分支/PR：`main` 受保护，普通代码/规则/文档/CI 改动走 PR；PR 提交触发 checks，检查通过邮件通知人工审查，不自动合并；纯 gitlink 指针更新由受信任自动化直接推送 `main` 并校验仅含 `160000` 变更，不走 PR。
 - 自动发布/部署：`main` 推送触发校验与发布计划，发布前邮件通知人工确认（配合 protected environment 审批），确认后才 tag/publish/deploy；私有/未发布包在受信任环境或内网 registry 先处理，公开 CI 明细跳过。
-- 公共规则与定制规则成对更新：`core/规则体系`、`core/架构与仓库`、`core/规则维护`、`release/发布与更新` 等内容同步；规则体系内除 README/AGENTS 外所有文档必须有合法 frontmatter，校验失败即阻断。
+- 公共规则与定制规则成对更新：`core/document-system`、`engineering/architecture`、`core/document-maintenance`、`release/publish` 等内容同步；文档体系内除 README/AGENTS 外所有文档必须有合法 frontmatter，校验失败即阻断。
 
 ### 29.9 测试与验收
 
@@ -1321,4 +1327,4 @@ uilo-subrepo permissions refresh
 - 公开规则独立 clone 无私有权限可按 BOOTSTRAP 完成初始化与同步；有权限环境可拉取私有规则与其他私有 submodule；父仓保留初始化子仓脚本且 `pnpm install` 优先；所有 submodule 路径均为原生真实目录。
 - 关键规则源 `optional: false` 缺失失败、最小/生成 `AGENTS.md` 提交状态机、按仓库类型 BOOTSTRAP 模板、规则分类基线回归与隔离真实 kilo-cli 验收通过。
 - `uilo-agents-md build` 与只读 `check` 不触发网络/clone；发布脚本、hook 与 CI 流程完成验证。
-- 实施顺序：确认方案 → 审计当前迁移状态 → 实现通用 `uilo-subrepo` 与测试 → 更新 `.gitmodules`、`update = none`、最小 `AGENTS.md`、`BOOTSTRAP.md` 与构建覆盖初始化 → 清理软链/旧脚本 → 更新发布/hook/CI/PR 分支保护与 main 自动发布部署 → 全量同步规则文档、架构设计与其他相关文档并重建生成文档/索引 → 全量验证后按子仓到父仓整理提交；目标为受保护 main PR 合并且校验通过后自动发布/部署，首次接入前按人工指令。完整任务清单与 CI/CD/PR 方案见 `docs/architecture/subrepo-manager-execution-plan.md`。
+- 实施顺序：确认方案 → 审计当前迁移状态 → 实现通用 `uilo-subrepo` 与测试 → 更新 `.gitmodules`、`update = none`、最小 `AGENTS.md`、`BOOTSTRAP.md` 与构建覆盖初始化 → 清理软链/旧脚本 → 更新发布/hook/CI/PR 分支保护与 main 自动发布部署 → 全量同步规则文档、架构设计与其他相关文档并重建生成文档/索引 → 全量验证后按子仓到父仓整理提交；目标为受保护 main PR 合并且校验通过后自动发布/部署，首次接入前按人工指令。完整任务清单与 CI/CD/PR 方案见 `docs/records/subrepo-manager-execution-plan.md`。

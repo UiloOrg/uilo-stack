@@ -58,6 +58,22 @@ test('完整的库项目无问题', async () => {
   });
 });
 
+test('AGENTS.project.md 与公共规则明显重复行报错', async () => {
+  await withTemp(async (root) => {
+    await mkdir(join(root, 'docs/agents/core'), { recursive: true });
+    await writeFile(
+      join(root, 'docs/agents/core/规则.md'),
+      '# 规则\n\n- 所有自动化测试必须使用隔离数据目录与独立实例。\n',
+    );
+    await writeFile(
+      join(root, 'AGENTS.project.md'),
+      '# 项目规则\n\n- 所有自动化测试必须使用隔离数据目录与独立实例。\n',
+    );
+    const issues = checkGlobal(root, []);
+    assert.ok(issues.some((item) => item.code === 'project-rules-duplicate'));
+  });
+});
+
 test('缺少 README、AGENTS 与命令时报错', async () => {
   await withTemp(async (root) => {
     const project = await writeLibrary(root, 'packages/demo', {
@@ -216,12 +232,56 @@ test('无 tsconfig 的源码包不要求 build 与 typecheck', async () => {
 test('规则 submodule 声明不要求 docs/agents/AGENTS.md', async () => {
   await withTemp(async (root) => {
     const dir = join(root, 'packages/demo');
+    const ruleDir = join(root, 'docs/agents/core');
+    const customDir = join(root, 'docs/agents.custom/core');
+    const privateDir = join(root, 'docs/agents.custom/private');
     await mkdir(dir, { recursive: true });
+    await mkdir(ruleDir, { recursive: true });
+    await mkdir(customDir, { recursive: true });
+    await mkdir(privateDir, { recursive: true });
+    await writeFile(join(ruleDir, '规则.md'), '# 规则\n');
+    await writeFile(join(customDir, '差异.md'), '# 差异\n');
+    await writeFile(join(privateDir, '私有.md'), '# 私有\n');
+    await writeFile(
+      join(dir, '.gitmodules'),
+      [
+        '[submodule "docs/agents/core"]',
+        '\tpath = docs/agents/core',
+        '\turl = git@github.com:UiloOrg/agent-rules-core.git',
+        '[submodule "docs/agents.custom/core"]',
+        '\tpath = docs/agents.custom/core',
+        '\turl = git@github.com:UiloOrg/agent-rules-core-custom.git',
+        '\tupdate = none',
+        '[submodule "docs/agents.custom/private"]',
+        '\tpath = docs/agents.custom/private',
+        '\turl = git@github.com:UiloOrg/agent-rules-private.git',
+        '\tupdate = none',
+        '',
+      ].join('\n'),
+    );
+    const project = { label: 'packages/demo', dir, type: 'library', repo: true };
+    assert.deepEqual(checkGlobal(root, [project]), []);
+  });
+});
+
+test('规则 submodule 缺少对应定制/私有注册时报错', async () => {
+  await withTemp(async (root) => {
+    const dir = join(root, 'packages/demo');
+    const ruleDir = join(root, 'docs/agents/core');
+    await mkdir(dir, { recursive: true });
+    await mkdir(ruleDir, { recursive: true });
+    await writeFile(join(ruleDir, '规则.md'), '# 规则\n');
     await writeFile(
       join(dir, '.gitmodules'),
       '[submodule "docs/agents/core"]\n\tpath = docs/agents/core\n\turl = git@github.com:UiloOrg/agent-rules-core.git\n',
     );
     const project = { label: 'packages/demo', dir, type: 'library', repo: true };
-    assert.deepEqual(checkGlobal(root, [project]), []);
+    const issues = checkGlobal(root, [project]);
+    assert.ok(
+      issues.some((item) => item.message.includes('缺少对应定制规则注册 docs/agents.custom/core')),
+    );
+    assert.ok(
+      issues.some((item) => item.message.includes('缺少私有规则注册 docs/agents.custom/private')),
+    );
   });
 });

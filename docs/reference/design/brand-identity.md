@@ -1,9 +1,16 @@
+---
+name: design-brand-identity
+description: 参考：核对 Uilo 品牌标识、视觉识别与设计规范时使用（非规则）。
+metadata:
+  relatedRules: 'frontend/style'
+---
+
 # Uilo 品牌标识规范
 
 > 状态：2026-12 定稿
 > 适用范围：Uilo 项目（Launcher、Hub、`@uilo/kit` 及其子库）的标识、图标与品牌资产
 > 唯一资产目录：`packages/kit/docs/public/brand/`
-> 关联：视觉基线见 `docs/agents/frontend/前端样式规范.md` 的 Quiet Desktop
+> 关联：视觉基线见 `docs/agents/frontend/style.md` 的 Quiet Desktop
 
 ## 1. 品牌与命名
 

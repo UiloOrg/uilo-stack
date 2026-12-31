@@ -1,8 +1,15 @@
+---
+name: record-execution-plan
+description: 记录：查看项目阶段目标、执行计划和当前进度时使用（非规则，执行前核实）。
+metadata:
+  relatedRules: 'engineering/architecture, workspace/batch-subagents'
+---
+
 # Uilo Stack 一期执行计划
 
-> 说明：本文是阶段执行记录；当前结构与组件清单以 `docs/architecture.md` 与各 `package.json` 为准。
-> 依据：`docs/architecture.md`（§4–§22 里程碑与已定稿项）与 `docs/agents/*` 各专题
-> 更新：2026-11-08（2026-12-30 注：规则挂载/子仓库管理改以 `docs/architecture.md` §29 与 `docs/architecture/subrepo-manager-execution-plan.md` 为准；旧 `rules-link`/软链条目仅作历史记录）
+> 说明：本文是阶段执行记录；当前结构与组件清单以 `docs/reference/architecture/overview.md` 与各 `package.json` 为准。
+> 依据：`docs/reference/architecture/overview.md`（§4–§22 里程碑与已定稿项）与 `docs/agents/*` 各专题
+> 更新：2026-11-08（2026-12-30 注：规则挂载/子仓库管理改以 `docs/reference/architecture/overview.md` §29 与 `docs/records/subrepo-manager-execution-plan.md` 为准；旧 `rules-link`/软链条目仅作历史记录）
 > 用法：按阶段推进，状态用 `[ ] 待开始 / [x] 完成`；每阶段结束时必须实际执行验收命令并留证；架构文档只定方向，计划不重复设计。
 
 ## 0. 阶段总览与依赖
@@ -32,17 +39,17 @@ graph LR
 
 | 阶段 | 内容                                                                                         | 里程碑对应            |
 | ---- | -------------------------------------------------------------------------------------------- | --------------------- |
-| M0   | 已完成：20 仓库 + submodule、规则体系、统一 lint、hub-server 骨架 + OpenAPI、shared 类型雏形 | —                     |
+| M0   | 已完成：20 仓库 + submodule、文档体系、统一 lint、hub-server 骨架 + OpenAPI、shared 类型雏形 | —                     |
 | M1   | 仓库与规则收尾（CI、版本流水线、pending 推送）                                               | §22.1                 |
 | M2   | Hub 后端最小闭环                                                                             | §22.2                 |
 | M3   | Rust 壳 + CLI 打包                                                                           | §22.4                 |
-| M4   | Hub API 客户端工具库                                                                         | `hub-api.md` 实施清单 |
+| M4   | Hub API 客户端工具库                                                                         | `hub.md` 实施清单     |
 | M5   | Hub Admin 最小闭环                                                                           | §4.3                  |
 | M6   | Launcher 最小闭环                                                                            | §22.3                 |
 | M7   | 更新链路与可靠性                                                                             | §22.5、§14            |
 | M8   | 登录与遥测                                                                                   | §22.5、§13、§17       |
 | M9   | 前端 kit 与文档站                                                                            | §27                   |
-| M10  | 发布门禁接入与首次真包发布                                                                   | §22、`发布前必测.md`  |
+| M10  | 发布门禁接入与首次真包发布                                                                   | §22、`pre-release.md` |
 | M11  | Launcher UI 与运行时体验（小弹窗、市场、详情、设置、账号、自身更新）                         | 新增（2026-11）       |
 | M12  | 组件发布与应用接入（Verdaccio、独立安装、kit 落地）                                          | 新增（2026-11）       |
 | M13  | 多语言与客户端标识（@uilo/i18n、ICU、UA/Client-Type、服务端 locale）                         | 新增（2026-11）       |
@@ -82,18 +89,18 @@ graph LR
 4. M5 管理后台功能未实现：第三方发布闭环不成立。
 5. 文档与实现状态不一致：`architecture.md` §1 的完成标记已在本轮修正为「目标 + 当前状态」。
 
-贯穿纪律（每阶段都要遵守）：改动面 → 先读 → 必须跑矩阵见根 `AGENTS.md`；测试/实例隔离见 `docs/agents/testing/测试环境与纪律.md`；UI 改动必须产出入参对比与关键元素截图；文案改动跑 `uilo-i18n check`（M13 接入后）；每个子仓保持可完整运行并通过规范测试（要求见 `docs/agents/testing/测试框架.md` 的"子仓完整运行与测试要求"）。
+贯穿纪律（每阶段都要遵守）：改动面 → 先读 → 必须跑矩阵见根 `AGENTS.md`；测试/实例隔离见 `docs/agents/testing/discipline.md`；UI 改动必须产出入参对比与关键元素截图；文案改动跑 `uilo-i18n check`（M13 接入后）；每个子仓保持可完整运行并通过规范测试（要求见 `docs/agents/testing/framework.md` 的"子仓完整运行与测试要求"）。
 
 ---
 
 ## M0 基线（已完成）
 
 - [x] 21 个 UiloOrg 仓库创建、推送，根仓 11 个二级 + ui/cli 9 个三级 submodule 关联。
-- [x] 规则体系：`AGENTS.md` + `docs/agents/*` + `rules-check.mjs`，`pnpm test:rules` 通过。
+- [x] 文档体系：`AGENTS.md` + `docs/agents/*` + `rules-check.mjs`，`pnpm test:rules` 通过。
 - [x] 统一 lint：`@uilo/config` + 各子仓 ESLint/lint-staged，样式按需 Stylelint。
 - [x] 各仓库 lint 18/18、typecheck 31/31、test 36/36。
 - [x] hub-server 骨架：Fastify、洋葱圈错误模型、Zod 校验、health/market 控制器、Swagger `/openapi.json`。
-- [x] 项目元信息统一 `package.json`（AGENTS 红线 + `代码规范.md`）。
+- [x] 项目元信息统一 `package.json`（AGENTS 红线 + `code-style.md`）。
 - [x] 文档体系补齐（README 死链、submodule 章节、lint 现状）。
 
 ## M1 仓库与规则收尾
@@ -120,7 +127,7 @@ graph LR
 - [x] `@uilo/test-utils` 建立并接入根 E2E：隔离目录、`waitFor`/`retry`、脱敏、截图高亮、HTML 报告；子仓新测试统一复用，禁止复制测试基础设施。
 - [x] `scripts/repo-check.mjs`：校验每仓 `dev|build`/`typecheck`/`lint`/`test` 命令齐全、README 存在；只做编排与静态校验，不复制子仓测试逻辑；接入 CI。
 - 验收：CI 绿；`pnpm lint/typecheck/test/test:rules` 全通过；`pnpm changeset version` 干演练成功；`repo-check` 全仓通过，无 0 断言子仓。
-- 先读：`架构与仓库.md`、`代码规范.md`、`测试框架.md`。
+- 先读：`architecture.md`、`code-style.md`、`framework.md`。
 
 ## 横向方案（P0/P1，先于 M2 完成）
 
@@ -160,7 +167,7 @@ graph LR
 - [ ] Testcontainers 自动化集成测试：已用临时 Postgres 16 容器完成等价的端到端手工回归（协议未签 403、审核 200、配额、签名下载、2FA、重置密码、隐私删除/导出）；自动化用例待补。
 - [ ] `docs/agents/api/hub-api.md` 的 `/docs`、`/openapi.json` 真实部署验证（Swagger UI、Zod DTO 全量映射）。
 - 验收：`pnpm --filter @uilo/hub-server test` 全绿；Testcontainers 覆盖以上场景；OpenAPI 快照一致。
-- 先读：`架构与仓库.md`、`身份与权限.md`、`应用与账号生命周期.md`、`安全基线.md`、`数据与隐私.md`、`测试框架.md`。
+- 先读：`architecture.md`、`permissions.md`、`app-lifecycle.md`、`baseline.md`、`privacy.md`、`framework.md`。
 
 ## M3 Rust 壳与 CLI 打包
 
@@ -174,7 +181,7 @@ graph LR
 - [x] `@uilo/cli-publish`：调用 `POST /v1/apps/:appId/releases` 上传清单与资源包，轮询 `/v1/tasks/:taskId` 到 READY/FAILED。
 - [ ] 自签证书生成流水线（`generateSigningKey` 已提供 Ed25519 密钥对生成；证书分发与信任链未实现）。
 - 验收：`cargo test` + `assert_cmd` 壳行为测试；CLI 出包 → 壳双击 → Launcher 唤起成功（手动真机 + 报告）。
-- 先读：`架构与仓库.md`、`发布与更新.md`、`安全与签名.md`。
+- 先读：`architecture.md`、`publish.md`、`signing.md`。
 
 ## M4 Hub API 客户端
 
@@ -186,7 +193,7 @@ graph LR
 - [x] lookup 测试覆盖 URL/query/token/错误/超时/204 与参数路径，17 项通过。
 - [x] `AGENTS.md` 矩阵中"Hub API / OpenAPI 客户端"行的验收命令转为 `pnpm generate:api`、`pnpm check:api`。
 - 验收：生成测试绿；`pnpm generate:api` 后无 diff；Launcher/Admin 接入调用样例至少 1 处真机调用成功。
-- 先读：`docs/agents/api/hub-api.md`（本阶段直接按方案实施）、`代码规范.md`。
+- 先读：`docs/agents/api/hub-api.md`（本阶段直接按方案实施）、`code-style.md`。
 
 ## M5 Hub Admin 最小闭环
 
@@ -198,7 +205,7 @@ graph LR
 - [x] i18n（zh-CN/en-US key 一一对应）、`@uilo/kit-core` 样式接入、`@uilo/shared` ApiClient 接入；UI 组件库复用待 M9。
 - [ ] Admin 权限/2FA/审计、审核队列、协议版本、配额调整、投诉/申诉处理（登录已支持 2FA 输入；管理功能未实现）。
 - 验收：`pnpm --filter @uilo/hub-admin test` 9 项通过；关键页面截图（`docs/screenshots/admin/01-05`）已产出；真实 Postgres + Hub 后端联调跑通登录 → 列表 → 详情 → 发布，任务状态 READY。
-- 先读：`组件规范.md`、`页面拆分规范.md`、`前端样式规范.md`。
+- 先读：`component.md`、`page-split.md`、`style.md`。
 
 ## M6 Launcher 最小闭环
 
@@ -215,13 +222,13 @@ graph LR
 - [x] i18n（zh-CN/en-US）；地区判定与用户覆盖未实现。
 - [x] Playwright E2E：isolated-start、market-visibility、install-uninstall 三个场景（`tests/e2e/launcher.spec.ts`）；本地 Hub stub + 临时 launcher 根 + 独立 Electron userData；连续两次 3/3 通过，报告 `tests/artifacts/<runId>/report/index.html`，截图归档 `docs/screenshots/e2e/launcher/`。
 - 验收：`pnpm test:e2e` 上述三场景通过；真机安装包一条龙（出包 → 安装 → 唤起 → 更新检查占位）。
-- 先读：`架构与仓库.md`、`前端样式规范.md`、`页面拆分规范.md`、`docs/agents/testing/测试环境与纪律.md`。
+- 先读：`architecture.md`、`style.md`、`page-split.md`、`docs/agents/testing/discipline.md`。
 
 ## M7 更新链路与可靠性
 
 目标：是真"用起来不坏"：升级、回滚、断点续传、自愈全靠自动化。
 
-- [x] 补丁算法已定稿（§26 主流对齐）：主选 RPAT2（文件级 + 文件内 CDC），blockmap 用于 `launcher-full`/兜底；决策与 v1 格式规格见 `docs/agents/release/发布与更新.md`。
+- [x] 补丁算法已定稿（§26 主流对齐）：主选 RPAT2（文件级 + 文件内 CDC），blockmap 用于 `launcher-full`/兜底；决策与 v1 格式规格见 `docs/agents/release/publish.md`。
 - [x] RPAT2 生成/合成核心：`@uilo/shared/patch`（asar 头解析、gear CDC、copy/insert 编码、基准/结果 sha256 与分段校验、90% 无收益回落）；8 项单测含真实 Electron asar、256 KiB 大文件小改动、增删文件与篡改场景。
 - [x] `update.check` 判定（版本更高、asarSha 变化、minLauncher 门槛）与源优先级选择；Hub 侧按 `fromSha` 生成/保留旧 asar 待发布链路接入。
 - [x] release/manifest 签名对齐 electron-builder v27 形态：`signatures[]` + `keyId` + 信任列表 + trusted-comment release 绑定；CLI 产出 JSON 信封并支持多签名轮换，6 项验签测试（不承诺 EBUM1 字节兼容）。
@@ -230,9 +237,9 @@ graph LR
 - [x] 待应用与自愈：`update.pending.json` + `resources.new`，启动与启动应用前 `applyPendingOnStart` 兜底，失败累计 2 次后停止并保留现场，成功写 `update-applied.json`（独立更新器归 Launcher 自身更新项，§14.5）。
 - [x] 失败上报：更新失败/重试耗尽时带 appId、attempts 上下文入 tracker 队列，失败落盘 `pending-reports` 并在下次启动补发（Launcher 无截图现场，记录应用上下文）。
 - [x] Launcher 自身更新评估：结论采用 electron-builder + electron-updater（generic provider、v27 签名），以 `autoDownload=false` + 用户确认重启规避静默替换；接入随 M10 首个真实安装包。
-- [x] `发布前必测.md` 场景逐项接入 `test:release:gate`：update-full、update-patch、update-rollback、isolated-start（10/10 通过）。
+- [x] `pre-release.md` 场景逐项接入 `test:release:gate`：update-full、update-patch、update-rollback、isolated-start（10/10 通过）。
 - 验收：`pnpm test:release:gate` 上述四项变强制且通过；断网保留断点、超时中止、篡改包清理三类故障注入通过（本地 HTTP 服务注入，下载器测试）。
-- 先读：`发布与更新.md`、`安全与签名.md`、`docs/agents/testing/测试环境与纪律.md`。
+- 先读：`publish.md`、`signing.md`、`docs/agents/testing/discipline.md`。
 
 ## M8 登录与遥测
 
@@ -249,7 +256,7 @@ graph LR
 - [ ] 内存与下载耗时指标。
 - [x] Playwright E2E `auth` 场景：登录 → 账号状态 → safeStorage 密文校验 → 退出；截图归档 `docs/screenshots/e2e/launcher/auth/`。
 - 验收：E2E auth 通过；Admin 报错大盘见真实错误。
-- 先读：`安全与签名.md`、`组件规范.md`。
+- 先读：`signing.md`、`component.md`。
 
 ## M9 前端 kit 与文档站
 
@@ -273,7 +280,7 @@ graph LR
 - [ ] 响应式能力与 token 收口沿用原 M9 尾项。
 
 - 验收：43 个子库各自可独立 `pnpm ci`；父仓 `components:build` / `components:test` / `docs:build` 全绿；文档与演练场无漂移；组件间无相互依赖。
-- 先读：`docs/agents/frontend/组件规范.md`、`前端样式规范.md`、`组件文档与示例.md`、`docs/kit-migration.md`。
+- 先读：`docs/agents/frontend/component.md`、`style.md`、`component-docs.md`、`docs/reference/architecture/kit-migration.md`。
 
 ## M10 发布门禁与首次真包
 
@@ -289,7 +296,7 @@ graph LR
 - [ ] 首个 `v0.1.0` tag 发布：Launcher 安装包 + 端到端子应用资源包；"构建可复现"双跑 md5 一致。
 - [ ] 回滚演练一次：从 produced 产物回退。
 - 验收：`pnpm test:release:gate` 全绿；tag 与产物一一对应；演示可复现。
-- 先读：`发布与更新.md`、`发布前必测.md`、`安全与签名.md`。
+- 先读：`publish.md`、`pre-release.md`、`signing.md`。
 
 ## M11 Launcher UI 与运行时体验
 
@@ -349,7 +356,7 @@ graph LR
 
 - [ ] 主进程单测 + 渲染组件测试 + E2E（启动、安装、更新、登录、设置、隐藏市场）。
 - [ ] 入口/过程/结果截图与 HTML 报告；`pnpm --filter @uilo/launcher test`、`test:e2e`、`test:rules` 通过。
-- 先读：`前端样式规范.md`、`页面拆分规范.md`、`测试环境与纪律.md`、`安全基线.md`。
+- 先读：`style.md`、`page-split.md`、`discipline.md`、`baseline.md`。
 
 ## M12 组件发布与应用接入
 
@@ -362,7 +369,7 @@ graph LR
 - [ ] API 客户端类型从 OpenAPI 生成，删除 launcher/admin 手写 `as unknown as` 断言。
 - [ ] 组件 a11y 自动检查（axe）与响应式/token 收口（从 M9 移入）。
 - 验收：空目录 clone 组件仓可安装、构建、测试；应用无重复对话框/表单实现；`pnpm check:api` 通过。
-- 先读：`架构与仓库.md`、`发布与更新.md`、`组件文档与示例.md`、`测试框架.md`。
+- 先读：`architecture.md`、`publish.md`、`component-docs.md`、`framework.md`。
 
 ---
 
@@ -381,29 +388,29 @@ graph LR
 - [x] 服务端解析 UA / `X-Uilo-Client-Type`，写入请求上下文、日志与版本偏斜。
 - [x] 文档：更新国际化、hub-api、版本兼容与发布前必测。
 - 验收：`uilo-i18n check`、`pnpm typecheck`、语言切换截图、服务端 locale 用例、请求头断言。
-- 先读：`国际化.md`、`hub-api.md`、`版本与兼容.md`、`测试环境与纪律.md`。
+- 先读：`i18n.md`、`hub.md`、`versioning.md`、`discipline.md`。
 
 ## 悬而未决（进入对应阶段前先决策）
 
 | 决策                                                       | 所属阶段 | 产出                                                          |
 | ---------------------------------------------------------- | -------- | ------------------------------------------------------------- |
-| 自签证书生成与分发                                         | M3       | `docs/agents/release/发布与更新.md` 扩展章节                  |
-| macOS 正式证书与公证的采购与流程                           | M10      | `docs/agents/security/安全与签名.md` 更新                     |
+| 自签证书生成与分发                                         | M3       | `docs/agents/release/publish.md` 扩展章节                     |
+| macOS 正式证书与公证的采购与流程                           | M10      | `docs/agents/security/signing.md` 更新                        |
 | 邮件服务凭据（SMTP/API key）                               | M2       | 由项目负责人提供，配置到本地 `packages/hub/server/.env.local` |
 | 本地 CI 与服务器就绪时间                                   | M1/M10   | 本地脚本先行；Actions/部署后接                                |
-| 子仓升级策略（submodule --remote）                         | M1       | `架构与仓库.md` 补充                                          |
-| electron-updater 是否直接承载 launcher-full（评估）        | M7       | `docs/agents/release/发布与更新.md`                           |
+| 子仓升级策略（submodule --remote）                         | M1       | `architecture.md` 补充                                        |
+| electron-updater 是否直接承载 launcher-full（评估）        | M7       | `docs/agents/release/publish.md`                              |
 | RPAT2 旧 asar 保留与按需生成策略                           | M7       | 最近 N 个活跃构建 + LRU；无基准回落 asar/full                 |
 | GitHub/Gitee Release 凭据与应用仓库绑定                    | M10      | 发布者授权后存服务端密钥，不入库                              |
-| custom 源域名白名单与所有权验证流程                        | M10      | `发布与更新.md` 补充                                          |
+| custom 源域名白名单与所有权验证流程                        | M10      | `publish.md` 补充                                             |
 | test-utils 对外发布方式（npm / 公开仓库）                  | 待确认   | 确认后调整仓库可见性与发布流水线                              |
 | electron-updater 的 GitHub provider 与内置公钥验签接入方式 | M11/M7   | 复用 generic provider 形态；确认公钥内置位置与轮换流程        |
 | Launcher 详情页运营字段（评分/评论/版本历史）后端支持      | M11/M2   | 决定补 Hub 模型与公开接口，或首批只展示已有字段               |
 | 托盘与安装包图标资源                                       | M11/M10  | 设计提供 png / ico / icns，随安装包构建接入                   |
 | 更新并发上限的配置范围                                     | M11      | 默认 2，允许 1–3                                              |
 | IPC Zod 校验与 preload 类型共享方式                        | M11      | schema 放 main，类型从 schema 推导                            |
-| 订阅/支付与自动扩容                                        | 远期     | `应用与账号生命周期.md` 扩展                                  |
-| RTL 与多语言增量生成工具链                                 | 远期     | `国际化.md` 扩展                                              |
+| 订阅/支付与自动扩容                                        | 远期     | `app-lifecycle.md` 扩展                                       |
+| RTL 与多语言增量生成工具链                                 | 远期     | `i18n.md` 扩展                                                |
 
 已定稿（2026-11 主流对齐复核，见 `architecture.md` §26）：补丁算法 RPAT2 主选 + blockmap 兜底；release/manifest Ed25519 签名 + 信任列表 + trusted-comment release 绑定；monorepo pnpm + Turborepo。权限模型、安全基线、隐私保留、账号/审核/协议/配额、版本兼容、桌面壳、国际化见对应专题。
 

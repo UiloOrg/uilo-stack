@@ -1,6 +1,6 @@
 # Uilo Stack — 项目规则
 
-> 分级：通用规则以全局 `~/.config/kilo/AGENTS.md` 为准，此处不重复；本文件只放 Stack 常驻必读（差异/架构/红线/门禁）；细则按规则索引按需读取。
+> 分级：项目公共规则（`docs/agents`）为项目内跨项目通用基线；`docs/agents.custom` 写项目差异；本文件只放 Stack 常驻必读（差异/架构/红线/门禁）；全局 `~/.config/kilo` 仅保留个人偏好与本机约定；细则按规则索引按需读取。
 
 ## 一、与全局的差异清单（Stack 特有 · 必读）
 
@@ -9,9 +9,9 @@
 3. **更新**：asar 增量补丁 + resources 整包；发布后锁定；同版本覆盖重发用内容指纹判定。
 4. **测试**：Vitest Browser Mode（Playwright Chromium，headless；禁止 jsdom）、`packages/hub/server` 用 Jest、E2E 用 Playwright。
 5. **安装**：per-user（Windows `%LOCALAPPDATA%\Programs`、macOS `~/Applications`）。
-6. **仓库**：三级子仓；公开规则源唯一在 `docs/agents`；项目定制/私有在 `docs/agents.custom`（本地不进公开 `.gitmodules`）；项目独立规则在 `docs/agents.project`；本机规则在 `docs/agents.local`；子仓只挂载并生成 L0 索引。
+6. **仓库**：三级子仓；规则源唯一在 `docs/agents`，项目定制/私有在 `docs/agents.custom`，本机规则在 `docs/agents.local`；项目独立规则仅在 `docs/agents.project` 写本仓差异；层级与格式细则按公共规则索引读取。
 7. **进程**：一期只支持 isolated；shared 字段保留但运行时与 CLI 均拒绝。
-8. **凭据**：环境文件就近放服务目录（提交版仅非敏感默认值）；敏感值用 macOS Keychain（`uilo-*`）或编排层注入；GitHub 操作现取 `TOK=$(security find-generic-password -s uilo-github-mcp -w)`，禁止回显/落文件。细则见 `docs/agents/security/凭据与密钥.md`。
+8. **凭据**：环境文件就近放服务目录（提交版仅非敏感默认值）；敏感值用 macOS Keychain（`uilo-*`）或编排层注入；GitHub 操作现取 `TOK=$(security find-generic-password -s uilo-github-mcp -w)`，禁止回显/落文件。细则见 `docs/agents/security/credentials.md`。
 
 ## 二、架构原则（Stack 特有 · 必读）
 
@@ -20,15 +20,14 @@
 - **会话唯一源在 Launcher**：`refreshToken` 只存 Launcher（`safeStorage`），不下发子应用。
 - **平台能力走白名单**：Electron 能力经 Launcher 封装，Hub 与 bridge 按 `appId` + `scope` 限制，不暴露内部模块。
 - **发布可回滚**：产物签名、内容指纹、发布锁定、回滚路径必须同时具备。
-- **内部包可独立安装**：发布依赖用 semver，禁止只靠 `workspace:*`；子仓自带 lockfile、CI 与规则挂载，并能独立运行 `uilo-agents-md check`（只读）与 `uilo-agents-md build`；新增能力必须下沉到叶子子仓，父仓只编排。
+- **内部包可独立安装**：新增能力必须下沉到叶子子仓，父仓只编排；独立安装与验收细则按 `docs/agents/engineering/architecture.md`。
 - **父仓只统合**：父仓只做聚合导出、组件文档站与命令编排；测试、文档源、CI 与配置留在子仓；站点页面/报告等生成物不入库；README 由生成器生成并提交入库（含根与各包），禁止手改生成物。
 - **前端 kit 体系**：`@uilo/kit` 只做聚合导出与组件文档站；每子库 = 独立 Git 仓 + npm 包 + submodule，一库一仓一包。
-- **规则挂载**：公开规则主题在 `.gitmodules` 以 HTTPS 正常 checkout；私有/定制规则允许登记 URL/gitlink 但必须设置 `update = none`，由通用 `uilo-subrepo` 按当前 Git 用户权限同步；URL 可入库、凭据禁止入库；禁止规则软链与 `.rulesmodules`；母仓内子仓不初始化规则，独立 clone 按 `BOOTSTRAP.md` / `subrepo:sync` 执行；纯 gitlink 更新直接推送 `main` 并校验仅含 `160000` 变更，不走 PR；细则见 `docs/agents/core/架构与仓库.md`。
+- **规则挂载**：细则按 `docs/agents/core/document-maintenance.md` 与 `docs/agents/engineering/architecture.md`；纯 gitlink 更新直接推送 `main` 并校验仅含 `160000` 变更，不走 PR。
 - **地区与语言独立**：国家控制市场可见性与版本范围；推荐语言只作默认，不限制用户切换。
 
 ## 三、红线（Stack 与通用结论 · 必读）
 
-- 子仓必须能独立 clone（`--recurse-submodules`）、`pnpm install`、构建、测试并读取规则；新增依赖/脚本/构建/发布/文档生成能力必须下沉到每个叶子子仓，禁止只装在父仓或依赖父仓 git/私有路径。验收：临时目录独立 clone 后 `pnpm install --frozen-lockfile && pnpm <cmd>` 成功（细则见 `docs/agents/core/架构与仓库.md`）。
 - 运行时不启动第二份 Electron；Launcher 全局单实例，子应用按 `appId` 单实例、默认单窗口。
 - `refreshToken` 不得下发子应用、不得写日志、不得返回渲染端。
 - 一期不得启用 shared：`supportedModes` 可保留，运行时与 CLI 必须拒绝。
@@ -36,21 +35,16 @@
 - 更新判定必须含内容指纹；同版本覆盖重发只推 asar/patch。
 - 产物默认发布到 GitHub/Gitee Release，站内为兜底；Hub 不代理外部下载，站内流量只统计 `internal` 源。
 - 外部源必须 HTTPS + 域名校验 + sha256/签名校验，禁止私网/回环/任意跳转；下载不得悬挂（超时、暂停/继续、断点续传可用）。
-- 项目说明与版本只以各 `package.json` 为准；代码、文档、UI 不得硬编码。
 - 角色 = 权限包，默认拒绝；管理/发布/配额/协议操作必须写审计；管理员、reviewer、operator 强制 2FA。
 - 注册/首次启动必须同意当前版本服务条款与隐私政策；重大变更要求重新同意；投诉/申诉留审计，安全/违法投诉 24 小时内响应。
 - 遥测首次启动征得同意；内部默认 90 天、第三方默认 7 天，可配置；不得采集 IP/文件内容。
 - 私钥/密钥不入库、不进明文 CI；制品与清单都验签。
-- 响应式：布局 token px、字号 rem；禁止触屏把 `--uilo-unit` 改 rem 做整体布局缩放；页面断点 640/768/1024/1280/1536，容器断点 320/480/640/768；字号接入按 `docs/architecture/responsive-adaptation.md`。
-- GUI E2E 必须产出入口/过程/结果关键截图（焦点 `#4F7CFF`、before `#F43F5E`、after `#22C55E`）与含结论的 HTML 报告；缺失视为未完成。
-- 测试基础设施只维护在 `@uilo/test-utils`；测试文件一律放 `tests/` 并镜像被测路径，禁止在 `src/` 放 `*.test.*` / `*.spec.*`。
+- 响应式布局与断点按 `docs/reference/architecture/responsive-adaptation.md`；禁止触屏把 `--uilo-unit` 改 rem 做整体布局缩放。
 - 第三方应用受配额限制（应用/版本/存储/下载/遥测保留），超限必须阻止发布。
-- 专题以 frontmatter `description` 进入索引；README 写体系说明、使用与引入，不列文件清单。
 
 ## 四、提交前门禁（提交时必读）
 
 1. 首选 `pnpm ci:local`（串行执行，步骤以 `scripts/local-ci.mjs` 为准）；至少 `pnpm lint` 与 `pnpm typecheck` 通过。
 2. 改动包对应测试通过；发布/更新跑 `pnpm test:release:gate`；规则跑 `pnpm test:rules`；文档/包元数据改动跑 `pnpm test:docs`；kit 聚合入口与组件目录一致由 `pnpm --filter @uilo/kit check:components` 校验（根与 kit 的 pre-commit 已自动执行）。
-3. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/testing/测试环境与纪律.md`。
-4. 临时脚本删除；测试现场按通过/失败分别处理。
-5. 未收到明确提交指令，不执行 `git commit` / `git push`；提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；不重写已推送历史。
+3. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/testing/discipline.md`。
+4. 提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；提交前核对工作区，只暂存预期文件，不重写已推送历史。

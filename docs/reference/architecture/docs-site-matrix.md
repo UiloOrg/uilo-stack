@@ -1,8 +1,15 @@
+---
+name: architecture-docs-site-matrix
+description: 参考：核对文档站矩阵、站点路由和生成链路设计时使用（非规则）。
+metadata:
+  relatedRules: 'engineering/config-system, frontend/component-docs'
+---
+
 # Uilo 文档站点矩阵与 uilo-press 设计
 
 > 状态：方案与实施记录（2026-12-14）；阶段一工具层已完成，runtime/platform 聚合仓与旧配置清理待做
 > 目标：`@uilo/cli-press` 升级为通用 `uilo-press` 工具，kit / cli / runtime / platform 四域站 + 根矩阵首页；README 与站点页面全部由生成器产出
-> 关联：`docs/architecture.md` §3.4/§3.5/§27/§28、`docs/architecture/rules-publication-plan.md`、`docs/agents/core/架构与仓库.md`、`docs/agents/frontend/组件文档与示例.md`
+> 关联：`docs/reference/architecture/overview.md` §3.4/§3.5/§27/§28、`docs/archive/plans/rules-publication-plan.md`、`docs/agents/engineering/architecture.md`、`docs/agents/frontend/component-docs.md`
 
 ## 目标
 
@@ -316,7 +323,7 @@ packages/cli/packages/press/src/
 
 ### 阶段一：工具层 + kit
 
-1. 更新规则：`docs/agents/core/配置体系.md` 增加 `uilo.config.ts`；`docs/agents/frontend/组件文档与示例.md` 改元数据来源与插件边界；规则仓提交后更新子仓指针。
+1. 更新规则：`docs/agents/engineering/config-system.md` 增加 `uilo.config.ts`；`docs/agents/frontend/component-docs.md` 改元数据来源与插件边界；规则仓提交后更新子仓指针。
 2. `@uilo/config`：loader、类型、`docs-site`、兼容读取与测试。
 3. `@uilo/cli-press`：模块拆分、四种 adapter、`readme`/`check`、manifest、诊断、公开 API、EJS 模板渲染与基线对比测试。
 4. `@uilo/cli-docs-plugins`：`changelog`、`reports`、`playground` 与测试。
@@ -378,7 +385,7 @@ packages/cli/packages/press/src/
 - `@uilo/cli-docs-plugins`：`changelog`、`reports`、`playground` 与 3 个测试。
 - `@uilo/cli-press` 与 `@uilo/config` 自身 README 已改为 `uilo-press readme` 生成，`check --readmes` 通过。
 - 新增 `scripts/migrate-docs-config.mjs`：把 `package.json.uilo` 迁移为叶子仓 `uilo.config.ts`，默认 dry-run，已覆盖 100 个包并有 2 个测试。
-- 新规则「所有 README 必须由 `uilo-press readme` 生成」已写入 `docs/agents/core/架构与仓库.md`。
+- 新规则「所有 README 必须由 `uilo-press readme` 生成」已写入 `docs/agents/engineering/architecture.md`。
 - kit：91 个叶子配置已写入（1 个无文档源被 prune），kit `uilo.config.ts` 接管聚合；`docs:gen`、`docs:build` 通过，90 条页面与 README 审计通过。
 - 新增 `@uilo/docs-theme`：通用表格、DocLink、TypeText、Markdown 表格插件与基础样式；主题包 lint/format/README 通过。
 - cli / runtime / platform / 根矩阵四个站点均已生成页面并 `docs:build` 通过；runtime/platform 使用共享主题，根矩阵首页读取 `docsSites`。

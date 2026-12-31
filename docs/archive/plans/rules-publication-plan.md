@@ -1,10 +1,17 @@
+---
+name: archive-rules-publication-plan
+description: 参考：追溯规则发布方案与历史执行记录时使用（历史归档，非现行依据）。
+metadata:
+  relatedRules: 'core/document-maintenance, release/publish'
+---
+
 # 规则拆分与公开方案（0.4.0 最终版）
 
-> 状态：已实施（2026-12-23）；公开执行范围按 2026-12-24 收口，见 `docs/architecture/open-source-publication-plan.md`
+> 状态：已实施（2026-12-23）；公开执行范围按 2026-12-24 收口，见 `docs/records/publication/open-source-publication-plan.md`
 > 基准：`@uilo/cli-agents-md` 0.4.0+（含 `rules.custom` 与 `rules.limit`）、`@uilo/config` 0.2.21+ 的 `uilo.config.*` `rules` 配置模型
 > 目标：通用规则按 9 个主题子仓公开，用户通过 submodule 接入；本项目使用「公开规则 + 私有定制」，规则效果不变
-> 关联：`docs/agents/README.md`、`docs/agents/core/规则体系.md`、`docs/agents/core/规则维护.md`
-> 2026-12-30 更新：规则注册/挂载改为原生 `.gitmodules` 全量注册与 `update = none` 权限控制，通用 `uilo-subrepo` 负责权限探测、缓存、公开性告警与逐项初始化；规则软链、`rules:link`、`.rulesmodules` 方案均取消。以 `docs/architecture.md` §29 与 `docs/architecture/subrepo-manager-execution-plan.md` 为准。
+> 关联：`docs/agents/README.md`、`docs/agents/core/document-system.md`、`docs/agents/core/document-maintenance.md`
+> 2026-12-30 更新：规则注册/挂载改为原生 `.gitmodules` 全量注册与 `update = none` 权限控制，通用 `uilo-subrepo` 负责权限探测、缓存、公开性告警与逐项初始化；规则软链、`rules:link`、`.rulesmodules` 方案均取消。以 `docs/reference/architecture/overview.md` §29 与 `docs/records/subrepo-manager-execution-plan.md` 为准。
 
 ## 0. 结论
 
@@ -13,7 +20,7 @@
 新方案：
 
 - **公开侧**：9 个主题仓 + 1 个父仓，命名与当前一致；父仓 README 英文。
-- **本项目侧**：挂载公开主题仓，再加 9 个私有定制主题仓（`docs/agents.custom/<theme>`）与私有规则仓（`docs/agents.custom/private`，当前仅 `core/github-仓库与MCP`）；公开侧不发布的内部规则仍在本项目作为普通规则源进入索引和加载，本地用法不受影响。
+- **本项目侧**：挂载公开主题仓，再加 9 个私有定制主题仓（`docs/agents.custom/<theme>`）与私有规则仓（`docs/agents.custom/private`，当前仅 `private/core/github-mcp`）；公开侧不发布的内部规则仍在本项目作为普通规则源进入索引和加载，本地用法不受影响。
 - **结合方式**：定制文件位于 `docs/agents.custom/`，与公共规则**同名同 ID**，全部进入按需索引，不做定制 inline；不同目录就是不同层级，`always` 按 ID 命中多个时全部写入必读门禁；不生成合并规则文件。
 - **改动面**：`@uilo/config/rules` 默认源加 `项目定制`、`私有规则`、`项目规则定制`；`@uilo/cli-agents-md` 扩展 `custom` 配对/绑定校验、私有源扫描与 `docs/agents.custom` 挂载检查；不改 CLI 命令。
 
@@ -29,7 +36,7 @@
   - `limit`：规则文档正文预算（UTF-8 字节，正整数，默认 `16384`）；`totalLimit`（默认 `32768`）限制生成总大小，`indexLimit`（默认 `120`）限制规则索引条目；`purity` 可选拒绝规则文档里的状态/记录标记；`build` 预检与 `check --only rules` 超限失败并列出各 inline 源字节，不截断。
 - **已移除**：`resident`、`rules.skills`、`local` 字段与 `--no-local`；旧 `rules.config.*` 读取路径与旧命令兼容已移除。
 - **CLI**：`uilo-agents-md` 已改用 commander；命令收口为 `build`（默认）与 `check`；`check` 支持 `--only` / `--skip` / `--categories` / `--strict` / `--workspace`，facets 为 `rules` / `agents` / `components` / `i18n` / `sub-components`；`--lang` 默认 `en-US`；`--json` 输出稳定 code；退出码 0/1/2。
-- **当前体量**：根仓 `rules: root`，`always: ['core/规则体系']`，正文约 10.3 KB；默认 `limit` 余量约 6 KB。
+- **当前体量**：根仓 `rules: root`，`always: ['core/document-system']`，正文约 10.3 KB；默认 `limit` 余量约 6 KB。
 
 ## 2. 目标仓库结构
 
@@ -80,7 +87,7 @@ UiloOrg/agent-rules-custom         # 私有父仓，聚合 9 个定制主题 + �
 ```text
 docs/agents/<theme>          <- 公开主题（用户也能用）
 docs/agents.custom/<theme>   <- 私有定制差异（仅本项目）
-docs/agents.custom/private   <- 私有完整规则（仅本项目；当前仅 github-仓库与MCP）
+docs/agents.custom/private   <- 私有完整规则（仅本项目；当前仅 github-mcp）
 ```
 
 私有完整规则不进入公开仓，但在本项目通过普通规则源照常进入按需索引、按需读取与 `always` 门禁；本地使用效果与拆分前一致。`AGENTS.project.md` 与 `docs/agents.project/` 仍保留给单仓特有差异；定制层只放跨仓共享的 Uilo 差异。
@@ -123,7 +130,7 @@ GitHub 重命名会提供旧 URL 跳转，但**重新创建同名仓会让跳转
 }
 ```
 
-敏感 10 篇全部拆为「公开脱敏通用基线 + 私有同名同 ID 差异」（`docs/agents.custom/<theme>/...`）；`api/hub-api` 同样拆分。`docs/agents.custom/private/` 只保留无公开基座的完整私有规则（当前 `core/github-仓库与MCP`）。私有规则本地照常进入按需索引、按需读取与 `always` 门禁；不要求与公开规则同 ID，不写 `项目差异：` 模板。无该挂载目录的项目由 `optional: true` 跳过。
+敏感 10 篇全部拆为「公开脱敏通用基线 + 私有同名同 ID 差异」（`docs/agents.custom/<theme>/...`）；`api/hub-api` 同样拆分。`docs/agents.custom/private/` 只保留无公开基座的完整私有规则（当前 `private/core/github-mcp`）。私有规则本地照常进入按需索引、按需读取与 `always` 门禁；不要求与公开规则同 ID，不写 `项目差异：` 模板。无该挂载目录的项目由 `optional: true` 跳过。
 
 `custom` 是**项目定制的显式配置**（`RuleSource` 新增 `custom?: boolean | { target?: string }`，默认 `false`）：
 
@@ -195,17 +202,17 @@ GitHub 重命名会提供旧 URL 跳转，但**重新创建同名仓会让跳转
 
 | 类型                | 处理                                                                                                      | 文件                                                                                                                |
 | ------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 纯通用              | 整文件迁公开仓，替换包名/路径/品牌                                                                        | 函数拆分、代码规范、测试框架、测试环境与纪律、覆盖率、页面拆分、workspace、规则体系、规则维护                       |
+| 纯通用              | 整文件迁公开仓，替换包名/路径/品牌                                                                        | 函数拆分、代码规范、测试框架、测试环境与纪律、覆盖率、页面拆分、workspace、文档体系、文档维护                       |
 | 方法通用 + 项目落地 | 拆两份：公开 `<topic>.md` + 私有 `.custom/` 同名 `<topic>.md`                                             | 架构与仓库、版本与兼容、配置体系、前端样式、组件规范、国际化、组件文档、复合组件、z-index、移动端、统一状态、骨架屏 |
 | 敏感且强耦合        | 公开通用脱敏基线 + 私有同名同 ID 差异；本地照常进索引与加载；协议细节、内部值、命令、配额/SLA/UX 全在差异 | 凭据与密钥、安全与签名、发布与更新、运维、发布前必测、身份权限、账号生命周期、隐私、桌面壳、安全基线                |
-| 未验证（成熟度）    | `hub-api` 已拆为公开通用 API 客户端基线与私有同名差异；`github-仓库与MCP` 全内部留私有规则源              | api/hub-api                                                                                                         |
-| 全内部              | 不公开（本地私有规则源照常进索引与加载）                                                                  | core/github-仓库与MCP                                                                                               |
+| 未验证（成熟度）    | `hub-api` 已拆为公开通用 API 客户端基线与私有同名差异；`github-mcp` 全内部留私有规则源                    | api/hub-api                                                                                                         |
+| 全内部              | 不公开（本地私有规则源照常进索引与加载）                                                                  | private/core/github-mcp                                                                                             |
 
 定制文件格式（文件路径 `docs/agents.custom/core/architecture.md`，与公共 `docs/agents/core/architecture.md` 同名，frontmatter `name` 全局唯一）：
 
 ```markdown
 ---
-name: core-architecture-custom
+name: engineering-architecture-custom
 description: '项目差异：在评审模块边界、依赖方向或新增目录时使用。'
 ---
 
@@ -241,17 +248,17 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 
 ### 5.4 文档
 
-- `规则体系.md` / `规则维护.md`：补充 `sources` 的 `custom` 标记（`true` 默认 `公共规则`，`{ target }` 可指向 `项目规则` 等非 custom source）、默认「项目定制」、定制文件规范、custom 源有命中条目时按 source 名写入强制绑定文本、`rules.limit` 计入规则。
+- `document-system.md` / `document-maintenance.md`：补充 `sources` 的 `custom` 标记（`true` 默认 `公共规则`，`{ target }` 可指向 `项目规则` 等非 custom source）、默认「项目定制」、定制文件规范、custom 源有命中条目时按 source 名写入强制绑定文本、`rules.limit` 计入规则。
 - `docs/agents/README.md`：英文为默认，补充可选定制层接入示例；`README.zh-CN.md` 保留中文。
 - `@uilo/config` / `@uilo/cli-agents-md` README 同步默认源与检查项。
 
 ## 6. 公开范围（沿用成熟度分级）
 
-- **L3 实战验证 17 篇**（含新增 `core/配置体系`）：公开首选；其中低敏感 4 篇（函数拆分、代码规范、测试框架、测试环境与纪律）直接公开，其余通用化后公开。
+- **L3 实战验证 17 篇**（含新增 `engineering/config-system`）：公开首选；其中低敏感 4 篇（函数拆分、代码规范、测试框架、测试环境与纪律）直接公开，其余通用化后公开。
 - **L2 局部验证 12 篇**：不进入公开脱敏通用基线；本地经公开基线 + 私有同名差异照常进入索引与加载；如公开展示仅放 `drafts/` 并标注实验性。
 - **L1 未验证 4 篇**：运维部署/隐私/账号生命周期已随敏感 10 篇拆为「公开通用基线 + 私有差异」；`hub-api` 拆为公开 API 客户端基线 + 私有差异；不再整篇留私有。
 - **敏感类 10 篇**：均拆为公开脱敏通用基线 + 私有同名同 ID 差异，本地照常进索引与加载；具体协议字段、配额/SLA、留存值、命令、路径、UI 参数只留差异文件。
-- **全内部**：`core/github-仓库与MCP` 完整留私有规则源；本地照常进索引与加载。
+- **全内部**：`private/core/github-mcp` 完整留私有规则源；本地照常进索引与加载。
 - **项目规则**：38 个 `AGENTS.project.md` 与 `docs/agents.project/` 全部不公开。
 
 ## 7. 语言与 README
@@ -277,7 +284,7 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 ## 9. 验收
 
 1. **基线快照**：迁移前对每个仓记录 `uilo-agents-md build --dry-run` 与当前 `AGENTS.md`（门禁、inline 正文、索引分组/条目，绝对路径归一化）。
-2. **等价 diff**：迁移后允许新增「项目定制」「私有规则」索引组与同名条目，`always` 同名时门禁新增对应定制路径；公开通用基线与私有同名差异成对出现，具体 Uilo 事实保留在差异文件中；`core/github-仓库与MCP` 保留在 `私有规则`；custom 源有命中条目时按「custom 名 ↔ target 名」新增强制绑定文本（含默认公共规则 target 与项目规则 target），无定制/`optional` 零匹配时不生成；不允许原有规则丢失或误删。
+2. **等价 diff**：迁移后允许新增「项目定制」「私有规则」索引组与同名条目，`always` 同名时门禁新增对应定制路径；公开通用基线与私有同名差异成对出现，具体 Uilo 事实保留在差异文件中；`private/core/github-mcp` 保留在 `私有规则`；custom 源有命中条目时按「custom 名 ↔ target 名」新增强制绑定文本（含默认公共规则 target 与项目规则 target），无定制/`optional` 零匹配时不生成；不允许原有规则丢失或误删。
 3. **工具校验**：`uilo-agents-md check --only rules --workspace`、`uilo-agents-md check --only agents --workspace`、`pnpm test:rules` 全绿；公开仓独立 clone 通过；target 不存在/custom/inline、ID 不对应 target 条目、描述不匹配模板、`custom+inline` 均失败。
 4. **正文预算**：根仓当前 10.3 KB，`rules.limit` 默认 16 KB；定制与私有规则默认走索引、不计入正文预算；若某定制确需 inline，应作为独立配置决策评估预算，不纳入默认方案。
 5. **行为抽样**：只喂生成后的 `AGENTS.md`，确认 agent 按索引下方针对各 target 的强制文本同时读取同名 target 规则与定制条目（分别覆盖公共规则 target 与项目规则 target）；同时确认 `私有规则` 索引中的敏感规则仍按 description 读取；定制文件 `description`/正文不出现「建议」类配对重复语。
@@ -304,7 +311,7 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 - **定制漏读**：定制全走索引；custom 源有命中条目时，生成器在 `## 按需索引` 下按「custom 名 ↔ target 名」写入强制绑定文本；target 规则在 `always` 时同名定制自动入禁门兜底。不通过 inline 定制兜底。
 - **同名 ID 可见性**：跨 source 同 ID 允许，索引按组名 + 基准目录区分，`always` 按 ID 全部命中；仅同一 source 内重复 ID 由工具报错。
 - **公开默认源变化**：`defaultRules` 增加「项目定制」与「私有规则」对所有用户可见；需在 README 说明可移除/覆盖，公开仓无这些目录时 `optional` 跳过、无影响。
-- **私有规则漏挂载**：`私有规则` 为 `optional`，缺少 `docs/agents.custom/private` 不会报错但会静默少掉 `core/github-仓库与MCP`；本项目必须在 `.gitmodules` 与挂载校验中确认该目录存在，验收按第 9 节等价 diff 核对。
+- **私有规则漏挂载**：`私有规则` 为 `optional`，缺少 `docs/agents.custom/private` 不会报错但会静默少掉 `private/core/github-mcp`；本项目必须在 `.gitmodules` 与挂载校验中确认该目录存在，验收按第 9 节等价 diff 核对。
 - **target 配置错误**：`custom: true` 默认 target `公共规则`；用户重命名/移除该组时校验报错并要求显式 `{ target }`；target 不存在、是 custom 或 inline 一律失败。
 - **项目定制挂载**：`项目规则定制` 已内置于默认源（`docs/agents.project.custom/**/*.md`，target 为 `项目规则`，`optional: true`），各仓可按需使用或覆盖。
 - **双源漂移/标题改动**：定制文件只写差异；配对按 `custom.target` + 同 ID，H1/`name`/组名改名不影响；`description` 变更须按模板同步 target 规则，否则 `check --only rules` 失败。
@@ -356,7 +363,7 @@ description: '项目差异：在评审模块边界、依赖方向或新增目录
 
 - **英文仓不带 `-en`**：规范名 `agent-rules` / `agent-rules-<theme>` 永久归英文公开仓，面向海外搜索、README、GitHub Pages 与文档站；中文公开仓统一带 `-zh`，用于国内推广、中文文档与开发，避免与英文品牌争抢主仓名；未来语言按 locale manifest 约定命名，文档不写死列表。
 - **多语言品牌**：各语言公开仓均采用相同双许可与治理规范；各自 README 面向对应语言用户，互相提供语言切换链接；国内如需 Gitee 等镜像，只做中文仓的只读同步镜像，不作为第二编辑入口。
-- **规则归属与范围**：多语言公开规则发布与配对评审属于规则维护范围，且只适用于公开规则（私有/定制/本地规则不参与多语言配对发布）：通用原则写入公共 `core/规则维护`，Uilo 当前语言仓名、`locales.json`、PR 模板与门禁命令写入定制 `core/规则维护`；`frontend/国际化` 只承载文案、语言包与文档国际化同步，不重复承载规则发布治理。
+- **规则归属与范围**：多语言公开规则发布与配对评审属于文档维护范围，且只适用于公开规则（私有/定制/本地规则不参与多语言配对发布）：通用原则写入公共 `core/document-maintenance`，Uilo 当前语言仓名、`locales.json`、PR 模板与门禁命令写入定制 `core/document-maintenance`；`frontend/i18n` 只承载文案、语言包与文档国际化同步，不重复承载规则发布治理。
 - **本地行为不变**：项目 `docs/agents` 从英文仓改挂 `agent-rules-zh`（中文内容、ID、description 均不变）；`docs/agents.custom` 仍挂 `agent-rules-custom`，`项目差异：` 前缀与现有私有规则零改动；国内用户可直接安装中文仓，海外用户安装英文规范名仓。
 - **不采用同仓多分支**：不同语言分支混合会被 default branch、shallow clone、submodule gitlink 与发布标签混用干扰；独立仓库边界更清晰。
 - **同一 workspace 不双挂/不多挂**：中文用户只挂 `-zh`，海外用户只挂英文仓，未来用户只挂对应语言仓；禁止同一 workspace 同时挂多套规则，避免同 ID 重复索引。跨语言协作在仓库与 PR 层完成。

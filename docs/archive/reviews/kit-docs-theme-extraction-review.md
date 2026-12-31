@@ -1,9 +1,16 @@
+---
+name: archive-kit-docs-theme-review
+description: 参考：追溯 kit 文档站主题抽取评审的历史问题与结论时使用（历史归档，非现行依据）。
+metadata:
+  relatedRules: 'frontend/component-docs'
+---
+
 # Kit 文档站通用配置与 `@uilo/docs-theme` 抽取复查报告
 
 > 日期：2026-12-18
 > 范围：`packages/kit/docs/.vitepress`、`packages/kit/scripts`、`packages/kit/package.json`、相关测试与规则文档；`packages/cli/packages/docs-theme`；`packages/cli/packages/config/src/docs-site`；cli / runtime / platform / root 文档站配置。
 > 方法：配置接入专家、主题组件与样式专家、构建测试与工程治理专家三路独立只读审查，再按代码事实交叉核对。审查期间未修改实现代码，仅新增本报告。结论分 P0/P1/P2；每条均给出 `file:line` 证据。
-> 状态说明：本报告为 2026-12-18 的审查基线记录；文中问题已按后续抽取/收口改动处理，现行约束与实现以 `docs/architecture.md`、`docs/architecture/docs-site-matrix-plan.md` 及对应包文档为准。
+> 状态说明：本报告为 2026-12-18 的审查基线记录；文中问题已按后续抽取/收口改动处理，现行约束与实现以 `docs/reference/architecture/overview.md`、`docs/reference/architecture/docs-site-matrix.md` 及对应包文档为准。
 
 ## 1. 总结论
 
@@ -47,7 +54,7 @@
 **证据**
 
 - kit 仍直接使用 VitePress `defineConfig`：`packages/kit/docs/.vitepress/config.mts:9,439`。
-- 手工复制站点 base：`packages/kit/docs/.vitepress/config.mts:26`（`const base = '/kit/'`），而站点矩阵唯一源在 `@uilo/config/docs` 的 `docsSites`；规则要求统一走工厂：`docs/agents/core/配置体系.md:66`。
+- 手工复制站点 base：`packages/kit/docs/.vitepress/config.mts:26`（`const base = '/kit/'`），而站点矩阵唯一源在 `@uilo/config/docs` 的 `docsSites`；规则要求统一走工厂：`docs/agents/engineering/config-system.md:66`。
 - 手写 `locales`、`themeConfig`、`editLink`、`footer`：`packages/kit/docs/.vitepress/config.mts:439-525` 区间（重点是 `:473` 起的 `locales` 与 `themeConfig` 手工展开）。
 - kit `srcExclude` 仅有 `['agents/**', 'agents.local/**']`：`packages/kit/docs/.vitepress/config.mts:455`；共享工厂默认排除 `['agents/**', 'agents.project/**', '.uilo-docs/**']`（`packages/cli/packages/config/src/docs-site/index.mjs:184`），但两处都互相漏项：kit 漏 `agents.project/**`、`.uilo-docs/**`，共享工厂漏 `agents.local/**`。
 - 实际产物已泄漏：`packages/kit/docs/.vitepress/dist/agents.project/README.html`、`packages/kit/docs/.vitepress/dist/agents.project/文档站差量.html` 及对应 assets 存在。
@@ -57,7 +64,7 @@
 
 - 内部规则文档一旦随公开站点发布，直接泄漏项目内部规范；按当前构建结果已经进入 `dist`，属于需要立即修复的高风险项。
 - base / locale / footer / 站点切换器存在多份事实来源，kit 配置跟随矩阵变更会漂移。
-- 与 `docs/agents/frontend/组件文档与示例.md:14`、`docs/agents/core/架构与仓库.md` 的共享架构目标不一致。
+- 与 `docs/agents/frontend/component-docs.md:14`、`docs/agents/engineering/architecture.md` 的共享架构目标不一致。
 
 **建议**
 
@@ -78,7 +85,7 @@
   - `packages/kit/docs/zh-CN/components/divider.md:48-51`
 - kit 站点配置没有 `components: 'theme'`（`packages/kit/uilo.config.ts:211` 起的 `docs.site`）；生成器只有在 `siteConfig.components === 'theme'` 时才省略本地 import（`packages/cli/packages/press/src/generate.mjs:1348,3089-3096`）。因此 kit 生成页实际从本地副本加载组件，全局注册与页面 import 形成双源。
 - 两套表格行为已分歧：
-  - 共享 `DocTable` 直接手写 `<table>`（`packages/cli/packages/docs-theme/theme/components/DocTable.vue:37`），kit `ContentTable` 使用 `@uilo/kit-table` 的 `UTable`（`packages/kit/docs/.vitepress/components/ContentTable.vue:2,23`）。规则明确写 `ContentTable` 内部使用 `UTable`：`docs/agents/frontend/组件文档与示例.md:33`；架构方案允许 docs-theme 依赖具体 kit 子包（`docs/architecture/docs-site-matrix-plan.md:49`），但 docs-theme 当前 `package.json` 只依赖 `@uilo/kit-tokens`。
+  - 共享 `DocTable` 直接手写 `<table>`（`packages/cli/packages/docs-theme/theme/components/DocTable.vue:37`），kit `ContentTable` 使用 `@uilo/kit-table` 的 `UTable`（`packages/kit/docs/.vitepress/components/ContentTable.vue:2,23`）。规则明确写 `ContentTable` 内部使用 `UTable`：`docs/agents/frontend/component-docs.md:33`；架构方案允许 docs-theme 依赖具体 kit 子包（`docs/reference/architecture/docs-site-matrix.md:49`），但 docs-theme 当前 `package.json` 只依赖 `@uilo/kit-tokens`。
   - kit `TypesTable` 支持 enum、`value` 列、kind 标签与锚点（`packages/kit/docs/.vitepress/components/TypesTable.vue:8-16,61-85,90-148`）；共享 `TypesTable` 成员模型没有 `value` 字段与 enum 分支（`packages/cli/packages/docs-theme/theme/components/TypesTable.vue:17-27,33-45,50-65`），共享站点出现 enum 类型时会缺列/丢值。
   - required 展示方式不统一：kit 在参数名后追加 `?`（`packages/kit/docs/.vitepress/components/FunctionTable.vue:71` 等），共享 `FunctionTable` 增加 Required 列并输出是/否（`packages/cli/packages/docs-theme/theme/components/FunctionTable.vue:47-58`）；`ClassTable`、`TypesTable` 又各有不同。
   - 反引号处理不一致：kit 表格统一 `plain()` 去掉描述中的反引号（如 `packages/kit/docs/.vitepress/components/FunctionTable.vue:23`、`TypesTable.vue:32`）；共享表格描述直接输出原始文本（共享 `DocTable.vue:67`、`FunctionTable.vue:54` 等），共享站点文档中实际存在带反引号的描述。
@@ -91,7 +98,7 @@
 
 **建议**
 
-- 明确唯一表格基座：按规则优先让共享 `ContentTable`/`DocTable` 使用 `UTable`（docs-theme 增加 `@uilo/kit-table` 依赖/peer 或按矩阵方案声明依赖）；如果决定保留原生 `DocTable`，必须先修订 `组件文档与示例.md:33` 与架构方案，不能一处分叉。
+- 明确唯一表格基座：按规则优先让共享 `ContentTable`/`DocTable` 使用 `UTable`（docs-theme 增加 `@uilo/kit-table` 依赖/peer 或按矩阵方案声明依赖）；如果决定保留原生 `DocTable`，必须先修订 `component-docs.md:33` 与架构方案，不能一处分叉。
 - 将 kit 的 enum/interface/type 分支、`value` 列、required 展示策略、描述 `plain()`、英文回退规则合并进 docs-theme 组件并补测试；统一后删除 kit 本地 `DocLink`、`TypeText`、`ContentTable`、`FunctionTable`、`ValueTable`、`TypesTable`、`ClassTable`、`markdown-table.mjs` 副本。
 - kit 站点启用 `components: 'theme'`（或把剩余本地组件做成显式注册的 kit 专属组件），不再在生成页逐页 import 与共享组件同名的本地文件。
 
@@ -164,7 +171,7 @@
 - 默认 `head` 只有 favicon（`docs-site/index.mjs:181-183`），不含移动端 viewport/`format-detection`；kit 手工补了 viewport 等（`packages/kit/docs/.vitepress/config.mts:441-454`），其他站点未统一获得。
 - `description` 仅顶层字符串（`index.mjs:129,178`），locales 的 root/zh-CN 未生成 per-locale description；kit 只能手写中英文 `description`（`config.mts:473-525` 区域）。
 - `options.locales` 用 `...locales` 直接覆盖后（`index.mjs:187-195`），调用方若传 `locales` 会替换默认 root/zh-CN 配置，丢失工厂注入的 `themeConfig`/切换器；**且 root `site/.vitepress` 下没有 `theme/index.ts` 入口**（`find site/.vitepress` 只有 `config.mts`），根矩阵站页面若出现 Markdown 表格无法解析共享 `ContentTable`。
-- 规则/方案仍有错误路径 `@uilo/config/docs-sites`：`docs/agents/frontend/组件文档与示例.md:35,37`、`docs/architecture/docs-site-matrix-plan.md:274,326`，实际导出是 `@uilo/config/docs-site`（`packages/cli/packages/config/package.json`）。
+- 规则/方案仍有错误路径 `@uilo/config/docs-sites`：`docs/agents/frontend/component-docs.md:35,37`、`docs/reference/architecture/docs-site-matrix.md:274,326`，实际导出是 `@uilo/config/docs-site`（`packages/cli/packages/config/package.json`）。
 
 **建议**
 
@@ -191,15 +198,15 @@
 
 ## 4. 可抽取但仍遗漏的通用能力（P2）
 
-| 能力                                    | 当前状态 / 证据                                                                                                                                                                                                     | 归属建议                                                                                          |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `markdown-links` 外链与 locale 自动前缀 | 仅 kit 有：`packages/kit/docs/.vitepress/markdown-links.mjs:1-57`；硬编码 `/zh-CN` 与 `/guide,/components,/playground`；其他站点未启用，导致外链 `target/rel` 与站内 locale 链接策略不统一                          | 抽到 docs-theme 做可配置插件（`localePrefix`、`siteRoots`、外链策略）；kit 传自己的路由参数       |
-| `locale-path` helpers                   | `packages/kit/docs/.vitepress/locale-path.ts:7-14` 独立实现 `withLocale/useLocalePath`，与 `markdown-links` 的路径前缀逻辑重复                                                                                      | 与 markdown-links 共享同一 locale 工具或放 docs-theme 导出                                        |
-| `PropsTable` 通用 API 表                | 仅在 kit：`packages/kit/docs/.vitepress/components/PropsTable.vue:16-22`；共享主题没有对应组件；kit 若切 `components:'theme'` 会出现缺口                                                                            | 迁入 docs-theme（基于统一表格基座）；或明确只在 kit 本地注册并让生成器走主题模式时排除            |
-| `DocCode` 通用代码块                    | 架构/规则称 docs-theme 提供（`docs/agents/core/架构与仓库.md:75`、`docs/architecture/docs-site-matrix-plan.md:43`），实际仅在 kit：`packages/kit/docs/.vitepress/components/DocCode.vue`，依赖 kit-clipboard/icon   | 按规划迁 docs-theme 并作为可选 peer 依赖；若决定不迁，必须修订规则/架构，避免“声称共享但实际本地” |
-| `shiki.ts` 代码主题                     | `packages/kit/docs/.vitepress/shiki.ts:1` 复制 `github-dark` 配置，与 `docs-site/index.mjs:13` 的 `docsCodeTheme` 重复                                                                                              | 删除副本，统一读 `docsCodeTheme`（或随 DocCode 迁到 theme 后由 theme 导出）                       |
-| 外部链接安全属性                        | docs-theme `DocLink.vue` 外链当前只设 `rel="noreferrer"`（`packages/cli/packages/docs-theme/theme/components/DocLink.vue:10-12`），kit `markdown-links` 设 `noopener noreferrer`（`markdown-links.mjs:24-32`）      | 统一外链判定 helper，输出一致的 `target="_blank"` 与 `rel="noopener noreferrer"`                  |
-| Markdown 表格内嵌链接保护               | `linkInlineCodeTypes` 会把 `<code>` 内已知类型替换成 `<a>`（`packages/cli/packages/docs-theme/theme/components/DocTable.vue:31-32`、`theme/type-links.ts:20-32`）；若原单元格已是 `<a><code>...` 可能生成嵌套 `<a>` | 在类型链接替换前检测祖先链接或仅处理非链接 code 节点，并加测试                                    |
+| 能力                                    | 当前状态 / 证据                                                                                                                                                                                                                 | 归属建议                                                                                          |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `markdown-links` 外链与 locale 自动前缀 | 仅 kit 有：`packages/kit/docs/.vitepress/markdown-links.mjs:1-57`；硬编码 `/zh-CN` 与 `/guide,/components,/playground`；其他站点未启用，导致外链 `target/rel` 与站内 locale 链接策略不统一                                      | 抽到 docs-theme 做可配置插件（`localePrefix`、`siteRoots`、外链策略）；kit 传自己的路由参数       |
+| `locale-path` helpers                   | `packages/kit/docs/.vitepress/locale-path.ts:7-14` 独立实现 `withLocale/useLocalePath`，与 `markdown-links` 的路径前缀逻辑重复                                                                                                  | 与 markdown-links 共享同一 locale 工具或放 docs-theme 导出                                        |
+| `PropsTable` 通用 API 表                | 仅在 kit：`packages/kit/docs/.vitepress/components/PropsTable.vue:16-22`；共享主题没有对应组件；kit 若切 `components:'theme'` 会出现缺口                                                                                        | 迁入 docs-theme（基于统一表格基座）；或明确只在 kit 本地注册并让生成器走主题模式时排除            |
+| `DocCode` 通用代码块                    | 架构/规则称 docs-theme 提供（`docs/agents/engineering/architecture.md:75`、`docs/reference/architecture/docs-site-matrix.md:43`），实际仅在 kit：`packages/kit/docs/.vitepress/components/DocCode.vue`，依赖 kit-clipboard/icon | 按规划迁 docs-theme 并作为可选 peer 依赖；若决定不迁，必须修订规则/架构，避免“声称共享但实际本地” |
+| `shiki.ts` 代码主题                     | `packages/kit/docs/.vitepress/shiki.ts:1` 复制 `github-dark` 配置，与 `docs-site/index.mjs:13` 的 `docsCodeTheme` 重复                                                                                                          | 删除副本，统一读 `docsCodeTheme`（或随 DocCode 迁到 theme 后由 theme 导出）                       |
+| 外部链接安全属性                        | docs-theme `DocLink.vue` 外链当前只设 `rel="noreferrer"`（`packages/cli/packages/docs-theme/theme/components/DocLink.vue:10-12`），kit `markdown-links` 设 `noopener noreferrer`（`markdown-links.mjs:24-32`）                  | 统一外链判定 helper，输出一致的 `target="_blank"` 与 `rel="noopener noreferrer"`                  |
+| Markdown 表格内嵌链接保护               | `linkInlineCodeTypes` 会把 `<code>` 内已知类型替换成 `<a>`（`packages/cli/packages/docs-theme/theme/components/DocTable.vue:31-32`、`theme/type-links.ts:20-32`）；若原单元格已是 `<a><code>...` 可能生成嵌套 `<a>`             | 在类型链接替换前检测祖先链接或仅处理非链接 code 节点，并加测试                                    |
 
 补充契约问题：
 
@@ -226,10 +233,10 @@
 - docs-theme 只有 `tests/table.test.mjs` 的 3 个工具/插件测试，没有真实 VitePress 构建/主题注册/组件 props/SSR 测试；本次表格基座改动需要补组件契约测试。
 - `packages/kit/tests/scripts/guide.test.mjs:8-27` 通过字符串切片读取 `config.mts`，kit 迁移 `defineDocsSiteConfig` 后会直接失效；应改为导入配置数据或纯函数。
 - 规则/文档与实现漂移：
-  - `docs/agents/frontend/组件文档与示例.md:33` 仍写 `docs/.vitepress/markdown-table.mjs` 与 `UTable`；
-  - 同文件 `:35,37` 与 `docs/architecture/docs-site-matrix-plan.md:274,326` 写 `@uilo/config/docs-sites`，实际为 `/docs-site`；
-  - `docs/agents/core/架构与仓库.md:75`、`docs/architecture/docs-site-matrix-plan.md:43` 将 `DocCode` 列为 docs-theme 共享；
-  - `docs/architecture/docs-site-matrix-plan.md:395` 声称 kit 已注册共享组件（本地覆盖），但未反映 kit 仍使用本地插件/本地组件 import 的事实；
+  - `docs/agents/frontend/component-docs.md:33` 仍写 `docs/.vitepress/markdown-table.mjs` 与 `UTable`；
+  - 同文件 `:35,37` 与 `docs/reference/architecture/docs-site-matrix.md:274,326` 写 `@uilo/config/docs-sites`，实际为 `/docs-site`；
+  - `docs/agents/engineering/architecture.md:75`、`docs/reference/architecture/docs-site-matrix.md:43` 将 `DocCode` 列为 docs-theme 共享；
+  - `docs/reference/architecture/docs-site-matrix.md:395` 声称 kit 已注册共享组件（本地覆盖），但未反映 kit 仍使用本地插件/本地组件 import 的事实；
   - `packages/kit/docs/agents.project/文档站差量.md:14,25-39` 宣称差量等价全量与 dev 监听，与 P1-3/P1-4 实际行为不符。
 
 ## 7. 建议整改顺序
@@ -239,7 +246,7 @@
 3. **修增量工具链**：修 `docs-dev` 目录 ignored 与 timeout/进程清理；修 `docs-package` 非组件目标过滤与参数校验；补脚本回归测试并纳入 CI。
 4. **收口样式与通用能力**：拆分 docs-theme 基础样式与外观 preset，清理重复 CSS 与 `--uilo-font-size-sm`；按优先级迁移 `markdown-links`/`locale-path`、`PropsTable`、`DocCode`、统一 `shikiTheme` 到主题或修正文档。
 5. **交付闭环**：提交/docs-theme 新文件与子仓/锁文件策略，补 build/typecheck/ci 与包版本发布；kit 去除父仓相对路径，完成独立 clone 冒烟与消费方锁文件刷新。
-6. **同步文档与门禁**：更新 `docs/agents/frontend/组件文档与示例.md`、`docs/agents/core/架构与仓库.md`、`docs/agents/core/配置体系.md`、`docs-site-matrix-plan.md`、kit `文档站差量.md` 与 `verify-docs`/规则检查；执行两次 `docs:gen` diff 校验、`docs:build` 产物断言、截图对比。
+6. **同步文档与门禁**：更新 `docs/agents/frontend/component-docs.md`、`docs/agents/engineering/architecture.md`、`docs/agents/engineering/config-system.md`、`docs-site-matrix-plan.md`、kit `文档站差量.md` 与 `verify-docs`/规则检查；执行两次 `docs:gen` diff 校验、`docs:build` 产物断言、截图对比。
 
 ## 8. 复查验收清单
 
