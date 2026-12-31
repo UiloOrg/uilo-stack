@@ -1,3 +1,8 @@
+---
+name: marketing-content-03-remix-en
+description: 参考：v13 remix content pack (English)（非规则）。
+---
+
 # v13 remix content pack (English)
 
 > Assets: `assets/cover-v13.png`, `assets/xiaohongshu-3layer.png`, `assets/three-tier-model.png`, `assets/before-after.png`, `assets/comparison.png`.

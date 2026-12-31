@@ -1,3 +1,8 @@
+---
+name: marketing-content-video-v14-zh
+description: 参考：短视频 v14（当前发布版，无外链）（非规则）。
+---
+
 # 短视频 v14（当前发布版，无外链）
 
 - 成片（本地保留，不入库）：`assets/uilo-agents-md-short-zh-v14.mp4`（28.69s，1080×1920）

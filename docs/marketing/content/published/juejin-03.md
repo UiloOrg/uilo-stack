@@ -1,3 +1,8 @@
+---
+name: marketing-content-published-juejin-03
+description: 参考：juejin-03（非规则）。
+---
+
 > 规则全塞进 AGENTS.md，Agent 记不住；拆进按需索引，Agent 还是读错文档？
 > 大概率不是模型笨，是索引里的 `description` 写成了目录名。
 

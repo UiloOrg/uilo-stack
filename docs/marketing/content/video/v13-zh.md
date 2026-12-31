@@ -1,3 +1,8 @@
+---
+name: marketing-content-video-v13-zh
+description: 参考：短视频 v13（已归档；因外链被替换）（非规则）。
+---
+
 # 短视频 v13（已归档；因外链被替换）
 
 - 成片（本地保留）：`assets/uilo-agents-md-short-zh-v13.mp4`（30.94s，1080×1920）

@@ -1,3 +1,8 @@
+---
+name: marketing-content-published-devto-04
+description: 参考：devto-04（非规则）。
+---
+
 > **Summary**: Same 17 rule docs, 3 tasks, 45 runs. The 500-line single file passed 120/120 checks. Moving rules into `docs/` without an index or gate dropped to 69%. The three-tier entry passed 120/120 while cutting the first prompt by 77% — but it is not free. Here is the data and the config.
 
 You have heard it before: "Once AGENTS.md passes 500 lines, the model stops listening."

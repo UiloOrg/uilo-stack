@@ -1,3 +1,8 @@
+---
+name: marketing-content-01-launch-zh
+description: 参考：首批中文内容（Launch）（非规则）。
+---
+
 # 首批中文内容（Launch）
 
 > 使用方式：按平台选用对应部分，不要原样群发；发布前核对链接与最新版本号。

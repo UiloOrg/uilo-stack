@@ -1,3 +1,8 @@
+---
+name: marketing-plan
+description: 参考：Uilo CLI / Kit 文档站推广长期规划（非规则）。
+---
+
 # Uilo CLI / Kit 文档站推广长期规划
 
 > 目标站点：[CLI 文档站](https://uiloorg.github.io/cli/zh-CN/) · [Kit 文档站](https://uiloorg.github.io/kit/zh-CN/)

@@ -1,3 +1,8 @@
+---
+name: marketing-content-published-devto-02
+description: 参考：Components（非规则）。
+---
+
 > Maintaining `CLAUDE.md` and `AGENTS.md` separately? You will forget to sync one of them — and then your agent follows last month's rules.
 
 If you use Claude Code and Codex (or Cursor, Kilo Code) side by side, you have probably hit this: a rule updated in `CLAUDE.md` never made it into `AGENTS.md`. The fix is not another document to maintain — it is writing rules once and generating both standard entry files.

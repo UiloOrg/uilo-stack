@@ -1,3 +1,8 @@
+---
+name: marketing-content-03-remix-zh
+description: 参考：v13 轻松版内容包（中文）（非规则）。
+---
+
 # v13 轻松版内容包（中文）
 
 > 配套素材：`assets/uilo-agents-md-short-zh-v13.mp4`（约 30s、9:16）、`assets/cover-v13.png`、`assets/cover-v13-3x4.png`、`assets/xiaohongshu-3layer.png`、`assets/three-tier-model.png`、`assets/before-after.png`。

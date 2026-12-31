@@ -1,3 +1,8 @@
+---
+name: marketing-experiments-rule-compliance-results-summary
+description: 参考：实测结果摘要（非规则）。
+---
+
 # 实测结果摘要
 
 - 模型：`deepseek-ai/DeepSeek-V4.1-Flash`，thinking=false，temperature=0.7，max_tokens=4096，每组每任务 5 次

@@ -1,3 +1,8 @@
+---
+name: marketing-content-published-devto-03
+description: 参考：devto-03（非规则）。
+---
+
 Here's a story every team with an AGENTS.md knows too well.
 
 You install Claude Code (or Codex, or Cursor). You add a rule. Something goes wrong, so you add another rule. Three months later your AGENTS.md is 500 lines long, and the agent still deletes the migration script.

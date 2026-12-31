@@ -1,3 +1,8 @@
+---
+name: marketing-content-04-flagship-en
+description: 参考：Flagship English content (AGENTS.md layout benchmark)（非规则）。
+---
+
 # Flagship English content (AGENTS.md layout benchmark)
 
 > Source data: `docs/marketing/experiments/rule-compliance/` (`README.md`, `results/summary.md`, `results/raw.json`).
@@ -27,6 +32,8 @@ Here is the experiment, the numbers, and the configuration we ended up with.
 ## The setup
 
 Only one variable changes: how the rules are laid out.
+
+![Experiment setup: 45 runs, 17 rule docs, 3 tasks, 3 layouts](../assets/experiment-setup-en.png)
 
 - **One rule corpus**: 17 docs, 469 lines, about 24KB — API error envelopes, Vue component conventions, i18n keys, test conventions, CLI output rules, release process, etc.
 - **Three runnable task fixtures**:
@@ -63,6 +70,8 @@ The `docs-only` layout dropped to **69%**, and the misses were all **team-specif
 - i18n key `button.loading` — **0/5**; both locale files synced — 60%;
 - Existing test files left untouched — **0/5**.
 
+![What the docs-only layout missed: error codes, new test files, i18n key and untouched old tests — 0/5; locales synced 3/5](../assets/failure-breakdown-en.png)
+
 The `docs-only` runs still updated CHANGELOG, README and CLI docs when the task prompt asked for them. **The model does not ignore rules; it does not know they exist.** That is the exact gap created when docs move out of the entry without a gate or index.
 
 ### Finding 2: three-tier cuts the always-on entry by 77%, but on-demand reads are not free
@@ -75,11 +84,15 @@ The `docs-only` runs still updated CHANGELOG, README and CLI docs when the task 
 
 Why so many reads? Index descriptions like "use when writing or modifying code" (`core/code-style`, `core/workflow`, `docs/writing`) look relevant to everything. **An on-demand index saves always-on context; it does not automatically save total tokens. Broad descriptions cause over-reading.**
 
+![On-demand read cost: first prompt -77%, but 4.07 rounds and +22% cumulative prompt](../assets/read-cost-en.png)
+
 ### Finding 3: the 16KB budget is about growth, not making the model "dumber"
 
 With only 17 docs, the single file is already **23,724 bytes — 45% over the 16KB budget**. It grows with every new rule, and so does every request. The three-tier entry stays at 3,800 bytes while the index is excluded from the budget; `check` fails the build when the entry exceeds the limit instead of quietly bloating.
 
 ## Making three-tier reliable
+
+![The three-tier AGENTS.md model: inline rules, must-read gates, on-demand index](../assets/three-tier-model-en.png)
 
 The experiment also shows two failure modes to design around:
 

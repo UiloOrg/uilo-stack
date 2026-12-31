@@ -1,3 +1,8 @@
+---
+name: marketing-research
+description: 参考：推广竞品与内容热度研究（非规则）。
+---
+
 # 推广竞品与内容热度研究
 
 > 数据采集时间：2026-12-28。来源：HN Algolia API、GitHub Search API、掘金搜索 API、sov2ex（V2EX 搜索）、npm downloads API。

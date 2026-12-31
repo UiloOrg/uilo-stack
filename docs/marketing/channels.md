@@ -1,3 +1,8 @@
+---
+name: marketing-channels
+description: 参考：渠道矩阵与发布流程（非规则）。
+---
+
 # 渠道矩阵与发布流程
 
 > 通用渠道说明；本机设备/代理等稳定环境见 `docs/agents.local/promotion-env.md`，账号、登录状态、绑定与进度见 `docs/records.local/`（`promotion-status.md`、`credentials-registry.md`，不入库）。

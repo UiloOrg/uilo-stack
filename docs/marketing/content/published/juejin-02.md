@@ -1,3 +1,8 @@
+---
+name: marketing-content-published-juejin-02
+description: 参考：组件规范（非规则）。
+---
+
 > 一份规则，两个 Agent 各读各的版本——改一处忘一处，最后谁都不按你说的做。
 
 如果你同时用 Claude Code 和 Codex（或者 Cursor、Kilo Code），大概率遇到过这种场面：`CLAUDE.md` 里写过的约束，`AGENTS.md` 里忘了同步；调了一次规则，另一个 Agent 还在按上个月的版本干活。

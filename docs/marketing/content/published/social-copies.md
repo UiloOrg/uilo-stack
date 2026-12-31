@@ -1,3 +1,8 @@
+---
+name: marketing-content-published-social-copies
+description: 参考：社交/视频平台发布文案归档（非规则）。
+---
+
 # 社交/视频平台发布文案归档
 
 > 原始素材留档：以下为各平台**实际发布版本**的文案（含被删除/整改版本），供后续复用与复盘。
@@ -126,13 +131,15 @@ Open source, MIT: https://uiloorg.github.io/cli/
 
 - 源稿：`../04-flagship-zh.md`、`../04-flagship-en.md`；实验与数据：`../../experiments/rule-compliance/`。
 - 实测结果图：`assets/test-results-zh.png` / `assets/test-results-en.png`（1200×1280）；封面：`assets/cover-flagship-zh.png`（1200×800）、`assets/cover-flagship-en.png`（1200×504）、`assets/cover-flagship-3x4-zh.png`（1080×1440）、`assets/cover-wechat-zh.png`（1080×460，公众号封面）。
-- Dev.to：https://dev.to/uilo_org/agentsmd-for-claude-code-and-codex-45-tests-500-lines-passed-docs-without-an-index-failed-1ag0 （标题 `AGENTS.md for Claude Code and Codex: 45 tests — 500 lines passed, docs without an index failed`；tags `ai, claudecode, productivity, opensource`；AI 披露 Fully Autonomous；封面与正文图均为英文素材；全文归档 `devto-04.md`）。
+- Dev.to：https://dev.to/uilo_org/agentsmd-for-claude-code-and-codex-45-tests-500-lines-passed-docs-without-an-index-failed-1ag0 （标题 `AGENTS.md for Claude Code and Codex: 45 tests — 500 lines passed, docs without an index failed`；tags `ai, claudecode, productivity, opensource`；AI 披露 Fully Autonomous；封面与正文 5 图均为英文素材：`test-results-en.png`、`experiment-setup-en.png`、`failure-breakdown-en.png`、`read-cost-en.png`、`three-tier-model-en.png`；全文归档 `devto-04.md`）。
+- Hashnode：https://uilo.hashnode.dev/agents-md-for-claude-code-and-codex-i-ran-45-tests-a-500-line-file-passed-docs-without-an-index-failed （正文 5 张英文图；封面 `cover-hashnode-en.png` 1600×840）。
+- Substack：https://uiloorg.substack.com/p/agentsmd-for-claude-code-and-codex （正文 5 张英文图；社交预览标题 `45 tests: 500-line AGENTS.md vs invisible rules`；16:9 社交封面 `cover-substack-og-en.png`，og:image 已核验）。
 - X thread（8 条）：https://x.com/uilo_org/status/2138285073158008875 （首条带 `test-results-en.png`；后续 2–8 依次为：`/status/2138285544832733283`、`/status/2138285655621001539`、`/status/2138286126318461343`、`/status/2138286174641045593`、`/status/2138286223944994971`、`/status/2138286273140068466`、`/status/2138286324549652909`）。
 - Bluesky：https://bsky.app/profile/uiloorg.bsky.social/post/3n5vg63jnex2f （279 字 + `test-results-en.png` 英文图 + Dev.to 链接 facet）。
-- 微博（敏感平台无外链，带图版）：https://weibo.com/5826246093/RyoaHlRch （`test-results-zh.png`，1 图；文案见 `../04-flagship-zh.md` 微博段，含 AI 披露；0 链接）。
-- 公众号（首次发布，纯文本版 + `cover-wechat-zh.png` 封面，手机微信「作品→发表→写文章」）：https://mp.weixin.qq.com/s/Dc8-18-4R0-2csrgy_YbeA （标题 `Claude Code 规则总丢？45 次实测 AGENTS.md：问题不在 500 行`；正文见手机发布版要点：同一份 17 份规则/3 任务/45 次运行，三种布局结果 + 四点配置建议 + AI 披露）。
-- 小红书（手机 App 图文，无外链）：标题 `AGENTS.md 怎么拆？实测`，2 图（`cover-flagship-3x4-zh.png` + `test-results-zh.png`），正文含 3 组实测、4 点建议、AI 披露；发布成功（2026-12-31 00:43），笔记链接未抓取（可在 App「我」页查看）。
-- CSDN：草稿已替换为旗舰实测稿（标题 `Claude Code 规则总丢？45 次实测 AGENTS.md：500 行不是元凶，把规则搬进 docs/ 才是`；约 5000 字），标签 `AI编程`/`前端`，摘要已填；安全手机已通过短信验证；**发布仍被强制微信绑定弹窗 `limitMode=bindWeChat` 拦截**（OAuth 二维码仅支持摄像头扫一扫）。
+- 微博（敏感平台无外链，带图版）：https://weibo.com/5826246093/RyoaHlRch （`test-results-zh.png`，1 图；文案见 `../04-flagship-zh.md` 微博段，含 AI 披露；0 链接）；4 图总结帖：https://weibo.com/5826246093/Ryue0FLyl （`experiment-setup-zh.png`、`failure-breakdown-zh.png`、`read-cost-zh.png`、`three-tier-model.png`）。头像已设为 `avatar-uilo.png`。
+- 公众号：首篇纯文本版 https://mp.weixin.qq.com/s/Dc8-18-4R0-2csrgy_YbeA ；图文版 https://mp.weixin.qq.com/s/J4lsr_5X5e32sPUVsqsv5Q （2026-12-31 16:19，标题 `45 次 AGENTS.md 实测：4 张图看懂规则为什么失效`，正文 4 图：实验设置/失败项拆解/按需读取成本/三层模型，封面 `cover-wechat-zh.png`，无外链）。
+- 小红书：首篇《AGENTS.md 怎么拆？实测》2 图（`cover-flagship-3x4-zh.png` + `test-results-zh.png`）；新发 4 图笔记《AGENTS.md 实测：4 张图看懂》（`experiment-setup-zh.png`、`failure-breakdown-zh.png`、`read-cost-zh.png`、`three-tier-model.png`，发布成功、无外链）。
+- CSDN：已发布（审核中）：https://blog.csdn.net/uilo_org/article/details/173337149 （标题 `Claude Code 规则总丢？45 次实测 AGENTS.md：500 行不是元凶，把规则搬进 docs/ 才是`；标签 `AI编程`/`开源`/`人工智能`/`前端`；摘要 102 字；封面 `cover-flagship-zh.png`；正文 5 图已转存 CSDN 图床）；首次 GEO 检测评分 0（未收录/0 引用），待审核收录后复测。
 - 掘金：登录需先完成字节滑块验证码（`#captcha_container` iframe，subtype=slide）才能获取短信；按规则不绕过验证码，未登录；中文长文已备好待用户完成滑块后发布。
-- 知乎未注册；Hashnode / Substack 会话失效（跳登录），Substack 多次请求登录邮件未送达 163 收件箱/垃圾箱，待重新登录后补发。
+- 知乎未注册；掘金滑块登录未完成；小红书/公众号图文补全待手机空闲后处理。
 - 关键数据：500 行单文件 120/120；三层入口 120/120、首轮 prompt 6,245→1,462 tokens（-76.6%）；只拆文档无索引 69%（83/120）；详见 `../../experiments/rule-compliance/results/summary.md`。

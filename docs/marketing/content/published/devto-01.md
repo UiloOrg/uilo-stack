@@ -1,3 +1,8 @@
+---
+name: marketing-content-published-devto-01
+description: 参考：devto-01（非规则）。
+---
+
 > We wrote 500 lines of AGENTS.md — and our coding agent started ignoring it. Not because the model got dumber, but because the entry file diluted the rules that matter.
 
 Our `AGENTS.md` used to be 40 lines: build commands, test commands, commit conventions. Then came UI rules, release steps, security red lines, testing discipline, component conventions, and finally entire skill docs. At around 500 lines something broke: **the content was all there, but the agent stopped following it.**
