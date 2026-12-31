@@ -1,7 +1,8 @@
 ---
 name: reference-design-systems
 description: 参考：制定前端样式与组件规范时核对主流设计系统来源与取舍（非规则）。
-relatedRules: [frontend/前端样式规范]
+metadata:
+  relatedRules: 'frontend/style'
 ---
 
 # 主流设计系统与组件规范参考

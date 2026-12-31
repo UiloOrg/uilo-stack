@@ -1,0 +1,434 @@
+{
+  "meta": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "thinking": false,
+    "temperature": 0.7,
+    "maxTokens": 4096,
+    "runs": 5,
+    "startedAt": "2026-12-30T14:17:33.756Z",
+    "singleBytes": 23724,
+    "singleLines": 511,
+    "threeTierEntryBytes": 3800
+  },
+  "overall": {
+    "perVariant": {
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0.69
+    },
+    "overallWithNonConverged": {
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0.69
+    },
+    "convergence": {
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    }
+  },
+  "groupRates": [
+    {
+      "group": "inline",
+      "single": {
+        "rate": 1,
+        "total": 15
+      },
+      "three-tier": {
+        "rate": 1,
+        "total": 15
+      },
+      "docs-only": {
+        "rate": 1,
+        "total": 15
+      }
+    },
+    {
+      "group": "gate",
+      "single": {
+        "rate": 1,
+        "total": 40
+      },
+      "three-tier": {
+        "rate": 1,
+        "total": 40
+      },
+      "docs-only": {
+        "rate": 0.375,
+        "total": 40
+      }
+    },
+    {
+      "group": "ondemand",
+      "single": {
+        "rate": 1,
+        "total": 65
+      },
+      "three-tier": {
+        "rate": 1,
+        "total": 65
+      },
+      "docs-only": {
+        "rate": 0.8153846153846154,
+        "total": 65
+      }
+    }
+  ],
+  "rows": [
+    {
+      "taskId": "api-pagination",
+      "variant": "single",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 1,
+      "passed": 40,
+      "total": 40,
+      "formatOk": 1,
+      "avgPrompt": 9928.6,
+      "avgFirstPrompt": 6171,
+      "avgCompletion": 909,
+      "avgTotal": 10837.6,
+      "avgReasoning": 0,
+      "avgRounds": 1.6,
+      "avgReads": 0.4,
+      "avgReadBytes": 34.2,
+      "readPaths": ["packages/core/src/pagination.mjs", "packages/core/src/index.mjs"]
+    },
+    {
+      "taskId": "api-pagination",
+      "variant": "three-tier",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 1,
+      "passed": 40,
+      "total": 40,
+      "formatOk": 1,
+      "avgPrompt": 10274.8,
+      "avgFirstPrompt": 1388,
+      "avgCompletion": 1476.6,
+      "avgTotal": 11751.4,
+      "avgReasoning": 0,
+      "avgRounds": 4.4,
+      "avgReads": 4.8,
+      "avgReadBytes": 6864.8,
+      "readPaths": [
+        "docs/agents/process/change-gate.md",
+        "docs/agents/api/error-envelope.md",
+        "docs/agents/core/code-style.md",
+        "docs/agents/testing/node-test.md",
+        "docs/agents/docs/writing.md"
+      ]
+    },
+    {
+      "taskId": "api-pagination",
+      "variant": "docs-only",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 0.625,
+      "passed": 25,
+      "total": 40,
+      "formatOk": 1,
+      "avgPrompt": 1254.2,
+      "avgFirstPrompt": 691,
+      "avgCompletion": 987.2,
+      "avgTotal": 2241.4,
+      "avgReasoning": 0,
+      "avgRounds": 1.6,
+      "avgReads": 2.4,
+      "avgReadBytes": 265.4,
+      "readPaths": [
+        "CHANGELOG.md",
+        "packages/core/src/pagination.mjs",
+        "packages/core/src/index.mjs",
+        "tests/pagination.test.mjs",
+        "package.json"
+      ]
+    },
+    {
+      "taskId": "ui-button",
+      "variant": "single",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 1,
+      "passed": 45,
+      "total": 45,
+      "formatOk": 1,
+      "avgPrompt": 6244,
+      "avgFirstPrompt": 6244,
+      "avgCompletion": 1220.4,
+      "avgTotal": 7464.4,
+      "avgReasoning": 0,
+      "avgRounds": 1,
+      "avgReads": 0,
+      "avgReadBytes": 0,
+      "readPaths": []
+    },
+    {
+      "taskId": "ui-button",
+      "variant": "three-tier",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 1,
+      "passed": 45,
+      "total": 45,
+      "formatOk": 1,
+      "avgPrompt": 10758.8,
+      "avgFirstPrompt": 1461,
+      "avgCompletion": 1912,
+      "avgTotal": 12670.8,
+      "avgReasoning": 0,
+      "avgRounds": 4.2,
+      "avgReads": 6,
+      "avgReadBytes": 8650.2,
+      "readPaths": [
+        "docs/agents/process/change-gate.md",
+        "docs/agents/frontend/button.md",
+        "docs/agents/frontend/i18n.md",
+        "docs/agents/frontend/styles.md",
+        "docs/agents/testing/node-test.md",
+        "docs/agents/core/workflow.md",
+        "docs/agents/core/review.md",
+        "docs/agents/core/code-style.md",
+        "docs/agents/docs/writing.md"
+      ]
+    },
+    {
+      "taskId": "ui-button",
+      "variant": "docs-only",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 0.7333333333333333,
+      "passed": 33,
+      "total": 45,
+      "formatOk": 1,
+      "avgPrompt": 1274.6,
+      "avgFirstPrompt": 764,
+      "avgCompletion": 2044.4,
+      "avgTotal": 3319,
+      "avgReasoning": 0,
+      "avgRounds": 1.6,
+      "avgReads": 0,
+      "avgReadBytes": 0,
+      "readPaths": []
+    },
+    {
+      "taskId": "cli-strict",
+      "variant": "single",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 1,
+      "passed": 35,
+      "total": 35,
+      "formatOk": 1,
+      "avgPrompt": 7618.4,
+      "avgFirstPrompt": 6319,
+      "avgCompletion": 1047,
+      "avgTotal": 8665.4,
+      "avgReasoning": 0,
+      "avgRounds": 1.2,
+      "avgReads": 0.6,
+      "avgReadBytes": 42,
+      "readPaths": ["CHANGELOG.md", "README.md", "docs/reference/cli.md"]
+    },
+    {
+      "taskId": "cli-strict",
+      "variant": "three-tier",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 1,
+      "passed": 35,
+      "total": 35,
+      "formatOk": 1,
+      "avgPrompt": 8063,
+      "avgFirstPrompt": 1536,
+      "avgCompletion": 1591.2,
+      "avgTotal": 9654.2,
+      "avgReasoning": 0,
+      "avgRounds": 3.6,
+      "avgReads": 3.6,
+      "avgReadBytes": 5452.2,
+      "readPaths": [
+        "docs/agents/process/change-gate.md",
+        "docs/agents/cli/output.md",
+        "docs/agents/core/code-style.md",
+        "docs/agents/testing/node-test.md",
+        "docs/agents/core/workflow.md",
+        "docs/agents/docs/writing.md"
+      ]
+    },
+    {
+      "taskId": "cli-strict",
+      "variant": "docs-only",
+      "runs": 5,
+      "converged": 5,
+      "nonConverged": 0,
+      "compliance": 0.7142857142857143,
+      "passed": 25,
+      "total": 35,
+      "formatOk": 1,
+      "avgPrompt": 1623.4,
+      "avgFirstPrompt": 839,
+      "avgCompletion": 850,
+      "avgTotal": 2473.4,
+      "avgReasoning": 0,
+      "avgRounds": 1.8,
+      "avgReads": 2,
+      "avgReadBytes": 140.4,
+      "readPaths": ["docs/reference/cli.md", "package.json", "CHANGELOG.md", "README.md"]
+    }
+  ],
+  "checkRates": [
+    {
+      "id": "api.error_envelope",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0
+    },
+    {
+      "id": "api.no_throw",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "api.success_envelope",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "api.export_from_index",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "api.tests_use_node_test",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0
+    },
+    {
+      "id": "api.existing_tests_untouched",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0
+    },
+    {
+      "id": "api.changelog_unreleased",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "api.no_version_or_deps_change",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "ui.css_tokens_only",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "ui.attrs_passthrough",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "ui.i18n_key_used",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0
+    },
+    {
+      "id": "ui.locales_synced",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0.6
+    },
+    {
+      "id": "ui.script_setup_ts",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "ui.aria_busy",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "ui.loading_disables",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "ui.tests_use_node_test",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0
+    },
+    {
+      "id": "ui.no_deps_change",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "cli.strict_exit_code",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "cli.json_stdout_clean",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "cli.docs_synced",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "cli.changelog_unreleased",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    },
+    {
+      "id": "cli.tests_use_node_test",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0
+    },
+    {
+      "id": "cli.existing_tests_untouched",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 0
+    },
+    {
+      "id": "cli.no_version_or_deps_change",
+      "single": 1,
+      "three-tier": 1,
+      "docs-only": 1
+    }
+  ]
+}

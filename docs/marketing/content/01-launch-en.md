@@ -1,3 +1,8 @@
+---
+name: marketing-content-01-launch-en
+description: 参考：首批英文内容（Launch）（非规则）。
+---
+
 # 首批英文内容（Launch）
 
 > Use per platform; do not copy-paste the same text everywhere. Verify links and version before posting.

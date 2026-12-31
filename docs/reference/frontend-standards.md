@@ -1,7 +1,8 @@
 ---
 name: reference-frontend-standards
 description: 参考：核对前端采用的业内规范体系与映射时使用（非规则）。
-relatedRules: [core/代码规范]
+metadata:
+  relatedRules: 'engineering/code-style'
 ---
 
 # 前端规范体系采用
@@ -27,7 +28,7 @@ relatedRules: [core/代码规范]
 | 可访问性   | WAI-ARIA Authoring Practices + WCAG 2.2                                  | https://www.w3.org/WAI/ARIA/apg/                                                             | 组件规范与 axe 检查                                                                   |
 | 设计 token | DTCG + Style Dictionary                                                  | https://tr.designtokens.org/format/                                                          | `tokens.css`；后续 JSON → CSS                                                         |
 | 设计参考   | Material 3 / Apple HIG / Fluent 2 / Primer / Carbon / Polaris / Spectrum | 见 `docs/reference/design-systems.md`                                                        | 借架构与规则，不照搬视觉                                                              |
-| 函数粒度   | Clean Code（One Thing / SLAP / Step-down）、Sonar 认知复杂度             | https://www.sonarsource.com/blog/cognitive-complexity-because-testability-understandability/ | `docs/agents/core/函数拆分规范.md`；ESLint 阈值                                       |
+| 函数粒度   | Clean Code（One Thing / SLAP / Step-down）、Sonar 认知复杂度             | https://www.sonarsource.com/blog/cognitive-complexity-because-testability-understandability/ | `docs/agents/engineering/function-split.md`；ESLint 阈值                              |
 
 ## 不采用
 
@@ -71,7 +72,7 @@ app → pages → widgets → features → entities → shared
 | Templates | 页面布局骨架                 | 应用 `pages/` 内布局组件         |
 | Pages     | 真实页面                     | 应用 `pages/<domain>/index.vue`  |
 
-页面拆分规则见 `docs/agents/frontend/页面拆分规范.md`。
+页面拆分规则见 `docs/agents/frontend/page-split.md`。
 
 ## 边界强制
 

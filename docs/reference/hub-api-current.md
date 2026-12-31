@@ -1,10 +1,9 @@
 ---
 name: reference-hub-api-current
 description: 参考：在修改 Hub API 客户端、核对当前实现链路/调用形态/运行时职责/客户端标识时使用（非规则）。
-relatedRules: [api/hub-api]
-questions: [Hub API 支持哪些 HTTP 方法, Hub API 默认超时是多少, API 客户端标识与错误协议]
-keywords: [Hub API, ApiClient, buildApi, timeout]
-updated: 2026-12-29
+metadata:
+  relatedRules: 'api/hub-api'
+  updated: '2026-12-29'
 ---
 
 # Hub API 客户端当前实现（参考）

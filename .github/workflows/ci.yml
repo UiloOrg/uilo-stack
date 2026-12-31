@@ -49,9 +49,26 @@ jobs:
         with:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
+      - name: Sync private rules
+        env:
+          UILO_RULES_TOKEN: ${{ secrets.UILO_RULES_TOKEN }}
+        run: |
+          if [ -z "$UILO_RULES_TOKEN" ]; then
+            echo "UILO_RULES_TOKEN 未设置，跳过私有规则同步"
+            exit 0
+          fi
+          git config --global --unset-all url."https://github.com/".insteadOf || true
+          git config --global --unset-all url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf || true
+          git config --global --add url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git config --global --add url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf "git@github.com:"
+          git -c submodule.docs/agents.custom.update=checkout submodule update --init --recursive docs/agents.custom
+          git -C docs/agents -c submodule.api.update=checkout -c submodule.desktop.update=checkout -c submodule.identity.update=checkout submodule update --init api desktop identity
+          git config --global --unset-all url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf || true
       - uses: ./.github/actions/setup
         with:
           install-browser: 'false'
+      - run: node scripts/build-workspace.mjs packages/platform/i18n
+      - run: node packages/cli/packages/agents-md/src/cli.mjs build --root .
       - run: pnpm ci:public
 
   packages:
@@ -64,8 +81,7 @@ jobs:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
       - uses: ./.github/actions/setup
-      - run: pnpm --filter @uilo/config --if-present run build
-      - run: pnpm --filter "@uilo/kit..." --filter "@uilo/i18n..." --filter "@uilo/shared..." --filter "@uilo/tracker..." --filter "@uilo/bridge..." --filter "./packages/cli/packages/*" --if-present run build
+      - run: node scripts/build-workspace.mjs packages/kit/packages packages/platform/i18n packages/platform/shared packages/platform/tracker packages/platform/bridge packages/cli/packages
       - run: node scripts/ci-packages.mjs
 
   components:
@@ -78,8 +94,7 @@ jobs:
           submodules: recursive
           token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
       - uses: ./.github/actions/setup
-      - run: pnpm --filter @uilo/config --if-present run build
-      - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run build
+      - run: node scripts/build-workspace.mjs packages/kit/packages
       - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run ci
 
   shell:

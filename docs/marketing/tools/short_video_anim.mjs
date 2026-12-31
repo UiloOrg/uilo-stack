@@ -43,74 +43,73 @@ const sfTTS = async (text, out, speed) => {
 
 const scenes = [
   {
-    rate: '+12%',
-    pitch: '+6Hz',
-    speed: 1.08,
-    tts: '写了 500 行 AGENTS.md，Agent 还是不听话？先别怪模型——是你的入口把红线稀释了！',
+    rate: '+14%',
+    pitch: '+8Hz',
+    speed: 1.14,
+    tts: '我把 500 行规则塞给 AI，它居然只看了前 3 行？！',
     html: `
     <div class="kicker anim d1">Uilo 开源 · AGENTS.md Builder</div>
-    <h1><span class="anim d2">写满 500 行</span><br><span class="anim d3">Agent 还是</span><br><span class="hl anim pop d4">不听话？</span></h1>
-    <div class="sub anim d5">先别怪模型 <b>——是你的入口把红线稀释了！</b></div>
-    <div class="foot anim d6">3 层读取，把规则压进 <b class="hl">16KB</b></div>`,
+    <h1><span class="anim d2">500 行规则</span><br><span class="anim d3">AI：我只看</span><br><span class="hl anim pop d4">前 3 行？</span></h1>
+    <div class="sub anim d5">不是模型笨 <b>—— 是规则太长，红线被埋了</b></div>
+    <div class="foot anim d6">30 秒看懂：3 层读取 · 16KB 入口</div>`,
+  },
+  {
+    rate: '+8%',
+    pitch: '+3Hz',
+    speed: 1.06,
+    tts: '每次任务全量加载，真正要命的那条红线，被埋在第四百八十七行。',
+    html: `
+    <div class="kicker anim d1">痛点</div>
+    <h1><span class="anim d2">红线在第</span><br><span class="hl anim pop d3">487 行</span></h1>
+    <div class="card bad anim d4"><p>✗ 每次任务<strong>全量加载</strong>，重点被稀释</p></div>
+    <div class="card bad anim d5"><p>✗ 全丢进 docs/，<strong>Agent 不知道读哪份</strong></p></div>`,
+  },
+  {
+    rate: '+8%',
+    pitch: '+4Hz',
+    speed: 1.06,
+    tts: '这就像给新员工发五百页员工手册，他只会翻到第一页。',
+    html: `
+    <div class="kicker anim d1">打个比方</div>
+    <h1><span class="anim d2">给新员工发</span><br><span class="hl anim pop d3">500 页手册</span></h1>
+    <div class="card anim d4"><p style="font-size:32px;color:#f8fafc">他只会翻到 <b>第 1 页</b></p></div>
+    <div class="sub anim d5">不是员工不聪明 <b>—— 是重点没送到眼前</b></div>`,
+  },
+  {
+    rate: '+6%',
+    pitch: '+1Hz',
+    speed: 1.03,
+    tts: '解法就三层：红线 inline 常驻，门禁 always 先读，其余进按需索引。入口 16KB 硬预算！',
+    html: `
+    <div class="kicker anim d1">解法</div>
+    <h1><span class="anim d2">3 层读取</span><br><span class="anim d3">砍回 <span class="hl">16KB</span></span></h1>
+    <div class="card anim d4"><h2><span class="num pop">01</span>inline 红线常驻</h2><p>短规则直接写进入口正文</p></div>
+    <div class="card anim d5"><h2><span class="num pop">02</span>always 必读门禁</h2><p>绝对路径，操作前先读</p></div>
+    <div class="card anim d6"><h2><span class="num pop">03</span>按需索引</h2><p>description 匹配相关才读</p></div>
+    <div class="card anim d7"><span class="chip">16KB 硬预算</span><span class="chip">超了直接报错</span><span class="chip">check 只读</span></div>`,
   },
   {
     rate: '+6%',
     pitch: '+2Hz',
     speed: 1.03,
-    tts: '规则越写越全，效果反而越来越差？每次任务都全量加载，红线被无关内容淹没；移进 docs 目录，Agent 又不知道有哪些文档、该读哪一份！',
-    html: `
-    <div class="kicker anim d1">问题</div>
-    <h1><span class="anim d2">规则越全</span><br><span class="hl anim pop d3">执行越差？</span></h1>
-    <div class="card bad anim d4"><p>✗ 每次任务<strong>全量加载</strong>，红线被淹没</p></div>
-    <div class="card bad anim d5"><p>✗ 文档移进 docs/，<strong>Agent 不知道读哪份</strong></p></div>
-    <div class="card bad anim d6"><p>✗ 入口没有预算，<strong>越写越长</strong></p></div>`,
-  },
-  {
-    rate: '+2%',
-    pitch: '-2Hz',
-    speed: 1.0,
-    tts: '解法就三层：第一层 inline，红线写进入口；第二层 always，操作前按绝对路径读必读门禁；第三层按需索引，Agent 看描述判断相关再读。入口 16KB 硬预算，超了直接报错！',
-    html: `
-    <div class="kicker anim d1">解法</div>
-    <h1><span class="anim d2">3 层读取</span><br><span class="anim d3">压进 <span class="hl">16KB</span></span></h1>
-    <div class="card anim d4"><h2><span class="num pop">01</span>inline · 常驻正文</h2><p>红线、项目说明，直接进系统提示</p></div>
-    <div class="card anim d5"><h2><span class="num pop">02</span>always · 必读门禁</h2><p>绝对路径，操作前主动读取</p></div>
-    <div class="card anim d6"><h2><span class="num pop">03</span>按需索引</h2><p>id — description，判断相关再读</p></div>
-    <div class="card anim d7"><span class="chip">16KB 硬预算</span><span class="chip">索引不计入</span><span class="chip">check 只读</span></div>`,
-  },
-  {
-    rate: '+4%',
-    pitch: '+0Hz',
-    speed: 1.02,
     video: true,
-    tts: '看这段工作流演示：先读必读门禁，再按任务从索引里只取相关文档。',
+    tts: '看真实演示：先读门禁，再按索引取文档。',
     html: `
     <div class="kicker anim d1">工作流演示 · 动画 + 会话录屏节选</div>
     <h1><span class="anim d2">先读门禁</span><br><span class="anim d3">再按索引取文档</span></h1>
     <div class="demo anim d4"><video id="demo" src="${DEMO}" muted playsinline preload="auto"></video></div>
-    <div class="foot anim d5">官网演示节选 · 完整 2 分钟见 <b>uiloorg.github.io/cli</b></div>`,
+    <div class="foot anim d5">只取相关文档，不再全量加载</div>`,
   },
   {
-    rate: '+6%',
-    pitch: '+2Hz',
-    speed: 1.05,
-    tts: '接入只要两分钟：安装、构建，再用 check 做只读校验，直接放进 CI！',
-    html: `
-    <div class="kicker anim d1">接入</div>
-    <h1><span class="anim d2">2 分钟接入</span><br><span class="hl anim pop d3">3 条命令</span></h1>
-    <div class="mono anim d4"><span class="ln">$ pnpm add -D @uilo/cli-agents-md @uilo/config</span><span class="ln">$ pnpm exec uilo-agents-md</span><span class="ln">$ pnpm exec uilo-agents-md check</span></div>
-    <div class="foot anim d6">零配置可用 · check 可进 CI · <b>MIT 开源</b></div>`,
-  },
-  {
-    rate: '+10%',
-    pitch: '+5Hz',
-    speed: 1.08,
-    tts: '开源 MIT，文档地址 uiloorg 点 github 点 io。你的 AGENTS.md 现在多少行？评论区告诉我！',
+    rate: '+14%',
+    pitch: '+7Hz',
+    speed: 1.12,
+    tts: '开源 MIT，模板我放评论区了。你的 AGENTS.md 多少行？来报个数！',
     html: `
     <div class="kicker anim d1">Uilo · 开源 MIT</div>
-    <h1><span class="anim d2">把规则收进</span><br><span class="hl anim pop d3">16KB 入口</span></h1>
-    <div class="card anim d4"><p style="font-size:42px;color:#f8fafc">文档 <b>uiloorg.github.io/cli</b><br>GitHub <b>UiloOrg/cli-agents-md</b></p></div>
-    <div class="big anim d5">你的 AGENTS.md 现在多少行？<br>评论区告诉我！</div>`,
+    <h1><span class="anim d2">抄作业：</span><br><span class="hl anim pop d3">3 层模板</span></h1>
+    <div class="card anim d4"><p style="font-size:42px;color:#f8fafc">开源 MIT · 模板放评论区<br>3 层读取 + 16KB 入口预算</p></div>
+    <div class="big anim d5">你的 AGENTS.md 现在多少行？<br>评论区来报个数！</div>`,
   },
 ];
 
@@ -122,37 +121,37 @@ body{background:linear-gradient(160deg,#08101f 0%,#13244d 52%,#1d3a8a 100%);colo
 .o2{width:500px;height:500px;background:#0ea5e9;right:-160px;bottom:120px;animation-delay:-2s;animation-duration:4.8s}
 .o3{width:400px;height:400px;background:#8b5cf6;left:320px;bottom:-120px;animation-delay:-4s;animation-duration:5.4s}
 @keyframes float{from{transform:translate(-40px,20px) scale(1)}to{transform:translate(120px,-90px) scale(1.28)}}
-.scene{position:absolute;inset:0;display:flex;flex-direction:column;gap:40px;padding:110px 84px;z-index:2}
-.kicker{font-size:36px;font-weight:700;color:#93c5fd;letter-spacing:.03em;display:flex;gap:14px;align-items:center}
-.kicker:before{content:"";width:22px;height:22px;border-radius:8px;background:#60a5fa;display:inline-block}
-h1{font-size:96px;line-height:1.14;font-weight:800;letter-spacing:-.02em}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:290px 190px 470px 96px;z-index:2}
+.kicker{font-size:28px;font-weight:700;color:#93c5fd;letter-spacing:.03em;display:flex;gap:12px;align-items:center}
+.kicker:before{content:"";width:18px;height:18px;border-radius:6px;background:#60a5fa;display:inline-block}
+h1{font-size:72px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
 .hl{color:#fbbf24;background:linear-gradient(90deg,#fbbf24,#fff3c4,#fbbf24);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.4s linear infinite}
 @keyframes shine{to{background-position:-200% 0}}
 .scene{transform-origin:50% 42%}
 body.go .scene{animation:kenburns var(--dur,8s) linear forwards}
-@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.1)}}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.025)}}
 .sweep{position:absolute;top:-40%;left:-70%;width:46%;height:180%;background:linear-gradient(90deg,transparent,rgba(147,197,253,.2),transparent);transform:rotate(18deg);animation:sweep 3.2s linear infinite;z-index:1;pointer-events:none}
 @keyframes sweep{from{left:-70%}to{left:140%}}
 .glyphs span{position:absolute;font-family:"SF Mono",Menlo,monospace;font-size:64px;color:rgba(147,197,253,.16);animation:driftY 5s ease-in-out infinite alternate;z-index:1;white-space:nowrap}
 .g1{left:60px;top:220px}.g2{right:40px;top:620px;animation-delay:-2s;font-size:80px}.g3{left:70px;bottom:420px;animation-delay:-3s}.g4{right:60px;bottom:260px;animation-delay:-1s;font-size:54px}
 @keyframes driftY{from{transform:translateY(-30px)}to{transform:translateY(50px)}}
-.sub{font-size:46px;line-height:1.5;color:#cbd5e1;font-weight:600}
+.sub{font-size:32px;line-height:1.45;color:#cbd5e1;font-weight:600}
 .sub b{color:#fbbf24}
-.foot{margin-top:auto;font-size:38px;color:#94a3b8;line-height:1.6}
+.foot{margin-top:auto;font-size:26px;color:#94a3b8;line-height:1.5}
 .foot b{color:#f8fafc}
-.big{font-size:54px;font-weight:800;color:#fbbf24;line-height:1.35}
-.card{background:rgba(255,255,255,.08);border:2px solid rgba(147,197,253,.3);border-radius:32px;padding:34px 40px}
-.card h2{font-size:50px;font-weight:800;display:flex;align-items:center}
-.card p{font-size:38px;line-height:1.4;color:#cbd5e1;margin-top:10px}
+.big{font-size:40px;font-weight:800;color:#fbbf24;line-height:1.35}
+.card{background:rgba(255,255,255,.08);border:2px solid rgba(147,197,253,.3);border-radius:22px;padding:18px 24px}
+.card h2{font-size:36px;font-weight:800;display:flex;align-items:center}
+.card p{font-size:26px;line-height:1.4;color:#cbd5e1;margin-top:6px}
 .bad{border-color:rgba(244,63,94,.5);background:rgba(244,63,94,.13)}
-.bad p{color:#fecdd3;font-size:40px}
+.bad p{color:#fecdd3;font-size:28px}
 .bad strong{color:#fff}
-.num{display:inline-block;min-width:78px;height:78px;border-radius:22px;background:#4f7cff;color:#fff;font-size:42px;font-weight:800;text-align:center;line-height:78px;margin-right:20px;font-family:"SF Mono",Menlo,monospace}
-.chip{background:rgba(34,197,94,.18);color:#bbf7d0;border:1px solid rgba(34,197,94,.4);border-radius:999px;padding:10px 24px;font-size:34px;font-weight:700;display:inline-block;margin:6px 10px 0 0}
-.mono{font-family:"SF Mono",Menlo,monospace;font-size:36px;line-height:1.7;background:#0b1220;border:2px solid rgba(147,197,253,.25);border-radius:24px;padding:30px 34px;color:#e2e8f0;word-break:break-all;display:flex;flex-direction:column;gap:8px}
+.num{display:inline-block;min-width:54px;height:54px;border-radius:14px;background:#4f7cff;color:#fff;font-size:30px;font-weight:800;text-align:center;line-height:54px;margin-right:14px;font-family:"SF Mono",Menlo,monospace}
+.chip{background:rgba(34,197,94,.18);color:#bbf7d0;border:1px solid rgba(34,197,94,.4);border-radius:999px;padding:6px 16px;font-size:24px;font-weight:700;display:inline-block;margin:4px 8px 0 0}
+.mono{font-family:"SF Mono",Menlo,monospace;font-size:22px;line-height:1.6;background:#0b1220;border:2px solid rgba(147,197,253,.25);border-radius:18px;padding:18px 20px;color:#e2e8f0;word-break:break-all;display:flex;flex-direction:column;gap:6px}
 .mono .ln{display:block}
 .demo{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
-.demo video{width:912px;height:auto;border-radius:20px;border:2px solid rgba(147,197,253,.35);box-shadow:0 24px 60px rgba(0,0,0,.5);background:#000}
+.demo video{width:100%;height:auto;border-radius:16px;border:2px solid rgba(147,197,253,.35);box-shadow:0 18px 40px rgba(0,0,0,.5);background:#000}
 .anim{opacity:0;transform:translateY(46px)}
 body.go .anim{animation:rise .6s cubic-bezier(.2,.9,.25,1.06) forwards}
 body.go .anim.pop{animation:pop .55s cubic-bezier(.2,1.5,.4,1) forwards}

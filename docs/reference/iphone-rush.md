@@ -1,7 +1,8 @@
 ---
 name: reference-iphone-rush
 description: 参考：移植 iphone-rush 的发布、测试、规则做法时核对来源与取舍（非规则）。
-relatedRules: [release/发布与更新]
+metadata:
+  relatedRules: 'release/publish'
 ---
 
 # iphone-rush 参考（架构规划）
@@ -51,7 +52,7 @@ relatedRules: [release/发布与更新]
 
 | 参考项            | 来源                     | 做法                                                     | Uilo 采纳 |
 | ----------------- | ------------------------ | -------------------------------------------------------- | --------- |
-| AGENTS.md 结构    | `AGENTS.md`              | 差异清单、架构原则、改动面矩阵、红线、提交门禁、规则维护 | 采纳      |
+| AGENTS.md 结构    | `AGENTS.md`              | 差异清单、架构原则、改动面矩阵、红线、提交门禁、文档维护 | 采纳      |
 | 专题文件头        | `docs/agents/*.md`       | 适用 / 必读级别 / 关键结论 / 验证 / 最后更新             | 采纳      |
 | README 登记       | `docs/agents/README.md`  | 必读 / 参考 / 转发，未登记视为缺失                       | 采纳      |
 | 改动面矩阵        | `AGENTS.md`              | 改哪里 → 先读哪篇 → 必须跑哪条                           | 采纳      |

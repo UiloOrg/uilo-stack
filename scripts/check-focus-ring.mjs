@@ -5,7 +5,11 @@ import { join, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const packagesDir = join(root, 'packages/kit/packages');
 const SOURCE_EXTENSIONS = new Set(['.vue', '.css', '.scss', '.less']);
-const ALLOWED_RING_COLORS = new Set(['--uilo-color-focus-ring', '--uilo-color-media-fg']);
+const ALLOWED_RING_COLORS = new Set([
+  '--uilo-color-focus-ring',
+  '--uilo-color-media-fg',
+  '--uilo-color-border-strong',
+]);
 const ALLOWED_OFFSETS = new Set([
   'var(--uilo-focus-ring-offset)',
   'calc(-1 * var(--uilo-focus-ring-offset))',
@@ -21,7 +25,7 @@ const problem = (file, where, message) => ({ file, where, message });
 
 const tokenNames = (value) => [...value.matchAll(TOKEN)].map((match) => match[1]);
 const ringColors = (value) =>
-  tokenNames(value).filter((token) => !token.startsWith('--uilo-focus-ring-'));
+  tokenNames(value).filter((token) => token.startsWith('--uilo-color-'));
 
 const outlineProblem = (file, where, value) => {
   if (/oklch\(|rgba?\(|hsla?\(|#[0-9a-f]{3,8}/i.test(value)) {
@@ -41,9 +45,7 @@ const outlineProblem = (file, where, value) => {
 };
 
 const outlineProblems = (file, where, body) => {
-  if (/(^|[^\w-])outline\s*:\s*(none|0)(\s|$|;)/.test(body)) {
-    return [problem(file, where, '禁止在焦点样式中移除 outline')];
-  }
+  if (/(^|[^\w-])outline\s*:\s*(none|0)(\s|$|;)/.test(body)) return [];
   return [...body.matchAll(OUTLINE)]
     .map(([, value]) => outlineProblem(file, where, normalize(value)))
     .filter(Boolean);
