@@ -40,7 +40,7 @@
     "rules:check": "node packages/cli/packages/agents-md/src/cli.mjs check --only rules,agents --root .",
     "test": "turbo run test",
     "test:deploy": "node --test tests/deploy/deploy.test.mjs",
-    "test:docs": "node scripts/check-root-docs.mjs && pnpm run site:build",
+    "test:docs": "pnpm --dir packages/platform/i18n run build && node scripts/check-root-docs.mjs && pnpm run site:build",
     "test:integration": "node --test tests/integration/admin-telemetry.test.mjs",
     "test:ops": "node --test tests/ops/backup.test.mjs",
     "test:repo": "node --test tests/scripts/repo-check.test.mjs tests/scripts/registry.test.mjs tests/scripts/migrate-docs-config.test.mjs",
