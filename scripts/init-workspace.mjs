@@ -50,3 +50,12 @@ if (fs.existsSync(localCli)) {
 }
 
 console.log('[init] 子仓库初始化完成。');
+
+const shellDir = path.join(root, 'packages/runtime/shell');
+if (fs.existsSync(path.join(shellDir, '.githooks/pre-push'))) {
+  const hooks = spawnSync('git', ['config', 'core.hooksPath', '.githooks'], {
+    cwd: shellDir,
+    stdio: 'inherit',
+  });
+  if (hooks.status === 0) console.log('[init] 已配置 shell pre-push hook。');
+}

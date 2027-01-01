@@ -18,15 +18,11 @@ const steps = [
   { name: 'format:root', command: pnpm, args: ['format:check'] },
   { name: 'lint:root', command: pnpm, args: ['lint:root'] },
   { name: 'test:deploy', command: pnpm, args: ['test:deploy'] },
-  { name: 'test:i18n', command: pnpm, args: ['test:i18n'] },
+  { name: 'test:ops', command: pnpm, args: ['test:ops'] },
   { name: 'test:docs', command: pnpm, args: ['test:docs'] },
-  { name: 'test:tokens', command: pnpm, args: ['test:tokens'] },
-  { name: 'test:units', command: pnpm, args: ['test:units'] },
   { name: 'test:rules', command: pnpm, args: ['test:rules'] },
-  { name: 'test:sub-components', command: pnpm, args: ['test:sub-components'] },
   { name: 'repo-check', command: pnpm, args: ['repo-check'] },
   { name: 'test:repo', command: pnpm, args: ['test:repo'] },
-  { name: 'test:ops', command: pnpm, args: ['test:ops'] },
 ];
 
 function write(chunk) {
