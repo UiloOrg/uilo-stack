@@ -2,8 +2,9 @@ name: pages
 
 on:
   workflow_run:
-    workflows: [Main Release]
+    workflows: [CI]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,51 +17,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  pages:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: .github/pages-deps/pnpm-lock.yaml
-      - run: pnpm --dir .github/pages-deps install --ignore-workspace --frozen-lockfile --ignore-scripts
-      - run: |
-          ln -s "$PWD/.github/pages-deps/node_modules" node_modules
-          ./node_modules/.bin/vitepress build site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/.vitepress/dist
-      - id: deployment
-        uses: actions/deploy-pages@v4
-      - name: Build root-path site
-        run: |
-          UILO_SITE_BASE=/ ./node_modules/.bin/vitepress build site
-      - uses: actions/checkout@v4
-        with:
-          repository: UiloOrg/uiloorg.github.io
-          ref: main
-          token: ${{ secrets.UILO_PAGES_TOKEN }}
-          path: root-pages
-      - name: Sync root-path site to organization Pages
-        run: |
-          set -euo pipefail
-          find root-pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a site/.vitepress/dist/. root-pages/
-          touch root-pages/.nojekyll
-          git -C root-pages config user.name 'UiloAgent DsV4.1'
-          git -C root-pages config user.email '35365908+Binote@users.noreply.github.com'
-          git -C root-pages add --all
-          if git -C root-pages diff --cached --quiet; then
-            echo 'Root site unchanged'
-          else
-            git -C root-pages commit -m 'chore: 同步根文档矩阵站点'
-            git -C root-pages push origin main
-          fi
+    uses: UiloOrg/ci-workflows/.github/workflows/pages-deploy.yml@484f3f721eb99a00cee7ac73dde421111c4ff121
+    secrets: inherit
+    with:
+      ci-ref: 484f3f721eb99a00cee7ac73dde421111c4ff121
+      project-name: uilo-stack
+      install-command: ''
+      build-command: pnpm run pages:build
+      artifact-path: site/.vitepress/dist
+      submodules: 'false'
+      sync-root-repo: UiloOrg/uiloorg.github.io
+      sync-root-command: UILO_SITE_BASE=/ pnpm run pages:build

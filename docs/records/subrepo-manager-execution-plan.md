@@ -8,6 +8,7 @@ metadata:
 # 子仓库管理与规则挂载统合执行计划（2026-12-30）
 
 > 状态：已实施（历史执行计划与验收清单；最终实现见 `docs/reference/architecture/overview.md` §29）
+> 2027-01-01 注：其中纯 gitlink 直推、`ci:local`/`ci:public`、根 `release-gate`、旧 release-main 流程已由统一 CI/PR/Release 方案替代，见 `docs/runbooks/ci-pr-release.md` 与 `docs/records/ci-pr-release-migration.md`；旧条目仅作历史记录。
 > 依据：`docs/reference/architecture/overview.md` §29（子仓库管理与规则挂载方案）
 > 范围：通用 `@uilo/cli-subrepo-manager`、`.gitmodules` 子仓库管理、规则挂载、`BOOTSTRAP.md` 与 `AGENTS.md` 初始化、软链迁移清理、发布/hook/CI 门禁
 > 约束：本次实施不自动 commit / push / publish；接入 PR + main 自动发布/部署流水线后，由受保护 main PR 合并且校验通过自动触发（首次接入前仍按人工指令）；并行会话改动与本机文件不得删除或覆盖

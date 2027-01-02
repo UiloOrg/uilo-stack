@@ -1,0 +1,21 @@
+name: Auto Merge
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: >-
+      github.event.review.state == 'approved' &&
+      github.event.review.user.login == 'Binote' &&
+      github.event.pull_request.base.ref == 'main' &&
+      !github.event.pull_request.draft
+    uses: UiloOrg/ci-workflows/.github/workflows/auto-merge.yml@484f3f721eb99a00cee7ac73dde421111c4ff121
+    with:
+      pr-number: ${{ github.event.pull_request.number }}
+      reviewer: Binote

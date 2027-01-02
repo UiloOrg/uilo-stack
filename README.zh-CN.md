@@ -14,6 +14,13 @@ Electron 运行时只装一份，子应用拥有独立原生入口的桌面应�
 - **子应用**：独立原生引导壳（`.exe` / `.app`）+ `resources/` 资源目录，壳只负责唤起 Launcher。
 - **配套**：`@uilo/sdk`、`@uilo/bridge`、`@uilo/tracker`、`@uilo/shared`、`@uilo/kit`、`@uilo/cli`、`@uilo/config`。
 
+## 快速开始
+
+```bash
+pnpm install
+pnpm run ci
+```
+
 完整设计见 [docs/reference/architecture/overview.md](docs/reference/architecture/overview.md)，规则源见 [AGENTS.project.md](AGENTS.project.md)；`pnpm install` 自动生成 `AGENTS.md`。
 
 ## 仓库结构

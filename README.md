@@ -14,6 +14,13 @@ A desktop application platform where the Electron runtime is installed once and 
 - **Child apps**: an independent native shell (`.exe` / `.app`) plus a `resources/` directory; the shell only starts the Launcher.
 - **Libraries**: `@uilo/sdk`, `@uilo/bridge`, `@uilo/tracker`, `@uilo/shared`, `@uilo/kit`, `@uilo/cli` and `@uilo/config`.
 
+## Quick start
+
+```bash
+pnpm install
+pnpm run ci
+```
+
 Full design: [docs/reference/architecture/overview.md](docs/reference/architecture/overview.md); rules: [AGENTS.project.md](AGENTS.project.md); `pnpm install` generates `AGENTS.md`.
 
 ## Repository layout

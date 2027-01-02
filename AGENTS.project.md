@@ -23,7 +23,7 @@
 - **内部包可独立安装**：新增能力必须下沉到叶子子仓，父仓只编排；独立安装与验收细则按 `docs/agents/engineering/architecture.md`。
 - **父仓只统合**：父仓只做聚合导出、组件文档站与命令编排；测试、文档源、CI 与配置留在子仓；站点页面/报告等生成物不入库；README 由生成器生成并提交入库（含根与各包），禁止手改生成物。
 - **前端 kit 体系**：`@uilo/kit` 只做聚合导出与组件文档站；每子库 = 独立 Git 仓 + npm 包 + submodule，一库一仓一包。
-- **规则挂载**：细则按 `docs/agents/core/document-maintenance.md` 与 `docs/agents/engineering/architecture.md`；纯 gitlink 更新直接推送 `main` 并校验仅含 `160000` 变更，不走 PR。
+- **规则挂载**：细则按 `docs/agents/core/document-maintenance.md` 与 `docs/agents/engineering/architecture.md`；所有变更（含 gitlink 指针更新）统一走 PR，不直接推送 `main`；仅 `OrganizationAdmin` 紧急绕过且必须留痕审计，自动化不得使用 admin 绕过。
 - **地区与语言独立**：国家控制市场可见性与版本范围；推荐语言只作默认，不限制用户切换。
 
 ## 三、红线（Stack 与通用结论 · 必读）
@@ -44,7 +44,7 @@
 
 ## 四、提交前门禁（提交时必读）
 
-1. 首选 `pnpm ci:local`（串行执行，步骤以 `scripts/local-ci.mjs` 为准）；至少 `pnpm lint` 与 `pnpm typecheck` 通过。
-2. 改动包对应测试通过；发布/更新跑 `pnpm test:release:gate`；规则跑 `pnpm test:rules`；文档/包元数据改动跑 `pnpm test:docs`；kit 聚合入口与组件目录一致由 `pnpm --filter @uilo/kit check:components` 校验（根与 kit 的 pre-commit 已自动执行）。
+1. 首选 `pnpm run ci`（根仓唯一检查入口，串行执行，步骤以 `scripts/local-ci.mjs` 为准）；至少 `pnpm lint` 与 `pnpm typecheck` 通过。
+2. 改动包对应测试通过；发布/更新跑 `pnpm test:release:gate`；规则跑 `pnpm test:rules`；文档/包元数据改动跑 `pnpm test:docs`；kit 聚合入口与组件目录一致由 kit 自身 CI/pre-push 校验。
 3. UI/E2E 改动附关键截图（入口 → 过程 → 结果）与 HTML 报告，高亮与视口按 `docs/agents/testing/discipline.md`。
 4. 提交身份固定：`user.name = "UiloAgent DsV4.1"`，邮箱 `35365908+Binote@users.noreply.github.com`；提交前核对工作区，只暂存预期文件，不重写已推送历史。

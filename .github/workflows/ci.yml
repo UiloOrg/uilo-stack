@@ -18,94 +18,36 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      components:
-        description: 运行全部前端组件 CI（耗时较长，按需手动触发）
-        type: boolean
-        default: false
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  api:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
-      - uses: ./.github/actions/setup
-      - run: pnpm check:api
-
   root:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
+          token: ${{ secrets.UILO_SUBMODULE_READ_TOKEN || github.token }}
       - name: Sync private rules
         env:
-          UILO_RULES_TOKEN: ${{ secrets.UILO_RULES_TOKEN }}
+          UILO_RULES_READ_TOKEN: ${{ secrets.UILO_RULES_READ_TOKEN || secrets.UILO_RULES_TOKEN }}
         run: |
-          if [ -z "$UILO_RULES_TOKEN" ]; then
-            echo "UILO_RULES_TOKEN 未设置，跳过私有规则同步"
+          if [ -z "$UILO_RULES_READ_TOKEN" ]; then
+            echo "UILO_RULES_READ_TOKEN 未设置，跳过私有规则同步"
             exit 0
           fi
           git config --global --unset-all url."https://github.com/".insteadOf || true
-          git config --global --unset-all url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf || true
-          git config --global --add url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf "https://github.com/"
-          git config --global --add url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf "git@github.com:"
+          git config --global --unset-all url."https://x-access-token:${UILO_RULES_READ_TOKEN}@github.com/".insteadOf || true
+          git config --global --add url."https://x-access-token:${UILO_RULES_READ_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git config --global --add url."https://x-access-token:${UILO_RULES_READ_TOKEN}@github.com/".insteadOf "git@github.com:"
           git -c submodule.docs/agents.custom.update=checkout submodule update --init --recursive docs/agents.custom
           git -C docs/agents -c submodule.api.update=checkout -c submodule.desktop.update=checkout -c submodule.identity.update=checkout submodule update --init api desktop identity
-          git config --global --unset-all url."https://x-access-token:${UILO_RULES_TOKEN}@github.com/".insteadOf || true
+          git config --global --unset-all url."https://x-access-token:${UILO_RULES_READ_TOKEN}@github.com/".insteadOf || true
       - uses: ./.github/actions/setup
         with:
           install-browser: 'false'
-      - run: node scripts/build-workspace.mjs packages/platform/i18n
-      - run: node packages/cli/packages/agents-md/src/cli.mjs build --root .
-      - run: pnpm ci:public
-
-  packages:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
-      - uses: ./.github/actions/setup
-      - run: node scripts/build-workspace.mjs packages/kit/packages packages/platform/i18n packages/platform/shared packages/platform/tracker packages/platform/bridge packages/cli/packages
-      - run: node scripts/ci-packages.mjs
-
-  components:
-    if: inputs.components == true
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
-      - uses: ./.github/actions/setup
-      - run: node scripts/build-workspace.mjs packages/kit/packages
-      - run: pnpm -r --filter "./packages/kit/packages/*/*" --workspace-concurrency=4 --if-present run ci
-
-  shell:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          token: ${{ secrets.UILO_RULES_TOKEN != '' && secrets.UILO_RULES_TOKEN || github.token }}
-      - uses: dtolnay/rust-toolchain@stable
-      - run: cargo test --manifest-path packages/runtime/shell/Cargo.toml
-      - run: cargo build --manifest-path packages/runtime/shell/Cargo.toml
+      - run: pnpm run ci

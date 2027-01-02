@@ -13,9 +13,9 @@ metadata:
 ## 当前链路（已实施）
 
 - 服务端：Hub Server 在 `packages/hub/server/src/main.ts` 配置 `SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: 'openapi.json' })`，提供 `GET {baseUrl}/openapi.json`（全局前缀 `v1`，仅排除 `health`）；本地默认 `http://127.0.0.1:3000/openapi.json`。`packages/hub/server/src/export-openapi.ts` 启动 Nest 但不 `listen`，输出 `packages/hub/server/openapi.json`。
-- 生成器：`scripts/generate-api-client.mjs` 读取 `packages/hub/server/openapi.json` 的 `paths`，当前仅生成 `get`、`post`、`delete`；按 `path:method` 排序输出 `packages/platform/shared/src/generated/api-routes.ts`（`apiRoutes: readonly RouteDef[]`，文件头标注“由 scripts/generate-api-client.mjs 生成，勿手改”）。不引入第三方 OpenAPI 生成器、不生成 hooks、不用 Proxy、不生成类继承。
+- 生成器：`packages/platform/shared/scripts/generate-api-client.mjs` 读取固定版本 `openapi.snapshot.json` 的 `paths`，当前仅生成 `get`、`post`、`delete`；按 `path:method` 排序输出 `src/generated/api-routes.ts`（`apiRoutes: readonly RouteDef[]`，文件头标明生成器来源，禁止手改）。不引入第三方 OpenAPI 生成器、不生成 hooks/Proxy/类继承。
 - 导出：`packages/platform/shared/src/index.ts` 导出 `ApiClient`、`ApiClientError`、`buildApi`、`RouteDef` 与 `apiRoutes`。不存在 `createApi({ baseUrl, getToken })` 公共工厂；`packages/hub/admin/src/api.ts` 的 `createApi(token)` 只是本地包裹 `new ApiClient(...)` + `buildApi(...)`。
-- 根脚本：`pnpm generate:api` 构建 `@uilo/hub-server` → `export-openapi.js` 导出 `packages/hub/server/openapi.json` → 运行生成器；`pnpm check:api` 重新运行生成器并执行 `scripts/check-api-drift.mjs` 校验 `packages/platform/shared/src/generated` 无漂移（检查依赖 git 工作区，不重新导出 OpenAPI）。`postinstall` 不拉取或生成客户端。
+- 包脚本：`@uilo/shared` 中 `pnpm api:generate`（`scripts/generate-api-client.mjs`）从 `openapi.snapshot.json` 生成 `src/generated/api-routes.ts`；`pnpm test:api`（`scripts/check-api-drift.mjs`）按快照校验漂移并纳入 `pnpm run ci`；`postinstall` 不拉取或生成客户端。hub/server 发布流程产出新版本 `openapi.json` 制品，发布后 PR 更新快照与生成物。
 - 测试：`packages/platform/shared/tests/api-client.test.ts` 覆盖 URL/query、Bearer、错误码、204、超时与 `buildApi` 嵌套/参数路径；`packages/platform/shared/tests/client-info.test.ts` 覆盖 UA 构建与客户端类型解析。
 
 ## 调用形态
