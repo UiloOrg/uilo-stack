@@ -44,7 +44,7 @@
     "test:integration": "node --test tests/integration/admin-telemetry.test.mjs",
     "test:ops": "node --test tests/ops/backup.test.mjs",
     "test:repo": "node --test tests/scripts/repo-check.test.mjs tests/scripts/registry.test.mjs tests/scripts/migrate-docs-config.test.mjs",
-    "test:rules": "node packages/cli/packages/agents-md/src/cli.mjs check --only rules,agents --root . && pnpm agents:minimal:check",
+    "test:rules": "pnpm --dir packages/cli/packages/config run build && node packages/cli/packages/agents-md/src/cli.mjs check --only rules,agents --root . && pnpm agents:minimal:check",
     "typecheck": "turbo run typecheck",
     "site:dev": "vitepress dev site --host 0.0.0.0 --port 5176 --strictPort",
     "site:build": "node scripts/site-ci.mjs",
