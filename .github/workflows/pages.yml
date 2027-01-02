@@ -19,10 +19,10 @@ concurrency:
 jobs:
   pages:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
-    uses: UiloOrg/ci-workflows/.github/workflows/pages-deploy.yml@7f4f7fdc1b25b99676613c1c7e62586d235e3c29
+    uses: UiloOrg/ci-workflows/.github/workflows/pages-deploy.yml@484f3f721eb99a00cee7ac73dde421111c4ff121
     secrets: inherit
     with:
-      ci-ref: 7f4f7fdc1b25b99676613c1c7e62586d235e3c29
+      ci-ref: 484f3f721eb99a00cee7ac73dde421111c4ff121
       project-name: uilo-stack
       install-command: ''
       build-command: pnpm run pages:build
