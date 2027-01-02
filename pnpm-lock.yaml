@@ -173,16 +173,16 @@ importers:
         specifier: ^22.10.0
         version: 22.20.5
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -243,20 +243,20 @@ importers:
   packages/cli/packages/cli-i18n:
     dependencies:
       '@uilo/i18n':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../../../platform/i18n
     devDependencies:
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
       eslint:
         specifier: ^9.17.0
@@ -365,16 +365,16 @@ importers:
         specifier: ^22.10.0
         version: 22.20.5
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -404,16 +404,16 @@ importers:
   packages/cli/packages/dev:
     devDependencies:
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -447,16 +447,16 @@ importers:
         version: link:../press
     devDependencies:
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
       eslint:
         specifier: ^9.17.0
@@ -474,7 +474,7 @@ importers:
   packages/cli/packages/docs-theme:
     dependencies:
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
       '@uilo/kit-clipboard':
         specifier: ^1.0.0
@@ -496,13 +496,13 @@ importers:
         version: 3.5.13(typescript@5.9.3)
     devDependencies:
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       eslint:
         specifier: ^9.17.0
@@ -606,7 +606,7 @@ importers:
         specifier: ^1.0.0
         version: link:../cli-i18n
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
       commander:
         specifier: ^12.1.0
@@ -616,13 +616,13 @@ importers:
         version: 1.65.1
     devDependencies:
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       eslint:
         specifier: ^9.17.0
@@ -667,16 +667,16 @@ importers:
         specifier: ^22.10.2
         version: 22.20.5
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
       '@vitest/coverage-v8':
         specifier: ^2.1.8
@@ -706,20 +706,20 @@ importers:
         specifier: ^1.0.0
         version: link:../cli-i18n
       '@uilo/config':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../config
     devDependencies:
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.5
       '@uilo/cli-agents-md':
-        specifier: ^1.0.0
+        specifier: ^1.2.0
         version: link:../agents-md
       '@uilo/cli-ci':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../cli-ci
       '@uilo/cli-publish':
-        specifier: ^1.0.0
+        specifier: ^1.1.0
         version: link:../publish
       '@vitest/coverage-v8':
         specifier: ^2.1.8
